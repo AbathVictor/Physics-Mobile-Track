@@ -266,7 +266,16 @@ async def main():
                    f"um objeto com a_{{y}}: unidades, cabeçalho e células vazias nas pontas ({L[1]} | {L[4]})")
         q = await pg.evaluate("import('./js/dados.js').then((m) => m.rows(__va.objs[0]).filter((q) => Number.isFinite(q.ay)).map((q) => q.ay))")
         R.conferir(len(ay) == len(q) and max(abs(a - b) for a, b in zip(ay, q)) < 0.01, "os valores do CSV são os da tabela e do gráfico")
-        await pg.click("#expGrBtn"); await pg.click("#expGrLista input[data-g=ay]"); await pg.keyboard.press("Escape"); await pg.check("input[name=fmt][value=excel]")
+        await pg.click("#expGrBtn"); await pg.click("#expGrLista input[data-g=ay]"); await pg.keyboard.press("Escape")
+        # todas as grandezas: as colunas na ordem do Tracker (cada direção logo depois do seu módulo)
+        await pg.evaluate("__va.expGr = ['al', 'om', 'th', 'ta', 'tv', 'tr', 'a', 'ay', 'ax', 'v', 'vy', 'vx', 'r', 'y', 'x']")
+        await pg.evaluate("window.__salvo = null")
+        await pg.click("#exportCsv")
+        await pg.wait_for_function("window.__salvo", timeout=5000)
+        L = (await pg.evaluate("window.__salvo.data")).splitlines()
+        R.conferir(L[4] == "t,x,y,r,θ_{r},v_{x},v_{y},v,θ_{v},a_{x},a_{y},a,θ_{a},θ,ω,α",
+                   f"todas as grandezas: colunas na ordem do Tracker ({L[4]})")
+        await pg.evaluate("__va.expGr = ['x', 'y']"); await pg.check("input[name=fmt][value=excel]")
 
         print("play sincronizado com o gráfico, a tabela e a barra")
         # antes, o play só redesenhava o vídeo: o ponto do gráfico, a linha da tabela e a barra ficavam parados

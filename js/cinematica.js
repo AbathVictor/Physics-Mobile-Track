@@ -25,8 +25,11 @@
  * Os ângulos saem em radianos; a conversão para graus, quando escolhida, é feita na hora de mostrar (dados.js).
  */
 
-/** As grandezas, na ordem das colunas do Tracker. */
-export const GRANDEZAS = ["x", "y", "r", "vx", "vy", "v", "ax", "ay", "a", "tr", "tv", "ta", "th", "om", "al"];
+/**
+ * As grandezas, na ordem das colunas do Tracker (a da tabela e a do CSV): cada direção logo depois do seu módulo
+ * (θr depois de r, θv depois de v, θa depois de a) e a rotação (θ, ω, α) no fim.
+ */
+export const GRANDEZAS = ["x", "y", "r", "tr", "vx", "vy", "v", "tv", "ax", "ay", "a", "ta", "th", "om", "al"];
 /** Famílias do seletor do gráfico e as três grandezas de cada uma. */
 export const FAMILIAS = {
   pos: ["x", "y", "r"], vel: ["vx", "vy", "v"], acel: ["ax", "ay", "a"],

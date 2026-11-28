@@ -42,6 +42,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - Angular quantities as in Tracker: directions of the position, velocity and acceleration vectors (θ_{r}, θ_{v},
   θ_{a}), and the rotation angle θ (continuous, unwrapped) with its angular velocity ω and angular acceleration α,
   in degrees (default) or radians.
+- CSV and table columns in Tracker's order: each direction right after its magnitude (t, x, y, r, θ_{r}, v_{x},
+  v_{y}, v, θ_{v}, a_{x}, a_{y}, a, θ_{a}, θ, ω, α).
 - The export choices and the table columns open collapsible lists with grouped checkboxes (Time, Position,
   Velocity, Acceleration), each behind a button that summarizes the choice, so they keep fitting as quantities are
   added.
