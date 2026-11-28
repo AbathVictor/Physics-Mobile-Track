@@ -446,19 +446,52 @@ export function renderSeletor() {
     b.setAttribute("aria-label", j < 2 ? nomes["xy"[j]] : f === "pos" ? "módulo da posição (r)" : "módulo");
   });
 }
+// listas com grupos e caixas de marcar (decisão do autor, 28/11/2026: botões em grade deixariam de caber à medida
+// que entrarem grandezas novas, como as angulares): colunas da tabela, grandezas e objetos a exportar
 /**
- * Monta a escolha das colunas da tabela: as 9 grandezas numa grade (posição, velocidade, aceleração), cada uma um
- * botão que liga ou desliga; a do gráfico vem ligada e não se desliga; com 4 ligadas, as outras ficam desligadas até o
- * usuário tirar uma. As colunas n (quadro) e t estão sempre na tabela.
+ * Um grupo da lista, com o título.
+ * @param {string} titulo Título do grupo.
+ * @param {string} corpo HTML dos itens.
+ * @returns {string} HTML do grupo.
+ */
+const grupoLista = (titulo, corpo) => `<div class="cmp-grupo"><p class="cmp-g">${titulo}</p>${corpo}</div>`;
+/**
+ * Um item da lista: caixa de marcar, nome e, à direita, um detalhe em letra menor (unidade, "no gráfico"…).
+ * @param {string} attr Atributo que identifica o item (data-g="vx", data-exp="2").
+ * @param {string} nome HTML do nome.
+ * @param {string} detalhe Texto à direita.
+ * @param {boolean} marcado Caixa marcada.
+ * @param {boolean} travado Caixa sem efeito (desativada).
+ * @returns {string} HTML do item.
+ */
+const itemLista = (attr, nome, detalhe, marcado, travado) =>
+  `<label class="cmp-item${travado && !marcado ? " off" : ""}"><input type="checkbox" ${attr}${marcado ? " checked" : ""}${travado ? " disabled" : ""}><span class="nm">${nome}</span>${detalhe ? `<small>${detalhe}</small>` : ""}</label>`;
+/**
+ * Lista das grandezas em grupos (posição, velocidade, aceleração e, com o tempo, Tempo antes), cada uma com a unidade.
+ * @param {{marcada: function(string): boolean, travada: function(string): boolean, nota?: function(string): string, comTempo?: boolean}} op
+ * Quais estão marcadas e quais não se mudam; uma nota opcional ao lado da unidade; e se o t entra (marcado e travado).
+ * @returns {string} HTML da lista.
+ */
+function listaGrandezas(op) {
+  const u = unidade(), cap = (s) => s[0].toUpperCase() + s.slice(1);
+  let h = op.comTempo ? grupoLista("Tempo", itemLista('data-g="t"', "t", "s · vai sempre", true, true)) : "";
+  for (const f of Object.keys(FAMILIAS)) {
+    h += grupoLista(cap(NOME_FAMILIA[f]), FAMILIAS[f].map((g) => {
+      const nota = op.nota ? op.nota(g) : "";
+      return itemLista(`data-g="${g}"`, nomeHtml(g), unidadeDe(g, u) + (nota ? ` · ${nota}` : ""), op.marcada(g), op.travada(g));
+    }).join(""));
+  }
+  return h;
+}
+/**
+ * Monta a escolha das colunas da tabela: as grandezas em grupos com caixas; a do gráfico vem marcada e não se
+ * desmarca; com 4 marcadas, as outras ficam sem efeito até o usuário tirar uma. As colunas n (quadro) e t estão sempre
+ * na tabela.
  */
 function montarColunas() {
   const vis = colunasVisiveis(), cheio = vis.length >= MAX_COLUNAS;
-  const bot = (c) => {
-    const on = vis.includes(c), fixo = c === S.plotVar;
-    return `<button type="button" data-col="${c}" aria-pressed="${on}"${fixo || (!on && cheio) ? " disabled" : ""}${fixo ? ' title="no gráfico"' : ""}>${nomeHtml(c)}</button>`;
-  };
-  $("colLista").innerHTML = `<p class="cmp-t">Colunas da tabela: n (quadro) e t sempre, e até ${MAX_COLUNAS} destas (a do gráfico sempre entra).</p>`
-    + `<div class="col-grade">${GRANDEZAS.map(bot).join("")}</div>`;
+  $("colLista").innerHTML = `<p class="cmp-t">Colunas da tabela: n e t sempre, e até ${MAX_COLUNAS} destas (a do gráfico sempre entra).</p>`
+    + listaGrandezas({ marcada: (g) => vis.includes(g), travada: (g) => g === S.plotVar || (!vis.includes(g) && cheio), nota: (g) => g === S.plotVar ? "no gráfico" : "" });
 }
 const colPop = criarPopup($("colBtn"), $("colLista"), "colunas", montarColunas);
 /**
@@ -469,37 +502,64 @@ function renderColunas() {
   if (colPop.aberta()) montarColunas();
 }
 $("colBtn").innerHTML = `colunas${IC.abaixo}`;
-$("colLista").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-col]"); if (!b || b.disabled) return;
-  const c = b.dataset.col;
+$("colLista").addEventListener("change", (e) => {
+  const c = e.target.dataset.g; if (!c) return;
   if (colunasVisiveis().includes(c)) S.colunas = S.colunas.filter((x) => x !== c);
   else S.colunas = [...S.colunas.filter((x) => x !== c), c];
   persist(); renderData();
 });
 /**
- * Monta a escolha do que exportar e copiar: os objetos (bolinha e nome; ligados os que vão) e as grandezas numa grade
- * com o t ligado e fixo na primeira linha. Os objetos sem pontos no intervalo ficam desligados e sem efeito.
+ * Monta a escolha das grandezas a exportar: o t marcado e travado (vai sempre) e as grandezas em grupos.
+ */
+function montarExpGr() {
+  const gs = grandezasExp(), so = gs.length === 1;
+  $("expGrLista").innerHTML = `<p class="cmp-t">O t vai sempre; escolha ao menos uma grandeza além dele.</p>`
+    + listaGrandezas({ comTempo: true, marcada: (g) => gs.includes(g), travada: (g) => so && gs.includes(g) });
+}
+/**
+ * Objetos com pontos no intervalo (só eles podem ser exportados).
+ * @returns {Array<object>} Os objetos.
+ */
+const comPontos = () => S.frames.length ? S.objs.filter((o) => rows(o).length > 0) : [];
+/**
+ * Monta a escolha dos objetos a exportar: um por linha, com a bolinha na cor dele; os sem pontos no intervalo ficam
+ * sem efeito.
+ */
+function montarExpObj() {
+  const com = new Set(comPontos());
+  $("expObjLista").innerHTML = `<p class="cmp-t">Por padrão, todos os objetos com pontos vão para o arquivo.</p>`
+    + (S.objs.length ? S.objs.map((o, i) => {
+      const tem = com.has(o);
+      return itemLista(`data-exp="${i}"`, `<i class="dot" style="background:${o.cor}"></i>${esc(o.nome)}`, tem ? "" : "sem pontos", tem && !S.expFora.has(o.nome), !tem);
+    }).join("") : `<p class="cmp-vazio">Não há objetos.</p>`);
+}
+const expGrPop = criarPopup($("expGrBtn"), $("expGrLista"), "exp-grandezas", montarExpGr);
+const expObjPop = criarPopup($("expObjBtn"), $("expObjLista"), "exp-objetos", montarExpObj);
+/**
+ * Atualiza os dois botões da exportação com o resumo do que está escolhido ("t, x, y"; "todos os objetos") e, abertas,
+ * as listas.
  */
 function renderExport() {
-  const on = S.frames.length > 0;
-  $("expObjs").innerHTML = S.objs.map((o, i) => {
-    const vai = !S.expFora.has(o.nome), tem = on && rows(o).length > 0;
-    return `<button type="button" data-exp="${i}" aria-pressed="${vai && tem}"${tem ? "" : " disabled"} aria-label="${esc(o.nome)}"><i class="dot" style="background:${o.cor}"></i>${esc(o.nome)}</button>`;
-  }).join("");
-  const gs = grandezasExp();
-  $("expGr").innerHTML = `<button type="button" aria-pressed="true" disabled title="o tempo vai sempre">t</button><span></span><span></span>`
-    + GRANDEZAS.map((g) => `<button type="button" data-expgr="${g}" aria-pressed="${gs.includes(g)}"${on ? "" : " disabled"}>${nomeHtml(g)}</button>`).join("");
+  const on = S.frames.length > 0, gs = grandezasExp();
+  $("expGrBtn").innerHTML = `<span class="rs">${gs.length <= 4 ? ["t", ...gs.map(nomeHtml)].join(", ") : `t + ${gs.length} grandezas`}</span>${IC.abaixo}`;
+  const com = comPontos(), vao = com.filter((o) => !S.expFora.has(o.nome));
+  const resumo = !com.length ? "nenhum objeto com pontos" : vao.length === com.length ? (com.length === 1 ? esc(com[0].nome) : "todos os objetos")
+    : !vao.length ? "nenhum objeto" : vao.length <= 2 ? vao.map((o) => esc(o.nome)).join(", ") : `${vao.length} de ${com.length} objetos`;
+  $("expObjBtn").innerHTML = `<span class="rs">${resumo}</span>${IC.abaixo}`;
+  $("expGrBtn").disabled = $("expObjBtn").disabled = !on;
+  if (expGrPop.aberta()) montarExpGr();
+  if (expObjPop.aberta()) montarExpObj();
 }
-$("expObjs").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-exp]"), o = b && S.objs[Number(b.dataset.exp)]; if (!o || b.disabled) return;
+$("expObjLista").addEventListener("change", (e) => {
+  const o = S.objs[Number(e.target.dataset.exp)]; if (!o) return;
   if (S.expFora.has(o.nome)) S.expFora.delete(o.nome); else S.expFora.add(o.nome);
   persist(); renderData();
 });
-$("expGr").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-expgr]"); if (!b || b.disabled) return;
-  const g = b.dataset.expgr, gs = grandezasExp();
-  // ao menos uma grandeza além do t
-  if (gs.includes(g)) { if (gs.length === 1) { toast("Escolha ao menos uma grandeza além do t."); return; } S.expGr = gs.filter((x) => x !== g); }
+$("expGrLista").addEventListener("change", (e) => {
+  const g = e.target.dataset.g; if (!g || g === "t") return;
+  const gs = grandezasExp();
+  // ao menos uma grandeza além do t (a última vem travada; isto é só uma garantia)
+  if (gs.includes(g)) { if (gs.length === 1) { renderExport(); return; } S.expGr = gs.filter((x) => x !== g); }
   else S.expGr = [...gs, g];
   persist(); renderData();
 });

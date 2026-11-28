@@ -120,20 +120,26 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
   border-radius: 7px; background: none; color: var(--ink); font: 500 0.9rem var(--font-ui); text-align: left; cursor: pointer; }
 .fam-item small { color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.78rem; }
 .fam-item[aria-pressed="true"] { background: var(--soft); color: var(--soft-ink); }
-/* colunas da tabela: botão acima dela, à direita, e a escolha numa grade (quadro; x y r; vx vy v; ax ay a) */
+/* colunas da tabela: botão acima dela, à direita. Colunas, grandezas e objetos a exportar abrem listas com grupos e
+   caixas de marcar (28/11/2026), que cabem mesmo com mais grandezas; roláveis se passarem da altura da tela */
 .tabcols { display: flex; justify-content: flex-end; margin-bottom: 6px; }
-.cmp-lista.col-lista { max-width: 250px; }
-.col-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 2px 4px 4px; }
-.col-grade button { min-height: 40px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink);
-  font: 500 0.9rem var(--font-mono); cursor: pointer; }
-.col-grade button sub { font-size: 0.72em; line-height: 0; vertical-align: -0.2em; }
-.col-grade button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-.col-grade button:disabled { cursor: default; }
-.col-grade button:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
-/* o que exportar e copiar: objetos (os mesmos botões da fileira dos objetos) e grandezas (grade com o t fixo) */
-.expsel { display: grid; gap: 8px; margin: 12px 0 8px; }
+.cmp-lista.col-lista { width: 250px; max-width: calc(100vw - 16px); }
+.cmp-grupo + .cmp-grupo { margin-top: 4px; padding-top: 4px; border-top: 1px solid var(--line); }
+.cmp-g { margin: 2px 6px; font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.cmp-item .nm { font-family: var(--font-mono); }
+.cmp-item .nm .dot { display: inline-block; margin: 0 6px 0 0; vertical-align: -1px; }
+.cmp-item .nm:has(.dot) { font-family: var(--font-ui); }
+.col-lista .cmp-item { min-height: 36px; }
+.cmp-item .nm sub { font-size: 0.72em; line-height: 0; vertical-align: -0.2em; }
+.cmp-item > small { margin-left: auto; font-family: var(--font-mono); font-size: 0.76rem; }
+.cmp-item.off { opacity: 0.5; cursor: default; }
+/* o que exportar e copiar: a frase e, abaixo, o botão que abre a lista, para as grandezas e para os objetos */
+.expsel { display: grid; gap: 6px; margin: 12px 0 8px; }
 .exp-t { margin: 0; font-size: 0.86rem; font-weight: 600; }
-.expsel .col-grade { padding: 0; max-width: 320px; }
+.exp-msg { margin: 4px 0 0; font-size: 0.8rem; color: var(--ink-soft); }
+.expbtn { max-width: 100%; }
+.expbtn .rs { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.expbtn sub { font-size: 0.72em; line-height: 0; vertical-align: -0.2em; }
 
 .panel { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .block { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }

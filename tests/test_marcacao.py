@@ -147,13 +147,14 @@ async def main():
                    and await pg.evaluate("document.querySelector('#table tr[data-i=\"1\"] td[data-c=vx]').textContent") != "",
                    "sem vx no primeiro ponto (célula vazia, como no Tracker); com vx no segundo")
         await pg.click("#colBtn")
-        R.conferir(await pg.evaluate("!document.getElementById('colLista').hidden && document.querySelector('#colLista [data-col=vx]').disabled && document.querySelector('#colLista [data-col=vx]').getAttribute('aria-pressed') === 'true'"),
-                   "o botão colunas abre a escolha; a do gráfico vem ligada e não se desliga")
-        await pg.click("#colLista [data-col=v]")
-        R.conferir(await pg.evaluate(cab) == "n,t,x,y,vx,v" and await pg.evaluate("document.querySelector('#colLista [data-col=ax]').disabled")
-                   and not await pg.evaluate("!!document.querySelector('#colLista [data-col=quadro], #colLista [data-col=n]')"),
+        R.conferir(await pg.evaluate("""!document.getElementById('colLista').hidden && document.querySelector('#colLista input[data-g=vx]').disabled && document.querySelector('#colLista input[data-g=vx]').checked
+          && [...document.querySelectorAll('#colLista .cmp-g')].map((p) => p.textContent).join() === 'Posição,Velocidade,Aceleração'"""),
+                   "o botão colunas abre a lista em grupos (Posição, Velocidade, Aceleração), com caixas; a do gráfico vem marcada e não se desmarca")
+        await pg.click("#colLista input[data-g=v]")
+        R.conferir(await pg.evaluate(cab) == "n,t,x,y,vx,v" and await pg.evaluate("document.querySelector('#colLista input[data-g=ax]').disabled")
+                   and not await pg.evaluate("!!document.querySelector('#colLista [data-g=quadro], #colLista [data-g=n], #colLista [data-g=t]')"),
                    "ligar v: 4 grandezas além de n e t (que não estão na escolha); as outras ficam desligadas")
-        await pg.click("#colLista [data-col=x]"); await pg.click("#colLista [data-col=ax]")
+        await pg.click("#colLista input[data-g=x]"); await pg.click("#colLista input[data-g=ax]")
         R.conferir(await pg.evaluate(cab) == "n,t,y,vx,v,ax", f"tirar x e pôr ax ({await pg.evaluate(cab)})")
         await pg.keyboard.press("Escape")
         await pg.wait_for_function("document.getElementById('colLista').hidden && !(history.state && history.state.va === 'colunas')", timeout=3000)
@@ -205,7 +206,8 @@ async def main():
             R.conferir(len(dados) == 40 and abs(yv - y_cm(1 / 30)) < 0.05, f"{fmt}: 40 linhas e valores corretos (y₁ = {yv})")
             R.conferir(sv["filename"] == "exemplo_trajetoria.csv", f"{fmt}: nome do arquivo {sv['filename']}")
         # um objeto só, com a aceleração: a_{y} como no Tracker, em cm/s², e vazia nos dois primeiros pontos
-        await pg.click("#expGr [data-expgr=ay]")
+        await pg.click("#expGrBtn"); await pg.click("#expGrLista input[data-g=ay]"); await pg.keyboard.press("Escape")
+        R.conferir(await pg.inner_text("#expGrBtn") == "t, x, y, ay", f"o botão mostra o que vai ({await pg.inner_text('#expGrBtn')})")
         await pg.check("input[name=fmt][value=intl]")
         await pg.evaluate("window.__salvo = null")
         await pg.click("#exportCsv")
@@ -217,7 +219,7 @@ async def main():
                    f"um objeto com a_{{y}}: unidades, cabeçalho e células vazias nas pontas ({L[1]} | {L[4]})")
         q = await pg.evaluate("import('./js/dados.js').then((m) => m.rows(__va.objs[0]).filter((q) => Number.isFinite(q.ay)).map((q) => q.ay))")
         R.conferir(len(ay) == len(q) and max(abs(a - b) for a, b in zip(ay, q)) < 0.01, "os valores do CSV são os da tabela e do gráfico")
-        await pg.click("#expGr [data-expgr=ay]"); await pg.check("input[name=fmt][value=excel]")
+        await pg.click("#expGrBtn"); await pg.click("#expGrLista input[data-g=ay]"); await pg.keyboard.press("Escape"); await pg.check("input[name=fmt][value=excel]")
 
         print("play sincronizado com o gráfico, a tabela e a barra")
         # antes, o play só redesenhava o vídeo: o ponto do gráfico, a linha da tabela e a barra ficavam parados
