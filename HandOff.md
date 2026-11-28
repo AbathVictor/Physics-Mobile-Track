@@ -489,6 +489,37 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   - **Detalhes do diagnóstico vistos no iPhone:** a linha "navegador" mostra o começo do user agent em vez de
     "Safari 26.4", e a memória aparece como "não informada" (o Safari não tem `navigator.deviceMemory`; o limite
     caiu para 63 MB).
+- **Achado, não é tarefa** (28/11/2026, a pedido do autor). **O rastreamento automático tem um viés de 2 a 4 px em
+  objetos que giram, e o do Tracker também.** Visto ao comparar o aplicativo com o Tracker no
+  `Test_videos/Phet_pendulum.mp4` (pêndulo do PhET; o peso é um bloco com degradê que gira ±10° junto com o fio).
+  - **Sintoma:** o ponto rastreado escorrega no bloco conforme a inclinação. Medido como a variação de r (distância
+    ao pivô, que deveria ser constante) de θ = −10° a +10°: aplicativo −2,8 px nas duas marcações do autor (alvo
+    automático, R≈70, e reduzido, R=47); Tracker +0,65 px. Como o desvio é radial, mexe pouco em x, θ, ω e α (1 a 9 %
+    da amplitude contra o Tracker) e muito em y, r, v_y e a_y, que no pêndulo têm amplitude de milímetros (y com
+    correlação 0,77 contra o Tracker; 0,99 descontado o viés). Fora isso, as grandezas do aplicativo batem com as do
+    Tracker, e o `cinematica.js` reproduz as colunas do Tracker a partir das mesmas posições.
+  - **Como foi verificado** (scripts no rascunho da sessão, não guardados):
+    - referência independente: o centroide dos pixels azuis do bloco tem viés de 0,12 px, então o vídeo e o pivô
+      estão certos;
+    - o rastreador do aplicativo, reproduzido no Node com as funções de `modelo.js` e `previsao.js` sobre quadros do
+      ffmpeg, refaz os arquivos do autor a 0,1–0,3 px;
+    - o desvio depende só de θ (o mesmo indo e voltando, no começo e no fim do vídeo): não é deriva acumulada;
+    - o tamanho do alvo muda o sinal: R = 20–35 dá +2,5 a +4,6 px; R ≥ 47 dá −2,7 px;
+    - a taxa de evolução, a âncora, o recorte em pixel inteiro, o subpixel e o núcleo de reamostragem mudam o viés
+      (−1,7 a −3,8 px), mas nenhum o elimina; modelo fixo perde o bloco ou erra 16 px;
+    - **a causa é o giro:** procurar o modelo do quadro inicial girado em vários ângulos (passo de 0,5°, ±3° em
+      torno do anterior) reduz o viés a 0,06 px (R=47) e 0,18 px (R=25).
+  - **No Tracker** (`AutoTracker.java` e `TemplateMatcher.java`, lidos no repositório): também não há giro do modelo
+    (o `theta` de `getMatchLocation` é a direção do modo "seguir uma linha"). Diferenças do aplicativo: compara pela
+    soma dos quadrados das diferenças RGB (SSD) em todas as posições da região, em vez de correlação normalizada;
+    máscara elíptica em que o pixel entra só com os 4 cantos dentro; evolução (20 % e 5 %, `getAlphaFromPercent`)
+    com o recorte na posição arredondada para pixel inteiro; alvo padrão de 18 px de largura (`defaultMaskSize`).
+    Reproduzido no mesmo vídeo, dá o mesmo padrão: +2,9 a +4,4 px com alvos de 50 a 80 px de largura e −1,5 a
+    −2,0 px com 94 a 110 px, com ruído de 0,34 a 0,84 px (o aplicativo tem 0,06 a 0,18 px). Os +0,65 px do arquivo
+    do autor vêm de um alvo perto da inversão de sinal, não de um método melhor.
+  - **Se voltar:** a correção seria uma opção além do Tracker ("o objeto gira"), procurando o modelo girado em alguns
+    ângulos em torno do anterior; custa cerca de 13× a busca fina, e uma versão para o aplicativo precisaria de um
+    modelo que gira e também evolui (luz e forma mudam em vídeos reais). Decisão do autor.
 - **Roteiro combinado em 14/11/2026** (fases em ordem):
   0. ~~Dividir em módulos e usar cópias locais do mp4box e das fontes~~ (feito).
   1. ~~Funcionamento sem internet (service worker)~~ (feito).
