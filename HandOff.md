@@ -456,6 +456,9 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     vetor do quadro atual; gruda (a menos de ~10 px) no próprio ponto, na origem dos eixos ou nas pontas (cauda ou
     ponta) de outro vetor solto; fica solto até o botão "repor os vetores" (no Parâmetros da Marcar e no vídeo
     enquanto houver vetor solto);
+  - **Ferramentas no painel** (feito neste branch, `ferramentas-no-painel`, antes da C; linha "Ferramentas no painel"):
+    **ainda sem merge no `main`**; o autor vai testar no celular depois do merge. Ao juntar, conferir conflitos no
+    HandOff e no CHANGELOG com o que foi feito no `main` depois de `b257266`.
   - **D. soma de vetores** (como o Vector Sum do Tracker): no Parâmetros da Marcar, um tipo (r⃗, v⃗, a⃗; p⃗ e F⃗
     com "× massa") e os objetos a somar (lista com caixas); no quadro atual, a partir da origem dos eixos, as parcelas
     encadeadas ponta com cauda, finas, e a resultante mais grossa com o rótulo "Σp"; arrasta-se como um vetor só.
