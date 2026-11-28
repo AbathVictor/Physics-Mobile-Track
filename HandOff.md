@@ -458,6 +458,79 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   - **D. soma de vetores** (como o Vector Sum do Tracker): no Parâmetros da Marcar, um tipo (r⃗, v⃗, a⃗; p⃗ e F⃗
     com "× massa") e os objetos a somar (lista com caixas); no quadro atual, a partir da origem dos eixos, as parcelas
     encadeadas ponta com cauda, finas, e a resultante mais grossa com o rótulo "Σp"; arrasta-se como um vetor só.
+- **PLANEJADO: etapa "Análise"** (pedido do autor em 28/11/2026: "uma parte dedicada à análise dos dados", como o
+  Data Tool do Tracker; plano montado em 28/11/2026, **ainda não aprovado: decisões em aberto no fim**; nada de código
+  ainda). Pesquisado no Data Tool (biblioteca OSP: `DataToolTab`, `DatasetCurveFitter`, `DataToolStatsTable`,
+  `tools.properties`; dois arquivos lidos só em parte).
+  - **O que o Data Tool do Tracker tem**:
+    - ajuste de curva ("Curve Fitter") com as funções reta, parábola e cúbica, seno `A*sin(B*x+C)+D`, seno amortecido
+      `A*exp(E*x)*sin(B*x+C)+D`, gaussiana `A*exp(-(x-B)^2/(2*C^2))`, exponencial `A*exp(B*x)+C`, potência `A*x^B` e
+      logaritmo `A*ln(x)+B`. Faz o ajuste automático ("Autofit": HessianMinimize e, se piorar, Levenberg–Marquardt) e
+      mostra o desvio RMS, a incerteza de cada parâmetro ("valor ± σ", só com o ajuste automático) e o R² de uma
+      regressão linear dos dados. Cada parâmetro pode ser fixado, e editar um valor desliga o ajuste automático;
+    - funções do usuário ("Fit Builder");
+    - estatísticas: máx, mín, média, dp (n−1), ep = dp/√n e n, só nas linhas selecionadas se houver;
+    - medidas no gráfico: coordenadas, inclinação (tangente), área entre dois limites, "medir o ajuste" e deslocar a
+      origem;
+    - espectro de Fourier, em janela própria;
+    - colunas novas por expressão ("Data Builder");
+    - qualquer coluna em qualquer eixo; selecionar pontos com uma caixa; copiar imagem, dados e parâmetros.
+    - Não confirmado: a sintaxe das expressões e a lista de funções, as opções do Fourier, barras de erro, escala
+      log e ajuste só nos pontos selecionados.
+  - **Por que não copiar a tela do Data Tool** (resposta ao autor): a conta é barata no celular. O problema é a
+    interface. Ela mostra seis painéis ao mesmo tempo e usa clique direito, passar o mouse, Ctrl+clique, atalhos de
+    teclado, arrastar colunas até os eixos e digitar fórmulas. Todas as funções podem existir, cada uma pensada para o
+    toque (o aplicativo é só para celular: sem teclado nem mouse).
+  - **Onde e como**: etapa nova **"Análise"**, a 7ª, depois de Dados, com ícone próprio (decisão do autor). Na área
+    central, no lugar do vídeo, um **gráfico de análise grande**; um toque num ponto leva o vídeo àquele quadro. No
+    painel da direita, as abas **Ajuste · Estatística · Medidas · Colunas**. O objeto é o ativo (alça dos objetos).
+  - **Peças**:
+    1. gráfico com **eixos escolhíveis**: botões "x: t ▾" e "y: x ▾", com a lista com grupos (`listaGrandezas`); dá v × x
+       (espaço de fase) e y × x (trajetória);
+    2. **seleção do trecho** por duas alças no eixo horizontal (como as do intervalo), no lugar da caixa do mouse; por
+       padrão, todos os pontos;
+    3. **estatísticas** como as do Tracker, de x e de y, no trecho;
+    4. **ajuste de curva**:
+       - as funções prontas do Tracker, num menu;
+       - polinômios por mínimos quadrados exatos e as outras por Levenberg–Marquardt;
+       - valores iniciais calculados dos dados (no seno, a frequência pelos cruzamentos do zero);
+       - parâmetros ± incerteza, desvio RMS e R², e a curva desenhada sobre os pontos;
+       - fixar um parâmetro e editar um valor (desliga o automático; botão "ajustar de novo");
+       - "copiar resultado" em texto para o relatório;
+    5. **medidas** com uma alça que percorre a curva e o valor acima do dedo (como a lupa da escala): coordenadas,
+       inclinação (tangente, com unidade), área entre duas alças (unidade y·x) e "medir o ajuste";
+    6. **colunas do usuário** (Data Builder): nome e expressão montada num **teclado de botões**:
+       - grandezas, funções (sen, cos, exp, ln, √, |x|, ^), π e números; nada de teclado do sistema;
+       - interpretador próprio, sem executar código; expressão inválida em vermelho, com o motivo;
+       - as colunas entram na tabela, nos gráficos, na análise e no CSV, e vão no salvamento do vídeo;
+    7. **ajuste personalizado** (Fit Builder): função do usuário com parâmetros A, B, C…, no mesmo teclado;
+    8. **espectro de Fourier** de y(t) no trecho, com o pico destacado (frequência e período).
+  - **Módulos novos**: `ajuste.js`, `estatistica.js`, `expressao.js` e `fourier.js` (matemática, sem DOM, testados no
+    Node) e um módulo da interface da Análise com gráfico próprio. Eles só leem os dados por `rows()`. Com o outro
+    agente trabalhando em paralelo (vetores, etapas C e D), as ligações em arquivos comuns (`index.html`,
+    `paisagem.js` para a etapa nova, `sw.js`, `main.js`, CSS, HandOff, CHANGELOG) devem ser feitas fora dos commits
+    dele.
+  - **Testes**:
+    - ajuste com dados sintéticos de parâmetros conhecidos e ruído: recuperar os parâmetros dentro da incerteza;
+      conferir as incertezas da reta contra as fórmulas exatas;
+    - estatística e Fourier contra valores calculados à mão;
+    - interpretador: precedência dos operadores, funções e erros;
+    - interface no navegador, com capturas de tela deitado.
+  - **Fases propostas**, um commit cada, com teste no celular entre elas:
+    1. etapa, gráfico com eixos escolhíveis, seleção do trecho e estatísticas;
+    2. ajuste com as funções prontas;
+    3. medidas;
+    4. colunas do usuário;
+    5. ajuste personalizado;
+    6. Fourier.
+  - **Decisões em aberto, para o autor**:
+    1. gráfico no lugar do vídeo na etapa Análise (proposta), ou o vídeo pequeno num canto?
+    2. grandezas derivadas do ajuste do seno e do seno amortecido (período T = 2π/B, frequência, amortecimento) junto
+       dos parâmetros? O Tracker não tem, mas é o que as atividades de massa-mola e pêndulo pedem;
+    3. incerteza dos parâmetros: a padrão de laboratório (matriz de covariância, como o `curve_fit` do Python;
+       proposta) ou a do Tracker (curvatura do χ²)?
+    4. parâmetros e curva ajustada também no CSV exportado, ou só no "copiar resultado"?
+    5. a ordem das fases está boa?
 - Decididas para depois: **suporte a iOS** e **otimizar a sensibilidade do toque**.
 - **Lembrete, não é tarefa** (23/11/2026, a pedido do autor: algo a explorar só se o caso voltar a aparecer, para lembrar
   que não é inédito). **Vídeo HEVC 1080p da câmera, lento no Android.** O autor mandou dois diagnósticos do mesmo
