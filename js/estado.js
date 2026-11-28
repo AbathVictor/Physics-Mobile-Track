@@ -31,6 +31,10 @@ export const S = {
   medicao: null,
   // análise
   mode: "nav", start: 0, end: 0, every: 1, rastro: "curto", angUnit: "°",
+  // "marcar a massa" (etapa Marcar; decisões do autor, 28/11/2026): ligado, o toque no vídeo põe a mira; desligado, o
+  // toque fica livre (vetores, mover a imagem) e Marcar ponto, Apagar e Rastrear ficam desativados. Liga ao entrar
+  // na etapa Marcar; não vai no salvamento
+  marcaMassa: true,
   // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
   // S.vetN conta as setas desenhadas (os testes conferem)
   vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, zoom: 4, plotVar: "y", fmt: "excel",

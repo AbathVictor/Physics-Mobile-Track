@@ -6,10 +6,12 @@
  *             as duas alças do intervalo, −1, +1);
  *   direita:  painel com a gaveta dos objetos (uma linha só: a alça com o objeto ativo e y(t)/x(t); a fileira dos
  *             objetos desce ao tocar na alça), as abas Parâmetros | Gráfico | Tabela (com ⤢ e ≡), o conteúdo com
- *             rolagem e, na etapa Marcar, o rodapé fixo com Marcar ponto e Rastrear.
+ *             rolagem. Na etapa Marcar, Apagar, Marcar ponto e Rastrear ficam numa faixa fixa no alto do Parâmetros
+ *             (desde 28/11/2026, pedido do autor: no rodapé, ao lado da barra de controles, geravam toques acidentais
+ *             em Marcar ponto ao avançar quadro a quadro).
  * Variações: B (vídeo em pé: o gráfico ocupa uma coluna ao lado do vídeo) e C (tela cheia, botão ⤢: o vídeo ocupa
  * a tela, as etapas e os controles flutuam, o gráfico fica numa janela móvel (janela.js), a gaveta dos objetos sobe
- * para o canto de cima e o painel abre como gaveta pelo botão do painel).
+ * para o canto de cima e o painel abre como gaveta pelo botão do painel ou ao escolher uma etapa).
  *
  * Nada é recriado: os elementos que já existem (vídeo, botões, passos, gráfico, tabela) são MOVIDOS para os lugares
  * da paisagem, com os mesmos ids e eventos, e voltam para o lugar de origem quando o celular fica em pé (um
@@ -59,7 +61,8 @@ $("gireBtn").addEventListener("click", () => entrarTelaCheia());
 EM_PE.addEventListener("change", avisoGire);
 avisoGire();
 
-// aba: a que abre ao escolher a etapa (Parâmetros nas de preparação, Gráfico em Marcar e Dados)
+// aba: a que abre ao escolher a etapa (Parâmetros nas de preparação e em Marcar, onde ficam os botões de marcar;
+// Gráfico em Dados)
 const ETAPAS = [
   // "Vídeo" (pedido do autor, 22/11/2026; antes "Intervalo"): abrir o vídeo e escolher o intervalo. O id continua
   // "intervalo" (estado e testes)
@@ -67,7 +70,7 @@ const ETAPAS = [
   { id: "escala", rotulo: "Escala", icone: IC.escala, modo: "escala", aba: "param" },
   { id: "eixos", rotulo: "Eixos", icone: IC.eixos, modo: "eixos", aba: "param" },
   { id: "massas", rotulo: "Massas", icone: IC.massas, modo: "nav", aba: "param" },
-  { id: "marcar", rotulo: "Marcar", icone: IC.marcar, modo: "marcar", aba: "graf" },
+  { id: "marcar", rotulo: "Marcar", icone: IC.marcar, modo: "marcar", aba: "param" },
   { id: "dados", rotulo: "Dados", icone: IC.dados, modo: "nav", aba: "graf" },
 ];
 /**
@@ -148,7 +151,8 @@ function reorganizar(v) {
   mover($("objs"), $("pObjsCorpo")); mover($("cmSel"), $("pObjsCorpo")); mover($("massDel"), $("pObjsCorpo"));
   // avisos ficam no painel, nunca sobre o vídeo
   mover($("trackMsg"), $("pAvisos")); mover($("modeHint"), $("pAvisos"));
-  mover($("markbar"), $("pRodape")); mover($("trackRow"), $("pRodape"));
+  // Apagar, Marcar ponto e Rastrear vão para a faixa fixa no alto do Parâmetros da etapa Marcar (28/11/2026)
+  mover($("markbar"), $("marcarBtns")); mover($("trackRow"), $("marcarBtns"));
   // "Reproduzir do início ao fim" e "Repetir" vão para o Parâmetros da etapa Vídeo
   mover($("introw"), $("blocoInt"));
   for (const bl of [...document.querySelectorAll(".panel > .block")]) mover(bl, $("pParam"));
@@ -177,7 +181,8 @@ function abaPadrao(id) {
   return a === "graf" && atual !== "A" ? (id === "dados" ? "tab" : "param") : a;
 }
 /**
- * Vai a uma etapa (toque na coluna das etapas): escolhe a aba e a ferramenta da etapa.
+ * Vai a uma etapa (toque na coluna das etapas): escolhe a aba e a ferramenta da etapa e, na tela cheia, abre o painel
+ * com as opções dela (pedido do autor, 28/11/2026: assim fica claro que as opções de cada ferramenta estão ali).
  * @param {string} id A etapa.
  */
 function irEtapa(id) {
@@ -185,6 +190,7 @@ function irEtapa(id) {
   S.etapa = id; S.aba = abaPadrao(id);
   const m = etapa(id).modo;
   if (S.mode !== m) setMode(m); else mostrarEtapa();
+  if (atual === "C") painelAberto(true);
 }
 /**
  * Mostra a etapa e a aba atuais (S.etapa, S.aba): botões pressionados, conteúdo do painel no começo, selos das
@@ -309,6 +315,11 @@ function painelAberto(a) {
 }
 $("pPainelBtn").addEventListener("click", () => painelAberto(!document.body.classList.contains("painel-aberto")));
 $("pFechaPainel").addEventListener("click", () => painelAberto(false));
+// na tela cheia, um toque no vídeo fecha o painel (e vale como toque); na etapa Marcar com "marcar a massa" ligada,
+// não: ali o toque põe a mira, e Marcar ponto fica no painel (decisões do autor, 28/11/2026)
+$("cv").addEventListener("pointerdown", () => {
+  if (atual === "C" && document.body.classList.contains("painel-aberto") && !(S.mode === "marcar" && S.marcaMassa)) painelAberto(false);
+}, true);
 // a janela do gráfico (arrastar, redimensionar, maximizar, recolher) fica em janela.js
 
 // ---------- gaveta dos objetos ----------

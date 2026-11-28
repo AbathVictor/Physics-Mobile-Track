@@ -52,8 +52,10 @@ export function updateReadout() {
   else if (S.marks.has(S.cur)) { tag.hidden = false; tag.className = "tag on"; tag.textContent = ativoEhMassa() ? "ponto marcado" : "posição calculada"; }
   else tag.hidden = true;
   // o centro de massa não se marca: vem das massas
-  $("bDel").disabled = !ativoEhMassa() || !S.marks.has(S.cur);
-  $("bMark").disabled = !ativoEhMassa() || !inInterval(S.cur);
+  // com "marcar a massa" desligado, marcar, apagar e rastrear ficam desativados (decisão do autor, 28/11/2026)
+  $("bDel").disabled = !S.marcaMassa || !ativoEhMassa() || !S.marks.has(S.cur);
+  $("bMark").disabled = !S.marcaMassa || !ativoEhMassa() || !inInterval(S.cur);
+  $("bTrack").disabled = !S.marcaMassa;
   if (S.mode === "marcar") renderHint();
   atualizarBarra();
 }

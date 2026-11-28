@@ -16,8 +16,8 @@ body.paisagem > header.top, body.paisagem > main.app, body.paisagem > footer.cre
   --etapas-w: 64px; --painel-w: 37%;
   position: fixed; inset: 0; display: grid; gap: 6px 8px; background: var(--bg);
   grid-template-columns: var(--etapas-w) minmax(0, 1fr) var(--painel-w);
-  grid-template-rows: minmax(0, 1fr) auto;
-  grid-template-areas: "etapas centro painel" "etapas centro rodape";
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-areas: "etapas centro painel";
   padding: max(6px, env(safe-area-inset-top, 0px)) max(8px, env(safe-area-inset-right, 0px)) max(6px, env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left, 0px));
 }
 
@@ -135,14 +135,25 @@ body.paisagem:not(.pais-b) #pais:not([data-aba="graf"]) .palca #plotSeg { displa
 .paisagem .plotbox { flex: 1; height: auto; min-height: 80px; }
 .paisagem .tbl-wrap { flex: 1; max-height: none; min-height: 0; }
 
-/* rodapé fixo da etapa Marcar: Apagar, Marcar ponto (principal) e Rastrear (suave), sempre à vista */
-.prodape { grid-area: rodape; display: none; gap: 6px; }
-#pais[data-etapa="marcar"] .prodape { display: flex; }
+/* etapa Marcar: Apagar, Marcar ponto (principal) e Rastrear (suave) numa faixa fixa no alto do Parâmetros, com
+   "marcar a massa" (desde 28/11/2026; antes num rodapé ao lado da barra de controles, que gerava toques acidentais em
+   Marcar ponto ao avançar quadro a quadro). O rodapé (#pRodape) deixou de ser usado */
+.prodape { display: none !important; }
+.paisagem .marcar-acoes { position: sticky; top: -10px; z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: -10px -10px 4px;
+  padding: 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .paisagem #markbar, .paisagem #trackRow { display: contents; }
-.prodape button { height: 48px; padding: 0 8px; font-size: 0.9rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.prodape #bDel { flex: 0.8; }
-.prodape #bMark { flex: 2; }
-.prodape #bTrack, .prodape #bTrackStop { flex: 1.3; height: 48px; }
+.marcar-btns { display: flex; gap: 6px; }
+.marcar-btns:empty { display: none; }
+.marcar-btns button { height: 48px; padding: 0 8px; font-size: 0.9rem; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.marcar-btns #bDel { flex: 0.8; }
+.marcar-btns #bMark { flex: 2; }
+.marcar-btns #bTrack, .marcar-btns #bTrackStop { flex: 1.3; height: 48px; }
+/* painel estreito (vídeo em pé, celular pequeno): Marcar ponto numa linha inteira, Apagar e Rastrear embaixo */
+.paisagem .marcar-acoes { container-type: inline-size; }
+@container (max-width: 380px) {
+  .marcar-btns { flex-wrap: wrap; }
+  .marcar-btns #bMark { order: -1; flex: 1 1 100%; }
+}
 
 .ptopo, .pmini { display: none; }
 
@@ -158,7 +169,7 @@ body.pais-c .pais { grid-template-columns: minmax(0, 1fr); grid-template-rows: m
 body.pais-c .pcentro { position: relative; }
 body.pais-c .pmeio { position: absolute; inset: 0; }
 body.pais-c .viewer { border-radius: 0; }
-body.pais-c .etapas, body.pais-c .pbarra, body.pais-c .ptopo, body.pais-c .prodape { position: fixed; z-index: 5; }
+body.pais-c .etapas, body.pais-c .pbarra, body.pais-c .ptopo { position: fixed; z-index: 5; }
 body.pais-c .etapas { left: max(8px, env(safe-area-inset-left, 0px)); top: 8px; bottom: 8px; width: var(--etapas-w); }
 body.pais-c .etapas button:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--surface) 72%, transparent); }
 body.pais-c .pbarra { left: calc(max(8px, env(safe-area-inset-left, 0px)) + var(--etapas-w) + 8px); right: max(8px, env(safe-area-inset-right, 0px)); bottom: 8px;
@@ -172,7 +183,6 @@ body.pais-c .pobjs { position: static; }
 body.pais-c .palca { padding: 0; }
 body.pais-c .palca-btn { height: 48px; max-width: 34vw; border: none; border-radius: 10px; padding: 0 10px 0 14px; }
 body.pais-c .pobjs-corpo { left: auto; right: 0; top: calc(100% + 6px); width: min(360px, 50vw); }
-body.pais-c .prodape { right: max(8px, env(safe-area-inset-right, 0px)); bottom: 70px; width: min(48%, 400px); }
 /* janela do gráfico (js/janela.js): acima do vídeo e abaixo dos controles flutuantes, que nunca ficam bloqueados.
    O lugar e o tamanho vêm do JavaScript (left, top, width, height); arrasta por qualquer ponto (touch-action: none),
    redimensiona pelas alças das bordas e dos cantos, que passam um pouco para fora da linha da janela */
@@ -207,8 +217,6 @@ body.pais-c .pmini .plotbox { min-height: 0; }
 /* recolhida, só muda a largura; maximizada, não muda de tamanho nem de lugar */
 .pmini.fechado .pj-borda:not(.pj-e):not(.pj-w), .pmini.max .pj-borda { display: none; }
 .pmini.max .pmini-cab { cursor: default; }
-/* maximizada, o gráfico cobre o vídeo: Marcar ponto e Rastrear somem até ela voltar ao tamanho normal */
-body.pais-c.graf-max #pais .prodape { display: none; }
 body.pais-c .ppainel { position: fixed; top: 0; right: 0; bottom: 0; width: 40%; z-index: 20; border-radius: 0; border-width: 0 0 0 1px;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0;
   transform: translateX(105%); visibility: hidden; transition: transform 0.2s ease, visibility 0s 0.2s; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3); }
