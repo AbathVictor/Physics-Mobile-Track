@@ -451,34 +451,18 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   e `TToolBar` do Tracker). Etapas, um commit cada, com teste do autor no celular depois da B e da C:
   - ~~A. botão "?" nas instruções da etapa Marcar~~ (feito; linha "Instruções dos passos");
   - ~~B. vetores~~ (feito em 28/11/2026; linha "Vetores");
-  - **C. arrastar** (agora na própria etapa Marcar, com "marcar a massa" desligado; ver "Ferramentas no painel"): um toque numa seta do quadro atual a seleciona e mostra "Arraste para
-    qualquer região da tela para explorar" (texto do autor); o vetor solto fica onde foi deixado e continua mostrando o
-    vetor do quadro atual; gruda (a menos de ~10 px) no próprio ponto, na origem dos eixos ou nas pontas (cauda ou
-    ponta) de outro vetor solto; fica solto até o botão "repor os vetores" (no Parâmetros da Marcar e no vídeo
-    enquanto houver vetor solto);
-  - **Ferramentas no painel** (feito neste branch, `ferramentas-no-painel`, antes da C; linha "Ferramentas no painel"):
-    **ainda sem merge no `main`**; o autor vai testar no celular depois do merge. Ao juntar, conferir conflitos no
-    HandOff e no CHANGELOG com o que foi feito no `main` depois de `b257266`.
+  - ~~Ferramentas no painel~~, antes da C (decisões do autor em 28/11/2026, depois de testar a B no celular: o toque
+    no vídeo não podia mais mover sempre a mira, senão é impossível tocar num vetor; linha "Ferramentas no painel").
+    Feito no branch `ferramentas-no-painel` (commit `077054a`) e juntado ao `main` em 28/11/2026, com a bateria
+    inteira passando depois do merge. **Falta o teste do autor no celular.**
+  - **C. arrastar**, agora **na própria etapa Marcar, com "marcar a massa" desligado** (não mais na ferramenta
+    Navegar): um toque numa seta do quadro atual a seleciona e mostra "Arraste para qualquer região da tela para
+    explorar" (texto do autor); o vetor solto fica onde foi deixado e continua mostrando o vetor do quadro atual;
+    gruda (a menos de ~10 px) no próprio ponto, na origem dos eixos ou nas pontas (cauda ou ponta) de outro vetor
+    solto; fica solto até o botão "repor os vetores" (no Parâmetros da Marcar e no vídeo enquanto houver vetor solto);
   - **D. soma de vetores** (como o Vector Sum do Tracker): no Parâmetros da Marcar, um tipo (r⃗, v⃗, a⃗; p⃗ e F⃗
     com "× massa") e os objetos a somar (lista com caixas); no quadro atual, a partir da origem dos eixos, as parcelas
     encadeadas ponta com cauda, finas, e a resultante mais grossa com o rótulo "Σp"; arrasta-se como um vetor só.
-  - **ANTES DA C, FEITO NUM BRANCH À PARTE, AINDA SEM MERGE: "ferramentas no painel"** (decisões do autor em
-    28/11/2026; o autor testou a B no celular e pediu que o toque no vídeo deixasse de sempre mover a mira, senão é
-    impossível tocar num vetor). Branch **`ferramentas-no-painel`**, commit `077054a` (a partir de `b257266`), na cópia
-    de trabalho (git worktree) `C:\Users\victo\worktrees\pmt-ferramentas-no-painel`, com os vídeos de teste copiados;
-    bateria inteira passando ali. **Não está no `main` nem no GitHub**: falta o merge (o autor vai testar no celular
-    depois) e o push. O que muda: (1) escolher uma etapa abre sempre o painel no Parâmetros dela, também na tela cheia;
-    lá, o toque no vídeo fecha o painel, menos na Marcar com "marcar a massa" ligado; (2) caixa **"Marcar a massa"**
-    (`S.marcaMassa`) no alto do Parâmetros da Marcar, liga ao entrar na etapa; desligada, o toque não move a mira e
-    Marcar ponto, Apagar e Rastrear ficam desativados; (3) Apagar, Marcar ponto e Rastrear saem do rodapé (toques
-    acidentais ao avançar quadro a quadro) e da tela cheia, para uma faixa fixa no alto do Parâmetros da Marcar
-    (`#marcarAcoes`); o rodapé `#pRodape` deixou de ser usado e a Marcar abre no Parâmetros. Mexe em `index.html`,
-    `css/paisagem.css`, `js/paisagem.js`, `ferramentas.js`, `gestos.js`, `paineis.js`, `entradas.js`, `estado.js`,
-    `rastreio/rastreador.js`, `tests/test_paisagem.py`, `HandOff.md` (linha "Ferramentas no painel" na
-    especificação) e `CHANGELOG.md`; ao juntar, conferir conflitos no HandOff e no CHANGELOG com o que foi feito no
-    `main` depois de `b257266`. **Com isso, a C passa a ser feita na própria etapa Marcar com "marcar a massa"
-    desligado** (não mais na ferramenta Navegar). Depois do merge, a cópia de trabalho pode ser removida
-    (`git worktree remove`).
 - **PLANEJADO: etapa "Análise"** (pedido do autor em 28/11/2026: "uma parte dedicada à análise dos dados", como o
   Data Tool do Tracker; plano montado em 28/11/2026, **ainda não aprovado: decisões em aberto no fim**; nada de código
   ainda). Pesquisado no Data Tool (biblioteca OSP: `DataToolTab`, `DatasetCurveFitter`, `DataToolStatsTable`,
