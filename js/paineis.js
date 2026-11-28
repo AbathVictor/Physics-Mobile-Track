@@ -14,9 +14,10 @@ import { S } from "./estado.js";
 import { renderHint, setMode } from "./ferramentas.js";
 import { renderMassas, renderObjs } from "./massas.js";
 import { stopPlay } from "./navegacao.js";
-import { ativoEhMassa, objAtivo, objetosIniciais } from "./objetos.js";
+import { ativoEhMassa, avisoFaltam, objAtivo, objetosIniciais } from "./objetos.js";
 import { stopTrack } from "./rastreio/rastreador.js";
-import { $, dist, fmt, kv, parseNum } from "./util.js";
+import { $, dist, esc, fmt, kv, parseNum } from "./util.js";
+import { massasVetor } from "./vetores.js";
 
 /**
  * Escreve a linha de situação do vídeo (abaixo do botão Escolher vídeo), em vermelho se for um erro.
@@ -99,6 +100,19 @@ export function renderScaleInfo() {
   }
 }
 /**
+ * Atualiza as opções dos vetores no Parâmetros da etapa Marcar: quais estão ligados, o "× massa", o esticar e, com o
+ * "× massa", o aviso das massas sem valor (que ficam sem p⃗ e F⃗, como a massa faltante do centro de massa).
+ */
+function renderVetores() {
+  const V = S.vet;
+  document.querySelectorAll("#vetSeg [data-vet]").forEach((b) => b.setAttribute("aria-pressed", String(!!V[b.dataset.vet])));
+  $("vetXm").checked = V.xm; $("vetEv").value = String(V.ev); $("vetEa").value = String(V.ea);
+  const faltam = V.xm && (V.v || V.a) ? [...massasVetor(S.objs)].filter(([, m]) => m == null).map(([o]) => o.nome) : [];
+  $("vetAviso").hidden = !faltam.length;
+  $("vetAviso").className = "status bad";
+  $("vetAviso").innerHTML = faltam.length ? `${esc(avisoFaltam(faltam))}: sem <span class="vec">p</span> e <span class="vec">F</span> (informe as massas no passo 5).` : "";
+}
+/**
  * Casas decimais para mostrar um valor com cerca de 3 algarismos significativos (de 0 a 8).
  * @param {number} v Valor.
  * @returns {number} Casas decimais.
@@ -139,6 +153,7 @@ export function renderPanels() {
   renderTrR(); $("trAuto").checked = S.trAuto;
   $("trThr").value = String(S.trThr);
   document.querySelectorAll("#angSeg [data-ang]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ang === S.angUnit)));
+  renderVetores();
   document.querySelectorAll("#rastroSeg [data-rastro]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rastro === S.rastro)));
   renderSeletor();
   document.querySelectorAll("input[name=fmt]").forEach((r) => { r.checked = r.value === S.fmt; });

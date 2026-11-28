@@ -13,6 +13,7 @@ import { desenharLupa, esconderLupa } from "./lupa.js";
 import { ativoEhMassa, objAtivo, pontosDe } from "./objetos.js";
 import { updateReadout } from "./paineis.js";
 import { $, clampF, fmt, parseNum } from "./util.js";
+import { fatoresMassa, setas } from "./vetores.js";
 
 // Vista com zoom: S.view.z é o aumento; (vx, vy) é o canto superior esquerdo da região visível, em pixels do vídeo.
 export const cv = $("cv"), ctx = cv.getContext("2d");
@@ -207,6 +208,82 @@ function label(g, text, x, y, color) {
   g.fillStyle = color; g.fillText(text, x, y + 0.5);
   return { x: x - w / 2, y: y - 9, w, h: 18 };
 }
+// cores das setas de v⃗ e a⃗ (decisão do autor, 28/11/2026: diferentes entre si e da massa; branco e preto, com o
+// contorno do outro, aparecem sobre qualquer vídeo e não se confundem com nenhuma cor de massa)
+const VET = {
+  v: { cor: "#ffffff", contorno: "rgba(0, 0, 0, 0.85)", traco: null },
+  a: { cor: "#111111", contorno: "rgba(255, 255, 255, 0.9)", traco: [7, 5] },
+};
+/**
+ * Desenha uma seta com contorno: haste (tracejada, se pedido) e ponta triangular cheia.
+ * @param {CanvasRenderingContext2D} g Contexto do canvas.
+ * @param {number} x0 Cauda x (px da tela).
+ * @param {number} y0 Cauda y.
+ * @param {number} x1 Ponta x.
+ * @param {number} y1 Ponta y.
+ * @param {string} cor Cor da seta.
+ * @param {string} contorno Cor do contorno.
+ * @param {number[]|null} traco Tracejado da haste, ou null.
+ */
+function seta(g, x0, y0, x1, y1, cor, contorno, traco) {
+  const L = Math.hypot(x1 - x0, y1 - y0); if (L < 0.5) return;
+  const ux = (x1 - x0) / L, uy = (y1 - y0) / L, cab = Math.min(11, L * 0.6), meia = cab * 0.5;
+  // a haste vai até a base da ponta
+  const bx = x1 - ux * cab, by = y1 - uy * cab;
+  g.lineCap = "round";
+  for (const [c, w] of [[contorno, 4.6], [cor, 2.2]]) {
+    g.strokeStyle = c; g.lineWidth = w; g.setLineDash(traco || []);
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke();
+  }
+  g.setLineDash([]);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(bx - uy * meia, by + ux * meia); g.lineTo(bx + uy * meia, by - ux * meia); g.closePath();
+  g.lineJoin = "round"; g.strokeStyle = contorno; g.lineWidth = 2.4; g.stroke();
+  g.fillStyle = cor; g.fill();
+}
+/**
+ * Desenha os vetores escolhidos (S.vet) de todos os objetos (pedido do autor, 28/11/2026, como os do Tracker; a
+ * conta de cada seta fica em vetores.js): r⃗ da origem dos eixos até o ponto, na cor do objeto; v⃗ (ou p⃗) branco e
+ * a⃗ (ou F⃗) preto e tracejado, com a cauda no ponto. As setas seguem o rastro: no ponto atual e nos pontos que o
+ * rastro mostra (só dentro do intervalo de análise); marcando, a massa ativa só no ponto atual. Rótulo só nas setas
+ * do quadro atual. Conta as setas desenhadas em S.vetN (os testes conferem).
+ * @param {CanvasRenderingContext2D} g Contexto do canvas.
+ * @param {function({x: number, y: number}): number[]} P Pixels da imagem → px da tela.
+ * @param {{k: number}} T Escala da vista.
+ * @param {Array<object>} ordem Objetos na ordem de desenho (o ativo por último).
+ * @param {object|null} ativo O objeto ativo.
+ * @param {boolean} varios Há mais de um objeto (os rótulos levam a letra).
+ */
+function desenharVetores(g, P, T, ordem, ativo, varios) {
+  const V = S.vet; S.vetN = {};
+  if (!V || !(V.r || V.v || V.a)) return;
+  const fat = V.xm ? fatoresMassa(S.objs) : null, O = P(S.axes.o);
+  for (const o of ordem) {
+    const n = { r: 0, v: 0, a: 0 }; S.vetN[o.nome] = n;
+    const pts = pontosDe(o), val = new Map([...pts].filter(([i]) => inInterval(i)));
+    if (!val.has(S.cur) && S.rastro === "nenhum") continue;
+    const marcando = o === ativo && o.tipo === "massa" && S.mode === "marcar";
+    const curto = S.rastro === "curto", desde = S.cur - RASTRO_CURTO * S.every;
+    const quadros = [...val.keys()].filter((i) => i === S.cur
+      || (!marcando && S.rastro !== "nenhum" && (!curto || (i < S.cur && i >= desde))));
+    const f = fat ? fat.get(o) : 1, nome = o.tipo === "cm" ? "cm" + o.letra : o.letra, suf = varios ? nome : "";
+    for (const i of quadros) {
+      const p = val.get(i), [x, y] = P(p), atual = i === S.cur;
+      if (V.r) {
+        n.r++; seta(g, O[0], O[1], x, y, o.cor, OV.edge, null);
+        if (atual) label(g, "r" + suf, (O[0] + x) / 2 + 10, (O[1] + y) / 2 - 10, o.cor);
+      }
+      if (!(V.v || V.a) || !(f > 0)) continue;
+      const s = setas(val, i, S.every);
+      for (const [q, vec, k, sym] of [["v", s.v, V.ev, V.xm ? "p" : "v"], ["a", s.a, V.ea, V.xm ? "F" : "a"]]) {
+        if (!V[q] || !vec) continue;
+        n[q]++;
+        const x1 = x + vec.dx * k * f * T.k, y1 = y + vec.dy * k * f * T.k, st = VET[q];
+        seta(g, x, y, x1, y1, st.cor, st.contorno, st.traco);
+        if (atual) label(g, sym + suf, x1 + (x1 >= x ? 12 : -12), y1 + (y1 >= y ? 12 : -12), "#ffffff");
+      }
+    }
+  }
+}
 // passos antes do quadro atual no rastro curto (pedido do autor, 23/11/2026; pode mudar depois)
 const RASTRO_CURTO = 5;
 // retângulo da etiqueta da fita no último desenho, só na ferramenta Escala (null fora dela)
@@ -303,6 +380,7 @@ function drawOverlays(g, T) {
     else circle(g, x, y, 1.8, o.cor, true, OV.edge);
     if (varios) label(g, o.tipo === "cm" ? o.nome : o.letra, x + 16, y - 16, o.cor);
   }
+  desenharVetores(g, P, T, ordem, ativo, varios);
   // mira (âmbar): um anel com contorno escuro e quatro traços para fora, com o centro vazio e um ponto fino no
   // meio, para ver o alvo por baixo. A forma de anel a distingue das marcas mesmo com uma massa de cor parecida.
   // Só aparece para marcar uma massa (o centro de massa não se marca).

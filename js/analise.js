@@ -6,6 +6,7 @@
  */
 
 import { GRANDEZAS } from "./cinematica.js";
+import { ESTICAR } from "./vetores.js";
 import { S } from "./estado.js";
 import { desserializar, objetosIniciais, serializar } from "./objetos.js";
 import { $, LS, clampF, dist, parseNum } from "./util.js";
@@ -17,7 +18,7 @@ import { $, LS, clampF, dist, parseNum } from "./util.js";
  */
 export function restoreOrDefaults() {
   const N = S.frames.length, W = S.dispW, H = S.dispH;
-  S.start = 0; S.end = N - 1; S.every = 1; S.rastro = "curto"; S.angUnit = "°";
+  S.start = 0; S.end = N - 1; S.every = 1; S.rastro = "curto"; S.angUnit = "°"; S.vet = { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 };
   const a = objetosIniciais();
   S.scale = { p1: { x: W * 0.25, y: H * 0.3 }, p2: { x: W * 0.25, y: H * 0.7 }, len: "", unit: "cm" };
   S.axes = { o: { x: W / 2, y: H / 2 }, ang: 0 };
@@ -51,6 +52,11 @@ export function restoreOrDefaults() {
     // rastro: nenhum, curto ou completo (desde 23/11/2026); um salvamento antigo com o rastro desligado fica sem rastro
     // unidade dos ângulos (campo opcional, desde 28/11/2026): graus, o padrão, ou radianos
     if (saved.angUnit === "rad" || saved.angUnit === "°") S.angUnit = saved.angUnit;
+    // vetores no vídeo (campo opcional, desde 28/11/2026)
+    if (saved.vet && typeof saved.vet === "object") {
+      const v = saved.vet;
+      S.vet = { r: !!v.r, v: !!v.v, a: !!v.a, xm: !!v.xm, ev: ESTICAR.includes(v.ev) ? v.ev : 1, ea: ESTICAR.includes(v.ea) ? v.ea : 1 };
+    }
     if (["nenhum", "curto", "completo"].includes(saved.rastro)) S.rastro = saved.rastro; else if (saved.trail === false) S.rastro = "nenhum";
     if (saved.trR > 0) S.trR = saved.trR;
     if (typeof saved.trAuto === "boolean") S.trAuto = saved.trAuto;
@@ -93,7 +99,7 @@ let saveTimer = null;
 function writeNow() {
   saveTimer = null;
   if (!S.frames.length) return;
-  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
+  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
 }
 /**
  * Registra uma alteração: aumenta S.ver (avisa que o centro de massa precisa ser recalculado) e salva 0,3 s depois

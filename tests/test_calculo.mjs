@@ -5,6 +5,7 @@
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
 import { FAMILIAS, cinematica, familia, nomeTracker, unidadeDe } from "../js/cinematica.js";
+import { fatoresMassa, massasVetor, setas } from "../js/vetores.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -161,6 +162,33 @@ console.log("grandezas angulares (como no Tracker)");
   conferir(unidadeDe("th", "cm") === "°" && unidadeDe("om", "cm", "rad") === "rad/s" && unidadeDe("al", "cm") === "°/s²" && unidadeDe("tr", "m", "rad") === "rad"
     && nomeTracker("tr") === "θ_{r}" && nomeTracker("om") === "ω" && familia("om") === "rot" && familia("tv") === "ang",
     "unidades dos ângulos (° ou rad, °/s, °/s²), nomes como no Tracker (θ_{r}, ω) e famílias");
+}
+
+console.log("vetores no vídeo (como no Tracker)");
+{
+  // trajetória em pixels; as setas são o deslocamento num passo (v) e a variação num passo² (a): v·T e a·T² da tabela
+  const dt = 1 / 30, h = 2, T = h * dt, pts = new Map();
+  for (let i = 0; i <= 40; i += h) { const t = i * dt; pts.set(i, { x: 100 + 80 * t + 30 * t * t, y: 300 - 50 * Math.sin(3 * t) }); }
+  const g = cinematica(pts, h, dt);
+  let e = 0, n = 0;
+  for (const [i] of pts) {
+    const s = setas(pts, i, h), q = g.get(i);
+    if (s.v) { n++; e = Math.max(e, Math.abs(s.v.dx - q.vx * T), Math.abs(s.v.dy - q.vy * T)); }
+    if (s.a) e = Math.max(e, Math.abs(s.a.dx - q.ax * T * T), Math.abs(s.a.dy - q.ay * T * T));
+    if (!s.v && Number.isFinite(q.vx)) e = 1;
+  }
+  conferir(e < 1e-9 && n === 19 && !setas(pts, 0, h).v && !setas(pts, 2, h).a && setas(pts, 4, h).a,
+    `setas = deslocamento num passo (v·T) e variação num passo² (a·T²), nos mesmos pontos em que v e a existem (erro ${e.toExponential(1)})`);
+  // × massa: sem nenhum valor, 1 cada; só parte, null nas que faltam; cm com a massa total; fator = m / maior
+  const A = novaMassa([]), B = novaMassa([A]), cm = { ...novoCm([A, B]), massas: ["massa A", "massa B"] };
+  let f = fatoresMassa([A, B, cm]);
+  conferir(f.get(A) === 0.5 && f.get(B) === 0.5 && f.get(cm) === 1, "massas sem valor: 1 cada; o cm (2) é a maior, fator 1; as massas, 0,5");
+  A.massa.val = "300";
+  f = fatoresMassa([A, B, cm]);
+  conferir(f.get(A) === 1 && f.get(B) === null && f.get(cm) === null && massasVetor([A, B, cm]).get(B) === null, "só parte informada: sem p⃗ e F⃗ na que falta e no cm dela");
+  B.massa.val = "100";
+  f = fatoresMassa([A, B, cm]);
+  conferir(f.get(cm) === 1 && f.get(A) === 0.75 && f.get(B) === 0.25, "300 g e 100 g: cm (400 g) fator 1, A 0,75 e B 0,25");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

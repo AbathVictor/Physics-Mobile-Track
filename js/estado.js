@@ -30,7 +30,10 @@ export const S = {
   // resultado de "Medir este vídeo" (medicao.js), mostrado no diagnóstico; some ao abrir outro vídeo
   medicao: null,
   // análise
-  mode: "nav", start: 0, end: 0, every: 1, rastro: "curto", angUnit: "°", rastroN: {}, zoom: 4, plotVar: "y", fmt: "excel",
+  mode: "nav", start: 0, end: 0, every: 1, rastro: "curto", angUnit: "°",
+  // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
+  // S.vetN conta as setas desenhadas (os testes conferem)
+  vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, zoom: 4, plotVar: "y", fmt: "excel",
   trR: 20, trThr: 0.7, trAuto: true, objR: 0, tracking: false,
   scale: null, axes: null, cross: null, grab: null, lastGrab: null,
   // posição do dedo (px da tela) enquanto arrasta uma ponta da escala: a lupa aparece só com ela (lupa.js)

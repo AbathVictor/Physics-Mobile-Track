@@ -12,6 +12,7 @@ import "./tema.js";
 import "./estado.js";
 import "./objetos.js";
 import "./cinematica.js";
+import "./vetores.js";
 import "./video/conteiner.js";
 import "./video/decodificador.js";
 import "./analise.js";

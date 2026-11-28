@@ -315,3 +315,7 @@ button.item:hover, button.item:focus-visible { background: var(--soft); }
 .ajuda-pop { width: 320px; max-width: calc(100vw - 16px); padding: 10px 12px; }
 .ajuda-pop p { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.45; color: var(--ink); }
 .ajuda-pop p:last-child { margin-bottom: 0; }
+/* letra de vetor com a setinha em cima (a seta combinante U+20D7 não existe nas fontes IBM Plex locais) */
+.vec { position: relative; display: inline-block; }
+.vec::after { content: ""; position: absolute; left: 8%; right: 0; top: -0.12em; height: 0.3em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 4'%3E%3Cpath d='M0 2h8.6M7 0.4 9.4 2 7 3.6' fill='none' stroke='black' stroke-width='0.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 4'%3E%3Cpath d='M0 2h8.6M7 0.4 9.4 2 7 3.6' fill='none' stroke='black' stroke-width='0.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%; }

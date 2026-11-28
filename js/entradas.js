@@ -27,6 +27,11 @@ $("every").addEventListener("change", (e) => { S.every = Number(e.target.value);
 // rastro no vídeo: nenhum, curto (os últimos passos antes do quadro atual) ou completo, como no Tracker
 // unidade dos ângulos (θr, θv, θa, θ, ω, α): graus ou radianos, em tela, tabela e CSV (o cálculo é sempre em radianos)
 $("angSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ang]"); if (!b) return; S.angUnit = b.dataset.ang; persist(); renderPanels(); });
+// vetores no vídeo (r⃗, v⃗, a⃗; × massa; esticar), como os do Tracker (desenho.js)
+$("vetSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-vet]"); if (!b) return; S.vet = { ...S.vet, [b.dataset.vet]: !S.vet[b.dataset.vet] }; persist(); renderPanels(); render(); });
+$("vetXm").addEventListener("change", (e) => { S.vet = { ...S.vet, xm: e.target.checked }; persist(); renderPanels(); render(); });
+$("vetEv").addEventListener("change", (e) => { S.vet = { ...S.vet, ev: Number(e.target.value) }; persist(); render(); });
+$("vetEa").addEventListener("change", (e) => { S.vet = { ...S.vet, ea: Number(e.target.value) }; persist(); render(); });
 $("rastroSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-rastro]"); if (!b) return; S.rastro = b.dataset.rastro; persist(); renderPanels(); render(); });
 /**
  * Mostra o tamanho do alvo do rastreamento (círculo, em pixels do vídeo) e, com a medição automática, o tamanho

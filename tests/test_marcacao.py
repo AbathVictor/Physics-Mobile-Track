@@ -202,6 +202,33 @@ async def main():
         await pg.click("[data-mode=marcar]")
         R.conferir(await pg.evaluate(n) == 0, "marcando, a massa ativa mostra só o ponto atual")
 
+        print("vetores no vídeo (como no Tracker)")
+        vn = "JSON.stringify(__va.vetN['massa A'] || null)"
+        await pg.click("[data-mode=nav]")
+        await ir_para(pg, 20)
+        R.conferir(await pg.evaluate("JSON.stringify(__va.vetN)") == "{}", "por padrão, nenhum vetor (como no Tracker)")
+        for q in ("r", "v", "a"):
+            await pg.click(f"#vetSeg [data-vet={q}]")
+        R.conferir(await pg.evaluate(vn) == '{"r":6,"v":6,"a":6}', f"rastro curto: r⃗, v⃗ e a⃗ no ponto atual e nos 5 anteriores ({await pg.evaluate(vn)})")
+        await pg.click("#rastroSeg [data-rastro=completo]")
+        R.conferir(await pg.evaluate(vn) == '{"r":40,"v":38,"a":36}', f"rastro completo: v⃗ sem as pontas, a⃗ sem as duas primeiras e as duas últimas ({await pg.evaluate(vn)})")
+        await pg.click("#rastroSeg [data-rastro=nenhum]")
+        R.conferir(await pg.evaluate(vn) == '{"r":1,"v":1,"a":1}', "sem rastro: só no ponto atual")
+        await ir_para(pg, 0)
+        R.conferir(await pg.evaluate(vn) == '{"r":1,"v":0,"a":0}', "no primeiro ponto, sem v⃗ e a⃗ (não existem ali)")
+        await ir_para(pg, 20)
+        await pg.click("#rastroSeg [data-rastro=curto]")
+        await pg.click("[data-mode=marcar]")
+        R.conferir(await pg.evaluate(vn) == '{"r":1,"v":1,"a":1}', "marcando, a massa ativa só no ponto atual")
+        await pg.click("[data-mode=nav]")
+        await pg.check("#vetXm")
+        R.conferir(await pg.evaluate(vn) == '{"r":6,"v":6,"a":6}' and await pg.evaluate("document.getElementById('vetAviso').hidden"),
+                   "× massa com a massa informada (250 g): p⃗ e F⃗ desenhados, sem aviso")
+        await pg.select_option("#vetEa", "8")
+        R.conferir(await pg.evaluate("__va.vet.ea") == 8, "esticar a⃗ ×8")
+        await pg.evaluate("__va.vet = { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }")
+        await pg.click("[data-mode=marcar]")
+
         print("exportação")
         for fmt, delim in (("excel", ";"), ("intl", ",")):
             await pg.check(f"input[name=fmt][value={fmt}]")
