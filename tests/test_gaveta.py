@@ -88,7 +88,14 @@ async def main():
                    and "erro" not in med["medição: decodificador"] and med["medição: salto"].count(" s") == 5,
                    f"Medir este vídeo: salto, arrasto, play, decodificador e memória no diagnóstico ({med.get('medição: decodificador')})")
         depois = await pg.evaluate("JSON.stringify([__va.cur, __va.start, __va.end, __va.mode, __va.objs.map((o) => o.marks ? [...o.marks.keys()] : o.massas)])")
-        R.conferir(antes == depois and await pg.evaluate("!__va.playing && __va.low.has(__va.cur)"), "depois de medir, quadro, intervalo, ferramenta e marcas como estavam")
+        # o quadro atual volta a ser decodificado logo depois da medição; com a máquina ocupada, isso leva um instante
+        try:
+            await pg.wait_for_function("!__va.playing && __va.low.has(__va.cur)", timeout=5000)
+            pronto = True
+        except Exception:
+            pronto = False
+        R.conferir(antes == depois and pronto, "depois de medir, quadro, intervalo, ferramenta e marcas como estavam"
+                   + ("" if antes == depois and pronto else f" (antes {antes[:60]} · depois {depois[:60]} · quadro decodificado: {pronto})"))
         await pg.click("#gavetaVolta")
         await pg.wait_for_function("document.getElementById('gavetaT').textContent === 'Menu'")
         R.conferir(await pg.evaluate(aberta), "‹ volta ao menu")
@@ -162,6 +169,19 @@ async def main():
         await pg.wait_for_function("__va.isSample && __va.frames.length === 120 && __va.low.has(0)", timeout=30000)
         R.conferir(True, "Vídeo de exemplo abre o exemplo")
         await ir_para(pg, 3)
+
+        print("botão \"?\" das instruções (etapa Marcar)")
+        sel = "section[data-etapa=marcar]"
+        R.conferir(await pg.evaluate(f"""(() => {{ const b = document.querySelector('{sel} h2 .ajuda-btn'), n = [...document.querySelectorAll('{sel} .note:not([id])')];
+          return !!b && b.textContent === '?' && n.length === 2 && n.every((p) => p.getClientRects().length === 0); }})()"""),
+                   "a etapa Marcar tem o botão \"?\" no título, e as instruções saem do corpo do passo")
+        await pg.click(f"{sel} .ajuda-btn")
+        txt = await pg.inner_text("#ajudaPop")
+        R.conferir(await pg.is_visible("#ajudaPop") and "Marcar ponto" in txt and "Rastreamento automático" in txt and "página" not in txt,
+                   "o toque no \"?\" mostra as duas instruções da etapa")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_function("document.getElementById('ajudaPop').hidden && !(history.state && history.state.va === 'ajuda-passo')", timeout=3000)
+        R.conferir(True, "Esc fecha as instruções")
 
         R.conferir(not erros, "sem erros de JavaScript" + (f": {erros}" if erros else ""))
         await nav.close()

@@ -30,6 +30,7 @@ import "./entradas.js";
 import "./arquivos.js";
 import "./diagnostico.js";
 import "./gaveta.js";
+import "./ajudapasso.js";
 import "./barra.js";
 import "./janela.js";
 import "./paisagem.js";

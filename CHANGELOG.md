@@ -36,6 +36,7 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - Choose what to export and copy, as in Tracker's export dialog: which objects and which quantities (t always goes,
   and cannot be removed). Column names follow Tracker (r, v_{x}, a_{y}…) and the units line lists every quantity.
   The default (all objects, x and y) gives the same CSV as before.
+- A "?" button in the title of the Marking step opens its instructions (first step to get it).
 - Angular quantities as in Tracker: directions of the position, velocity and acceleration vectors (θ_{r}, θ_{v},
   θ_{a}), and the rotation angle θ (continuous, unwrapped) with its angular velocity ω and angular acceleration α,
   in degrees (default) or radians.

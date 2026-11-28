@@ -69,7 +69,7 @@ function ajudaHtml() {
   const partes = [];
   for (const b of document.querySelectorAll(".panel > .block")) {
     const h = b.querySelector("h2"); if (!h) continue;
-    const t = h.cloneNode(true); t.querySelectorAll(".n, .st, .objtag").forEach((e) => e.remove());
+    const t = h.cloneNode(true); t.querySelectorAll(".n, .st, .objtag, .ajuda-btn").forEach((e) => e.remove());
     const notas = [...b.querySelectorAll(".note:not([id])")].map((n) => `<p>${n.innerHTML}</p>`).join("");
     if (notas) partes.push(`<section><h3>${esc(t.textContent.trim())}</h3>${notas}</section>`);
   }

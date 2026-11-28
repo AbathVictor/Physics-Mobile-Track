@@ -102,6 +102,7 @@ Decidido pelo autor em 22/11/2026, ao tornar o aplicativo público (antes, era s
 | Abrir em tela cheia | pedido do autor em 21/11/2026: o aplicativo **abre na tela cheia (C)** (`S.telaCheia` começa `true`), e sair dela é escolha do usuário, no botão do canto de cima; nada fica guardado, a próxima abertura volta à tela cheia. No app instalado, o manifesto já tira as barras do sistema; numa aba comum, é a diagramação de tela cheia com as barras do navegador (a tela cheia do sistema exige um toque: o botão do aviso em pé ou sair e entrar de novo no botão do canto). Girar em pé na tela cheia não sai dela: o aviso cobre a tela e, ao deitar de novo, a tela cheia continua |
 | Etapas deitado | sem marca nas etapas concluídas (o ✓ saiu a pedido do autor em 16/11/2026: informação demais). Fica só o selo neutro "u.a." em Escala e Massas sem valor. A primeira etapa se chama **Vídeo** (pedido do autor em 22/11/2026; antes "Intervalo"), com o ícone de uma tela com o triângulo de play (o antigo lembrava um halter); o id continua `intervalo` |
 | Rastreamento | automático no estilo do autotracker do Tracker (ver abaixo) |
+| Instruções dos passos | pedido do autor em 28/11/2026, **por ora só na etapa Marcar** (se ficar bom, padronizar os outros passos): o texto instrucional vira um botão **"?"** redondo no título do passo, em laranja-avermelhado (`--ajuda`: #C2410C com "?" branco no tema claro, #FB923C com "?" escuro no escuro; não é o âmbar, que é só da mira e dos indicadores), fonte um pouco maior que a do menu. O toque abre as instruções numa lista suspensa (`popup.js`), que fecha num toque fora, Esc ou Voltar. Para outro passo, basta o atributo `data-ajuda` no `section.block` (`js/ajudapasso.js`): as notas dele (`p.note` sem id) ficam escondidas ali, e a Ajuda da gaveta ≡ continua a lê-las |
 | Rastro | decidido pelo autor em 23/11/2026, como o rastro do Tracker (opções nenhum, curto, longo e completo; o curto conta passos do clipe, só o passado): seletor **nenhum · curto · completo** no passo 6 (sem o "longo"), padrão **curto**, no salvamento do vídeo (`rastro`; um salvamento antigo com a caixa "Mostrar a trajetória" desligada fica com nenhum). **Curto**: os pontos dos **5 passos** antes do quadro atual (`RASTRO_CURTO` em `desenho.js`; um passo é o "a cada" da marcação: a janela é de 5 × (a cada) quadros, com todos os pontos marcados nela; ponto faltando não é trocado por um mais antigo) e **nenhum futuro**. **Completo**: todos, com os futuros e os fora do intervalo na cor de borda, como antes. **Marcando** (ferramenta Marcar), a massa ativa mostra **só o ponto atual**, como no Tracker; os outros objetos seguem o seletor. Vale para todos os objetos. Trocar o "a cada" redesenha o vídeo, a tabela e o gráfico (o passo das derivadas é o mesmo) |
 | Toque | sensibilidade "aceitável"; otimizar no futuro |
 
@@ -444,6 +445,27 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   gráfico, tabela, exportar e copiar; especificação nas linhas "Grandezas", "Tabela e gráfico", "Saída" e "Estrutura
   do CSV").
 - ~~Rastro curto no vídeo~~ (pedido do autor em 22/11/2026, feito em 23/11/2026; especificação na linha "Rastro").
+- **EM ANDAMENTO: vetores no vídeo** (plano aprovado pelo autor em 28/11/2026; pesquisado no `PointMass`, `VectorStep`
+  e `TToolBar` do Tracker). Etapas, um commit cada, com teste do autor no celular depois da B e da C:
+  - ~~A. botão "?" nas instruções da etapa Marcar~~ (feito; linha "Instruções dos passos");
+  - **B. vetores**: no Parâmetros da etapa Marcar, abaixo do rastro: "Vetores no vídeo" (liga/desliga r⃗, v⃗ e a⃗;
+    todos desligados por padrão), "× massa (p⃗ e F⃗)" e "esticar" de v⃗ e de a⃗ (1, 2, 3, 4, 6, 8, 12, 16, 24, 32;
+    padrão 1), para todos os objetos, no salvamento do vídeo. r⃗ da origem dos eixos até o ponto, na cor da massa;
+    v⃗ branco com contorno escuro e a⃗ preto com contorno claro e tracejado (decisão do autor: diferentes entre si e
+    da massa), cada um com o rótulo ("v", "a" ou "p", "F"; com mais de um objeto, com a letra: "vA"). Tamanho como
+    no Tracker: v⃗ = deslocamento num passo em pixels do vídeo (a diferença centrada) × esticar; a⃗ = variação num
+    passo² × esticar; sem seta onde a grandeza não existe. "× massa": rótulos p e F e tamanho × m / (maior massa do
+    vídeo) (diferente do Tracker, aprovado: assim p⃗ de massas diferentes se comparam a olho); massas sem valor 1 u.a.
+    cada; só parte informada, sem p⃗ e F⃗ nas que faltam; no cm, a massa total. Quantas setas: seguem o rastro (nenhum,
+    curto, completo); marcando, a massa ativa só no ponto atual;
+  - **C. arrastar**: na ferramenta Navegar, um toque numa seta do quadro atual a seleciona e mostra "Arraste para
+    qualquer região da tela para explorar" (texto do autor); o vetor solto fica onde foi deixado e continua mostrando o
+    vetor do quadro atual; gruda (a menos de ~10 px) no próprio ponto, na origem dos eixos ou nas pontas (cauda ou
+    ponta) de outro vetor solto; fica solto até o botão "repor os vetores" (no Parâmetros da Marcar e no vídeo
+    enquanto houver vetor solto);
+  - **D. soma de vetores** (como o Vector Sum do Tracker): no Parâmetros da Marcar, um tipo (r⃗, v⃗, a⃗; p⃗ e F⃗
+    com "× massa") e os objetos a somar (lista com caixas); no quadro atual, a partir da origem dos eixos, as parcelas
+    encadeadas ponta com cauda, finas, e a resultante mais grossa com o rótulo "Σp"; arrasta-se como um vetor só.
 - Decididas para depois: **suporte a iOS** e **otimizar a sensibilidade do toque**.
 - **Lembrete, não é tarefa** (23/11/2026, a pedido do autor: algo a explorar só se o caso voltar a aparecer, para lembrar
   que não é inédito). **Vídeo HEVC 1080p da câmera, lento no Android.** O autor mandou dois diagnósticos do mesmo

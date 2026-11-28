@@ -148,7 +148,7 @@
       <p class="note">Para analisar mais de uma massa, toque em <b>+ massa</b> nos botões logo abaixo dos controles do vídeo. Com duas ou mais, <b>+ centro de massa</b> cria um centro de massa vazio: escolha as massas que o formam logo abaixo dos botões. Pode haver vários centros de massa, cada um com as suas massas. Toque na bolinha de uma massa para trocar a cor dela. As massas vão no cabeçalho da tabela copiada e do arquivo exportado.</p>
     </section>
 
-    <section class="block" data-etapa="marcar">
+    <section class="block" data-etapa="marcar" data-ajuda>
       <h2><span class="n">6</span>Marcação<span class="st def" id="stMarks">0 pontos</span></h2>
       <p class="note">Na ferramenta Marcar, pince o vídeo com dois dedos para aproximar e toque no centro da massa: a mira vai exatamente para onde você tocou. Toque em <b>Marcar ponto</b>: o ponto é gravado e o vídeo avança. A mira já aparece onde a massa deve estar no quadro seguinte, e a imagem acompanha a massa quando ela se afasta.</p>
       <div class="grid2">
@@ -163,7 +163,7 @@
       <div class="grid2">
         <div class="field"><label for="trThr">Exigência do rastreamento</label><select class="sel" id="trThr"><option value="0.55">baixa</option><option value="0.7">média</option><option value="0.85">alta</option></select></div>
       </div>
-      <p class="note">Rastreamento automático: no quadro de início, toque no centro da massa. A página mede a massa e ajusta o círculo tracejado para cobri-la com um pouco de fundo em volta; confira no vídeo e corrija o tamanho se precisar. O círculo não deve ser muito maior que a massa: se tiver mais fundo que massa, o rastreamento acaba seguindo o fundo. Toque em <b>Rastrear automaticamente</b>: a página procura a massa nos quadros seguintes e marca cada um. Se não tiver certeza em algum quadro, ela para ali para você corrigir a mira e continuar. Com exigência alta, ela para antes, ao menor sinal de dúvida.</p>
+      <p class="note">Rastreamento automático: no quadro de início, toque no centro da massa. O aplicativo mede a massa e ajusta o círculo tracejado para cobri-la com um pouco de fundo em volta; confira no vídeo e corrija o tamanho se precisar. O círculo não deve ser muito maior que a massa: se tiver mais fundo que massa, o rastreamento acaba seguindo o fundo. Toque em <b>Rastrear automaticamente</b>: o aplicativo procura a massa nos quadros seguintes e marca cada um. Se não tiver certeza em algum quadro, ele para ali para você corrigir a mira e continuar. Com exigência alta, ele para antes, ao menor sinal de dúvida.</p>
       <div class="row"><button class="btn ghost small" data-goto-mode="marcar" type="button">Começar a marcar</button><button class="btn danger small" id="clearMarks" type="button">Apagar as marcações da massa A</button></div>
     </section>
 
@@ -284,6 +284,8 @@
 <!-- objetos comparados no gráfico (js/comparar.js): lista aberta pelo botão ao lado de y(t)/x(t) -->
 <div class="cmp-lista" id="cmpLista" role="group" aria-label="Objetos no gráfico" hidden></div>
 <!-- colunas da tabela (js/dados.js): lista aberta pelo botão "colunas ▾" acima da tabela -->
+<!-- instruções de um passo (js/ajudapasso.js): abertas pelo botão "?" no título do passo -->
+<div class="cmp-lista ajuda-pop" id="ajudaPop" role="dialog" aria-label="Instruções" hidden></div>
 <div class="cmp-lista col-lista" id="colLista" role="group" aria-label="Colunas da tabela" hidden></div>
 <!-- o que exportar e copiar (js/dados.js): listas abertas pelos botões da área "Exportar e copiar" do passo 7 -->
 <div class="cmp-lista col-lista" id="expGrLista" role="group" aria-label="Grandezas a exportar" hidden></div>

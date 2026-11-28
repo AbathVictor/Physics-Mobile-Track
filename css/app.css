@@ -22,6 +22,7 @@ img { max-width: 100%; }
   --stage: #1E2228;       /* fundo da área do vídeo */
   --ok: #17784a; --warn: #8a5a00; --bad: #b3261e;
   --grid: #E1E5EA;
+  --ajuda: #C2410C; --ajuda-ink: #FFFFFF;    /* botão "?" das instruções de um passo (laranja-avermelhado, não o âmbar) */
   /* cores desenhadas sobre o vídeo (escala, eixos e fundo dos rótulos), iguais nos dois temas; o contorno das
      marcas e dos pontos segue o tema: escuro no claro, claro no escuro */
   --ov-scale: #ffd23f; --ov-axis: #3fd6ff; --ov-dark: rgba(0, 0, 0, 0.75); --ov-edge: rgba(17, 24, 32, 0.85);
@@ -35,6 +36,7 @@ img { max-width: 100%; }
     --bg: #121619; --surface: #1A1F24; --paper: #121619; --ink: #E6EAEE; --ink-soft: #9AA5B1; --line: #2E363E;
     --accent: #2DD4BF; --accent-ink: #06201D; --soft: #17302E; --soft-ink: #5EEAD4; --amber: #F59E0B; --stage: #0B0D10;
     --ok: #4fd08f; --warn: #f0b72f; --bad: #ff8a80; --grid: #262D34; --ov-edge: rgba(240, 244, 248, 0.9);
+    --ajuda: #FB923C; --ajuda-ink: #1A1F24;
     color-scheme: dark;
   }
 }
@@ -42,6 +44,7 @@ img { max-width: 100%; }
   --bg: #121619; --surface: #1A1F24; --paper: #121619; --ink: #E6EAEE; --ink-soft: #9AA5B1; --line: #2E363E;
   --accent: #2DD4BF; --accent-ink: #06201D; --soft: #17302E; --soft-ink: #5EEAD4; --amber: #F59E0B; --stage: #0B0D10;
   --ok: #4fd08f; --warn: #f0b72f; --bad: #ff8a80; --grid: #262D34; --ov-edge: rgba(240, 244, 248, 0.9);
+    --ajuda: #FB923C; --ajuda-ink: #1A1F24;
   color-scheme: dark;
 }
 * { box-sizing: border-box; }
@@ -302,3 +305,13 @@ button.item:hover, button.item:focus-visible { background: var(--soft); }
 .sobre a { color: var(--accent); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .gaveta, .gaveta-fundo { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* botão "?" das instruções de um passo (js/ajudapasso.js; primeiro na etapa Marcar, 28/11/2026): as notas ficam
+   escondidas no passo (a Ajuda da gaveta ≡ continua lendo-as) e o botão as mostra numa lista suspensa */
+.block[data-ajuda] .note:not([id]) { display: none; }
+.ajuda-btn { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin: 0; padding: 0; border: none;
+  border-radius: 50%; background: var(--ajuda); color: var(--ajuda-ink); font: 700 1.05rem/1 var(--font-ui); letter-spacing: 0; text-transform: none;
+  cursor: pointer; touch-action: manipulation; vertical-align: middle; }
+.ajuda-btn[aria-expanded="true"] { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ajuda) 35%, transparent); }
+.ajuda-pop { width: 320px; max-width: calc(100vw - 16px); padding: 10px 12px; }
+.ajuda-pop p { margin: 0 0 8px; font-size: 0.9rem; line-height: 1.45; color: var(--ink); }
+.ajuda-pop p:last-child { margin-bottom: 0; }
