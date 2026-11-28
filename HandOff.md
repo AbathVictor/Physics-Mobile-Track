@@ -458,6 +458,23 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   - **D. soma de vetores** (como o Vector Sum do Tracker): no Parâmetros da Marcar, um tipo (r⃗, v⃗, a⃗; p⃗ e F⃗
     com "× massa") e os objetos a somar (lista com caixas); no quadro atual, a partir da origem dos eixos, as parcelas
     encadeadas ponta com cauda, finas, e a resultante mais grossa com o rótulo "Σp"; arrasta-se como um vetor só.
+  - **ANTES DA C, FEITO NUM BRANCH À PARTE, AINDA SEM MERGE: "ferramentas no painel"** (decisões do autor em
+    28/11/2026; o autor testou a B no celular e pediu que o toque no vídeo deixasse de sempre mover a mira, senão é
+    impossível tocar num vetor). Branch **`ferramentas-no-painel`**, commit `077054a` (a partir de `b257266`), na cópia
+    de trabalho (git worktree) `C:\Users\victo\worktrees\pmt-ferramentas-no-painel`, com os vídeos de teste copiados;
+    bateria inteira passando ali. **Não está no `main` nem no GitHub**: falta o merge (o autor vai testar no celular
+    depois) e o push. O que muda: (1) escolher uma etapa abre sempre o painel no Parâmetros dela, também na tela cheia;
+    lá, o toque no vídeo fecha o painel, menos na Marcar com "marcar a massa" ligado; (2) caixa **"Marcar a massa"**
+    (`S.marcaMassa`) no alto do Parâmetros da Marcar, liga ao entrar na etapa; desligada, o toque não move a mira e
+    Marcar ponto, Apagar e Rastrear ficam desativados; (3) Apagar, Marcar ponto e Rastrear saem do rodapé (toques
+    acidentais ao avançar quadro a quadro) e da tela cheia, para uma faixa fixa no alto do Parâmetros da Marcar
+    (`#marcarAcoes`); o rodapé `#pRodape` deixou de ser usado e a Marcar abre no Parâmetros. Mexe em `index.html`,
+    `css/paisagem.css`, `js/paisagem.js`, `ferramentas.js`, `gestos.js`, `paineis.js`, `entradas.js`, `estado.js`,
+    `rastreio/rastreador.js`, `tests/test_paisagem.py`, `HandOff.md` (linha "Ferramentas no painel" na
+    especificação) e `CHANGELOG.md`; ao juntar, conferir conflitos no HandOff e no CHANGELOG com o que foi feito no
+    `main` depois de `b257266`. **Com isso, a C passa a ser feita na própria etapa Marcar com "marcar a massa"
+    desligado** (não mais na ferramenta Navegar). Depois do merge, a cópia de trabalho pode ser removida
+    (`git worktree remove`).
 - **PLANEJADO: etapa "Análise"** (pedido do autor em 28/11/2026: "uma parte dedicada à análise dos dados", como o
   Data Tool do Tracker; plano montado em 28/11/2026, **ainda não aprovado: decisões em aberto no fim**; nada de código
   ainda). Pesquisado no Data Tool (biblioteca OSP: `DataToolTab`, `DatasetCurveFitter`, `DataToolStatsTable`,
