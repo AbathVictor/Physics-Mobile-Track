@@ -212,7 +212,7 @@ async def janela_do_grafico(pg, R):
     x0, y0 = await centro(pg, "#plot")
     await pg.touchscreen.tap(x0, y0); await pg.touchscreen.tap(x0, y0)
     await pg.wait_for_function("!document.getElementById('pMini').classList.contains('max')", timeout=2000)
-    R.conferir(perto(await ret(pg, "#pMini"), jr) and await dentro(pg, "#bMark"), "outro toque duplo volta ao tamanho e ao lugar de antes; Marcar ponto volta")
+    R.conferir(perto(await ret(pg, "#pMini"), jr), "outro toque duplo volta ao tamanho e ao lugar de antes")
 
     # um toque só no gráfico leva ao quadro do ponto mais perto, depois da espera do toque duplo
     p = await ret(pg, "#plot")
@@ -303,7 +303,7 @@ async def main():
         print("etapas")
         sel = await pg.evaluate("[...document.querySelectorAll('#etapas .selo')].map((s) => s.textContent)")
         R.conferir(sel == ["", "u.a.", "", "u.a.", "", ""], f"selos: só u.a. (neutro) em escala e massas; sem ✓ nas concluídas ({sel})")
-        for et, modo, aba in (("escala", "escala", "param"), ("eixos", "eixos", "param"), ("massas", "nav", "param"), ("marcar", "marcar", "graf"), ("dados", "nav", "graf"), ("intervalo", "nav", "param")):
+        for et, modo, aba in (("escala", "escala", "param"), ("eixos", "eixos", "param"), ("massas", "nav", "param"), ("marcar", "marcar", "param"), ("dados", "nav", "graf"), ("intervalo", "nav", "param")):
             await pg.click(f"#etapas [data-etapa={et}]")
             st = await pg.evaluate("[__va.mode, __va.etapa, document.getElementById('pais').dataset.aba, document.querySelector('#etapas [aria-pressed=true]').dataset.etapa]")
             vis = await pg.evaluate("[...document.querySelectorAll('#pParam > .block')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.dataset.etapa)")
@@ -353,6 +353,20 @@ async def main():
         await tocar(pg, 300, 150)
         await pg.click("#bMark")
         R.conferir(await pg.evaluate("__va.objs[0].marks.has(5) && __va.cur === 6"), "tocar no vídeo e em Marcar ponto marca e avança")
+
+        # Marcar ponto, Apagar e Rastrear na faixa fixa no alto do Parâmetros da Marcar, não mais num rodapé (28/11/2026)
+        R.conferir(await pg.evaluate("document.getElementById('marcarBtns').contains(document.getElementById('bMark')) && document.getElementById('marcarBtns').contains(document.getElementById('bTrack'))")
+                   and await dentro(pg, "#bMark") and await dentro(pg, "#marcaMassa"),
+                   "Marcar ponto, Apagar e Rastrear no Parâmetros da etapa Marcar, com \"marcar a massa\", à vista")
+        # "marcar a massa" desligado: o toque não move a mira, e os botões de marcar ficam desativados
+        antes = await pg.evaluate("JSON.stringify(__va.cross)")
+        await pg.click("#marcaMassa")
+        c0 = await pg.evaluate("({ ...__va.cross })")
+        await tocar(pg, c0['x'] + 12, c0['y'] + 8)  # perto da mira, à vista com o zoom
+        R.conferir(await pg.evaluate("JSON.stringify(__va.cross)") == antes and await pg.evaluate("['bMark', 'bDel', 'bTrack'].every((i) => document.getElementById(i).disabled)"),
+                   "\"marcar a massa\" desligado: o toque não move a mira; Marcar ponto, Apagar e Rastrear desativados")
+        await pg.click("#marcaMassa")
+        await pg.click("#pAbas [data-aba=graf]")
 
         print("gaveta dos objetos")
         h = await pg.evaluate("document.getElementById('pObjs').getBoundingClientRect().height")
@@ -430,8 +444,8 @@ async def main():
             await pg.wait_for_timeout(200)
             dentro_painel = await pg.evaluate("document.getElementById('pObjsCorpo').getBoundingClientRect().bottom <= document.getElementById('pPainel').getBoundingClientRect().bottom + 0.5")
             await pg.evaluate("document.getElementById('delCm').scrollIntoView({ block: 'nearest' })")
-            ok = await dentro(pg, "#bMark") and await dentro(pg, "#bTrack") and dentro_painel and await dentro(pg, "#delCm") and await sem_rolagem_lateral(pg)
-            R.conferir(ok, f"915 × {alt}: gaveta aberta dentro do painel (rola até a escolha das massas), Marcar ponto e Rastrear à vista")
+            ok = dentro_painel and await dentro(pg, "#delCm") and await sem_rolagem_lateral(pg)
+            R.conferir(ok, f"915 × {alt}: gaveta aberta dentro do painel (rola até a escolha das massas)")
         await pg.click("#pObjBtn"); await esperar_gaveta(pg, False)
         await pg.set_viewport_size(DEITADO)
         await pg.wait_for_timeout(200)
@@ -440,7 +454,7 @@ async def main():
         R.conferir(gh >= 200, f"com 10 massas, 2 cm e um cm ativo, o gráfico fica com {gh:.0f} px de altura")
         await escolher(pg, "[data-obj='2']")
         await esperar_gaveta(pg, False)
-        R.conferir(await dentro(pg, "#bMark") and not await pg.evaluate("document.getElementById('bMark').disabled"), "com uma massa ativa, Marcar ponto ativo")
+        R.conferir(not await pg.evaluate("document.getElementById('bMark').disabled"), "com uma massa ativa, Marcar ponto ativo")
         await pg.set_viewport_size(DEITADO)
         await pg.wait_for_timeout(200)
 
@@ -488,9 +502,28 @@ async def main():
         c = await pg.evaluate("(() => { const v = document.getElementById('viewer').getBoundingClientRect(); return [v.width, v.height, innerWidth, innerHeight]; })()")
         R.conferir(c[0] >= c[2] - 1 and c[1] >= c[3] - 1, f"o vídeo ocupa a tela inteira ({c[0]:.0f} × {c[1]:.0f})")
         R.conferir(await pg.evaluate("document.getElementById('pTopo').contains(document.getElementById('menuBtn')) && document.getElementById('pTopo').contains(document.getElementById('btnTela'))"), "⤢ e ≡ no canto de cima")
-        for s, txt in (("#bMark", "Marcar ponto"), ("#lPlay", "controles"), ("#etapas [data-etapa=marcar]", "etapas")):
+        for s, txt in (("#lPlay", "controles"), ("#etapas [data-etapa=marcar]", "etapas")):
             R.conferir(await dentro(pg, s), f"{txt} flutuando à vista")
-        R.conferir(not await dentro(pg, "#pAbas"), "o painel fica escondido")
+        R.conferir(not await dentro(pg, "#pAbas") and not await dentro(pg, "#bMark"), "o painel fica escondido, e Marcar ponto não flutua mais sobre o vídeo")
+        # escolher uma etapa abre o painel (28/11/2026); na Marcar com "marcar a massa", o toque no vídeo não o fecha
+        await pg.click("#etapas [data-etapa=marcar]"); await pg.wait_for_timeout(260)
+        R.conferir(await dentro(pg, "#pAbas") and await dentro(pg, "#bMark") and await dentro(pg, "#marcaMassa"), "tocar na etapa Marcar abre o painel, com Marcar ponto e \"marcar a massa\"")
+        c0 = await pg.evaluate("({ ...__va.cross })")
+        await tocar(pg, c0["x"] + 10, c0["y"] + 6); await pg.wait_for_timeout(260)
+        R.conferir(await dentro(pg, "#bMark") and await pg.evaluate("JSON.stringify(__va.cross)") != __import__("json").dumps(c0),
+                   "na Marcar com \"marcar a massa\", o toque no vídeo põe a mira e o painel continua aberto")
+        await pg.click("#marcaMassa")
+        await tocar(pg, c0["x"] + 10, c0["y"] + 6); await pg.wait_for_timeout(260)
+        R.conferir(not await dentro(pg, "#pAbas"), "com \"marcar a massa\" desligado, o toque no vídeo fecha o painel")
+        await pg.click("#etapas [data-etapa=intervalo]"); await pg.wait_for_timeout(260)
+        R.conferir(await dentro(pg, "#pAbas"), "tocar noutra etapa também abre o painel")
+        livre = await pg.evaluate("""(() => { const cv = document.getElementById('cv'), r = cv.getBoundingClientRect();
+          for (let fy = 0.2; fy < 0.9; fy += 0.1) for (let fx = 0.1; fx < 0.9; fx += 0.05) { const x = r.left + r.width * fx, y = r.top + r.height * fy;
+            if (document.elementFromPoint(x, y) === cv) return [x, y]; } return null; })()""")
+        await pg.touchscreen.tap(*livre)
+        await pg.wait_for_timeout(260)
+        R.conferir(not await dentro(pg, "#pAbas"), "fora da Marcar, o toque no vídeo fecha o painel")
+        await pg.click("#etapas [data-etapa=marcar]"); await pg.click("#pFechaPainel"); await pg.wait_for_timeout(260)
         await pg.click("#pPainelBtn")
         await pg.wait_for_timeout(260)
         R.conferir(await dentro(pg, "#pAbas") and await dentro(pg, "#pFechaPainel"), "o botão do painel, no canto de cima, abre o painel como gaveta")

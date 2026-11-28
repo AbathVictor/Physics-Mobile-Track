@@ -150,6 +150,12 @@
 
     <section class="block" data-etapa="marcar" data-ajuda>
       <h2><span class="n">6</span>Marcação<span class="st def" id="stMarks">0 pontos</span></h2>
+      <!-- faixa fixa no alto do passo (deitado): "marcar a massa" e os botões Apagar, Marcar ponto e Rastrear, que
+           paisagem.js traz para cá (em pé, eles ficam abaixo do vídeo) -->
+      <div class="marcar-acoes" id="marcarAcoes">
+        <label class="check marca-massa"><input type="checkbox" id="marcaMassa" checked><span>Marcar a massa: o toque no vídeo põe a mira</span></label>
+        <div class="marcar-btns" id="marcarBtns"></div>
+      </div>
       <p class="note">Na ferramenta Marcar, pince o vídeo com dois dedos para aproximar e toque no centro da massa: a mira vai exatamente para onde você tocou. Toque em <b>Marcar ponto</b>: o ponto é gravado e o vídeo avança. A mira já aparece onde a massa deve estar no quadro seguinte, e a imagem acompanha a massa quando ela se afasta.</p>
       <div class="grid2">
         <div class="field"><label for="every">Marcar a cada</label><select class="sel" id="every"><option value="1">1 quadro</option><option value="2">2 quadros</option><option value="3">3 quadros</option><option value="5">5 quadros</option><option value="10">10 quadros</option></select></div>

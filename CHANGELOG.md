@@ -36,6 +36,9 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - Choose what to export and copy, as in Tracker's export dialog: which objects and which quantities (t always goes,
   and cannot be removed). Column names follow Tracker (r, v_{x}, a_{y}…) and the units line lists every quantity.
   The default (all objects, x and y) gives the same CSV as before.
+- Choosing a step always opens the panel with its options. In the Marking step, Delete, Mark point and Track
+  moved from the footer (where they were tapped by accident while stepping frames) to a fixed strip at the top of
+  the panel, with a *Marcar a massa* switch: off, a tap on the video no longer moves the crosshair.
 - Vectors on the video as in Tracker: position r, velocity v and acceleration a (or momentum p and net force F
   with *× massa*), with Tracker's stretch factor; arrows follow the trail setting.
 - A "?" button in the title of the Marking step opens its instructions (first step to get it).

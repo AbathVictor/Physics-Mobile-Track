@@ -125,7 +125,7 @@ function endPointer(e) {
   if (e.pointerId !== gest.id) return;
   const g = gest; gest = null;
   if (g.type === "pending" && g.rotulo && !g.multi && e.type === "pointerup" && performance.now() - g.t < 700) { render(); abrirFita(); return; }
-  if (g.type === "pending" && !g.multi && e.type === "pointerup" && S.mode === "marcar" && performance.now() - g.t < 700) {
+  if (g.type === "pending" && !g.multi && e.type === "pointerup" && S.mode === "marcar" && S.marcaMassa && performance.now() - g.t < 700) {
     S.cross = { x: clampF(g.start.x, 0, S.dispW), y: clampF(g.start.y, 0, S.dispH) };
     if (S.trAuto && autoSizeAt(S.cross)) { renderTrR(); persist(); }
   }
