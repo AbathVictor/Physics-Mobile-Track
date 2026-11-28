@@ -134,6 +134,7 @@
         <div class="field" style="justify-content:flex-end"><button class="btn ghost small" id="axZero" type="button">Eixo x na horizontal</button></div>
       </div>
       <div class="row"><button class="btn ghost small" data-goto-mode="eixos" type="button">Ajustar os eixos no vídeo</button></div>
+      <div class="field"><span class="lbl" id="angT">Ângulos, velocidade e aceleração angulares em</span><div class="seg" id="angSeg" role="group" aria-labelledby="angT"><button type="button" data-ang="°" aria-pressed="true">graus</button><button type="button" data-ang="rad" aria-pressed="false">radianos</button></div></div>
     </section>
 
     <section class="block" data-etapa="massas">
@@ -292,6 +293,8 @@
   <button type="button" class="fam-item" data-fam="pos">posição <small>x, y, r</small></button>
   <button type="button" class="fam-item" data-fam="vel">velocidade <small>v<sub>x</sub>, v<sub>y</sub>, v</small></button>
   <button type="button" class="fam-item" data-fam="acel">aceleração <small>a<sub>x</sub>, a<sub>y</sub>, a</small></button>
+  <button type="button" class="fam-item" data-fam="ang">ângulos <small>θ<sub>r</sub>, θ<sub>v</sub>, θ<sub>a</sub></small></button>
+  <button type="button" class="fam-item" data-fam="rot">rotação <small>θ, ω, α</small></button>
 </div>
 <!-- número da fita de calibração (js/fita.js): aparece ao tocar na etiqueta da fita, na ferramenta Escala -->
 <div class="fita-ed" id="fitaEd" hidden><input class="num" id="fitaIn" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="ex.: 30" aria-label="Distância real entre as pontas da fita"><span id="fitaUn">cm</span></div>

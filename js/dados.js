@@ -6,7 +6,7 @@
  */
 
 import { dtMedio, inInterval, persist, phys, tempo, unidade, unitPerPx } from "./analise.js";
-import { FAMILIAS, GRANDEZAS, cinematica, familia, nomeHtml, nomeTracker, unidadeDe } from "./cinematica.js";
+import { ANGULARES, DESCRICAO, FAMILIAS, GRANDEZAS, cinematica, familia, nomeHtml, nomeTexto, nomeTracker, pontosPrecisos, unidadeDe } from "./cinematica.js";
 import { IC } from "./icones.js";
 import { criarPopup } from "./popup.js";
 import { decOf } from "./desenho.js";
@@ -21,11 +21,11 @@ import { $, esc, fmt, parseNum, toast } from "./util.js";
 const SEM_OBJETOS = "Não há massas. Crie uma em + massa.";
 /**
  * Linhas de um objeto dentro do intervalo de análise: quadro, tempo (como no Tracker, analise.js) e as grandezas
- * cinemáticas em unidades físicas (posição x, y e r; velocidade e aceleração, cinematica.js, NaN onde falta um
- * vizinho). O passo das derivadas é o "a cada" da marcação, como o step size do clipe do Tracker.
+ * cinemáticas em unidades físicas (lineares e angulares, cinematica.js; NaN onde falta um vizinho), com os ângulos na
+ * unidade escolhida (S.angUnit: graus, o padrão, ou radianos). O passo das derivadas é o "a cada" da marcação, como o
+ * step size do clipe do Tracker.
  * @param {object|null} o O objeto.
- * @returns {Array<{i: number, t: number, x: number, y: number, r: number, vx: number, vy: number, v: number, ax: number, ay: number, a: number}>}
- * As linhas, em ordem de quadro.
+ * @returns {Array<Object<string, number>>} As linhas (i, t e as grandezas de GRANDEZAS), em ordem de quadro.
  */
 export function rows(o) {
   if (!o) return [];
@@ -35,7 +35,11 @@ export function rows(o) {
     const p = phys(pts.get(i)); if (p) pos.set(i, p);
   }
   // tempo como no Tracker: Δt médio do intervalo (analise.js)
-  return [...cinematica(pos, S.every, dtMedio())].map(([i, q]) => ({ i, t: tempo(i), ...q }));
+  const graus = S.angUnit !== "rad";
+  return [...cinematica(pos, S.every, dtMedio())].map(([i, q]) => {
+    if (graus) for (const g of ANGULARES) q[g] *= 180 / Math.PI;
+    return { i, t: tempo(i), ...q };
+  });
 }
 const MAX_COLUNAS = 4;
 /**
@@ -83,7 +87,7 @@ export function renderData() {
     casas[c] = m > 0 ? Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(m)))) : 2;
   }
   const head = `<thead><tr><th data-c="n" title="quadro">n</th><th data-c="t">t (s)</th>`
-    + gr.map((c) => `<th data-c="${c}">${nomeHtml(c)} (${unidadeDe(c, u)})</th>`).join("") + "</tr></thead>";
+    + gr.map((c) => `<th data-c="${c}">${nomeHtml(c)} (${unidadeDe(c, u, unidadeAng())})</th>`).join("") + "</tr></thead>";
   const cel = (q, c) => `<td data-c="${c}">${Number.isFinite(q[c]) ? fmt(q[c], casas[c]) : ""}</td>`;
   const body = R.map((r) => `<tr data-i="${r.i}"${r.i === S.cur ? ' class="cur"' : ""}><td data-c="n">${r.i}</td><td data-c="t">${fmt(r.t, 4)}</td>${gr.map((c) => cel(r, c)).join("")}</tr>`).join("");
   $("table").innerHTML = head + `<tbody>${body || `<tr><td colspan="${gr.length + 2}" style="text-align:center;cursor:default">${esc(vazio)}</td></tr>`}</tbody>`;
@@ -159,10 +163,11 @@ export function drawPlot() {
   const o = objAtivo(), todas = curvas(), vis = todas.filter((s) => s.R.length), comp = todas.length > 1;
   $("plotEmpty").hidden = vis.length >= 1;
   const sc = o && o.tipo === "cm" ? situacaoCm(o) : null;
-  // há pontos, mas a grandeza não existe em nenhum (velocidade com menos de 3 pontos seguidos; aceleração, 5)
-  const semVizinhos = todas.some((s) => s.n) && familia(S.plotVar) !== "pos";
+  // há pontos, mas a grandeza não existe em nenhum (derivada primeira com menos de 3 pontos seguidos; segunda, 5)
+  const precisa = pontosPrecisos(S.plotVar), semVizinhos = todas.some((s) => s.n) && precisa > 1;
+  const desc = DESCRICAO[S.plotVar];
   $("plotEmpty").textContent = !o ? SEM_OBJETOS : sc && sc.bad ? "O centro de massa ainda não tem posições."
-    : semVizinhos ? `A ${familia(S.plotVar) === "vel" ? "velocidade precisa de 3" : "aceleração precisa de 5"} pontos seguidos (a cada ${S.every} quadro${S.every > 1 ? "s" : ""}, como na marcação).`
+    : semVizinhos ? `${desc[0].toUpperCase() + desc.slice(1)}: precisa de ${precisa} pontos seguidos (a cada ${S.every} quadro${S.every > 1 ? "s" : ""}, como na marcação).`
     : "Os pontos marcados aparecem aqui.";
   plotMap = null;
   // quadro que o gráfico mostra como o atual (anel âmbar); os testes conferem que acompanha o vídeo no play
@@ -192,7 +197,7 @@ export function drawPlot() {
   for (let v = Math.ceil(ymin / ys0) * ys0; v <= ymax + 1e-12; v += ys0) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + W, Y(v)); g.stroke(); g.fillText(fmt(Math.abs(v) < ys0 * 1e-6 ? 0 : v, dy), L - 5, Y(v)); }
   g.textAlign = "center"; g.textBaseline = "top";
   for (let v = Math.ceil(tmin / ts0) * ts0; v <= tmax + 1e-12; v += ts0) { g.beginPath(); g.moveTo(X(v), Tm); g.lineTo(X(v), Tm + H); g.stroke(); g.fillText(fmt(Math.abs(v) < ts0 * 1e-6 ? 0 : v, dt), X(v), Tm + H + 4); }
-  g.save(); g.translate(11, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; S.graficoEixo = `${key} (${unidadeDe(key, unidade())})`;
+  g.save(); g.translate(11, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; S.graficoEixo = `${nomeTexto(key)} (${unidadeDe(key, unidade(), unidadeAng())})`;
   g.fillText(S.graficoEixo, 0, 0); g.restore();
   g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText("t (s)", L + W, Tm + H - 2);
   const linha = (Q, c, a, w) => { if (Q.length < 2) return; g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); Q.forEach((q, j) => { j ? g.lineTo(X(q.t), Y(q[key])) : g.moveTo(X(q.t), Y(q[key])); }); g.stroke(); g.globalAlpha = 1; };
@@ -265,19 +270,22 @@ const exportaveis = () => S.objs.filter((o) => !S.expFora.has(o.nome)).map((o) =
  */
 const grandezasExp = () => { const g = GRANDEZAS.filter((c) => S.expGr.includes(c)); return g.length ? g : ["x", "y"]; };
 /**
- * Unidades das grandezas exportadas, por família: "t em s · x e y em cm · v_{x} e v em cm/s".
+ * Unidades das grandezas exportadas, agrupadas pela unidade, na ordem das colunas: "t em s · x e y em cm · v_{x} e v
+ * em cm/s · θ em ° · ω em °/s".
  * @param {string[]} gs As grandezas.
  * @returns {string} A linha "unidades: …".
  */
 function unidadesTxt(gs) {
-  const u = unidade(), partes = ["t em s"];
+  const u = unidade(), ua = unidadeAng(), por = new Map();
   const lista = (n) => n.length > 1 ? `${n.slice(0, -1).join(", ")} e ${n[n.length - 1]}` : n[0];
-  for (const f of ["pos", "vel", "acel"]) {
-    const n = gs.filter((g) => familia(g) === f);
-    if (n.length) partes.push(`${lista(n.map(nomeTracker))} em ${unidadeDe(n[0], u)}`);
-  }
-  return "unidades: " + partes.join(" · ");
+  for (const g of gs) { const un = unidadeDe(g, u, ua); if (!por.has(un)) por.set(un, []); por.get(un).push(nomeTracker(g)); }
+  return "unidades: " + ["t em s", ...[...por].map(([un, n]) => `${lista(n)} em ${un}`)].join(" · ");
 }
+/**
+ * Unidade dos ângulos escolhida (decisão do autor, 28/11/2026: graus por padrão, ou radianos).
+ * @returns {"°"|"rad"} A unidade.
+ */
+export const unidadeAng = () => S.angUnit === "rad" ? "rad" : "°";
 /**
  * Casas decimais de cada grandeza exportada: as posições com as da escala (mais 2); velocidade e aceleração com 5
  * algarismos significativos do maior valor entre os objetos exportados.
@@ -421,7 +429,9 @@ export async function exportarCsv(kind) {
 }
 $("exportCsv").addEventListener("click", () => exportarCsv());
 document.querySelectorAll("input[name=fmt]").forEach((r) => r.addEventListener("change", () => { S.fmt = r.value; persist(); }));
-const NOME_FAMILIA = { pos: "posição", vel: "velocidade", acel: "aceleração" };
+const NOME_FAMILIA = { pos: "posição", vel: "velocidade", acel: "aceleração", ang: "ângulos", rot: "rotação" };
+// rótulo curto de cada família no botão do seletor do gráfico
+const ROTULO_FAMILIA = { pos: "pos", vel: "vel", acel: "acel", ang: "âng", rot: "rot" };
 // família num botão com menu (decisão do autor, 23/11/2026: os dois seletores lado a lado não cabiam numa linha ao
 // lado da alça dos objetos nem no cabeçalho da janela do gráfico)
 const famPop = criarPopup($("famBtn"), $("famLista"), "familia", () => {
@@ -434,16 +444,16 @@ const famPop = criarPopup($("famBtn"), $("famLista"), "familia", () => {
  * família (x y r, vx vy v, ax ay a).
  */
 export function renderSeletor() {
-  const f = familia(S.plotVar), nomes = { x: "componente x", y: "componente y" };
+  const f = familia(S.plotVar);
   const fb = $("famBtn");
-  fb.innerHTML = `${f}${IC.abaixo}`;
+  fb.innerHTML = `${ROTULO_FAMILIA[f]}${IC.abaixo}`;
   fb.setAttribute("aria-label", `Grandeza no gráfico: ${NOME_FAMILIA[f]}`);
   fb.disabled = !S.frames.length;
   document.querySelectorAll("#plotComp [data-plot]").forEach((b, j) => {
     const g = FAMILIAS[f][j];
     if (b.dataset.plot !== g) { b.dataset.plot = g; b.innerHTML = nomeHtml(g); }
     b.setAttribute("aria-pressed", String(g === S.plotVar));
-    b.setAttribute("aria-label", j < 2 ? nomes["xy"[j]] : f === "pos" ? "módulo da posição (r)" : "módulo");
+    b.setAttribute("aria-label", DESCRICAO[g]);
   });
 }
 // listas com grupos e caixas de marcar (decisão do autor, 28/11/2026: botões em grade deixariam de caber à medida
@@ -478,7 +488,7 @@ function listaGrandezas(op) {
   for (const f of Object.keys(FAMILIAS)) {
     h += grupoLista(cap(NOME_FAMILIA[f]), FAMILIAS[f].map((g) => {
       const nota = op.nota ? op.nota(g) : "";
-      return itemLista(`data-g="${g}"`, nomeHtml(g), unidadeDe(g, u) + (nota ? ` · ${nota}` : ""), op.marcada(g), op.travada(g));
+      return itemLista(`data-g="${g}"`, nomeHtml(g), unidadeDe(g, u, unidadeAng()) + (nota ? ` · ${nota}` : ""), op.marcada(g), op.travada(g));
     }).join(""));
   }
   return h;

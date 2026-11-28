@@ -136,6 +136,26 @@ async def main():
         R.conferir(await pg.evaluate("__va.plotVar") == "r" and await pg.evaluate("__va.graficoEixo") == "r (cm)", "pos: o módulo da posição, r, em cm")
         await pg.click("#plotComp [data-plot=y]")
 
+        print("grandezas angulares (como no Tracker)")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=rot]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "om" and await pg.evaluate("__va.graficoEixo") == "ω (°/s)"
+                   and await pg.evaluate("[...document.querySelectorAll('#plotComp button')].map((b) => b.textContent).join()") == "θ,ω,α"
+                   and await pg.evaluate("document.getElementById('famBtn').textContent") == "rot",
+                   "rot: θ, ω e α; o gráfico passa a ω (a componente do meio continua), em °/s")
+        A = await pg.evaluate("import('./js/dados.js').then((m) => m.rows(__va.objs[0]).map((q) => [q.th, q.om, q.tr]))")
+        await pg.click("#angSeg [data-ang=rad]")
+        Br = await pg.evaluate("import('./js/dados.js').then((m) => m.rows(__va.objs[0]).map((q) => [q.th, q.om, q.tr]))")
+        k = math.pi / 180
+        vazio = lambda v: v is None or (isinstance(v, float) and math.isnan(v))
+        R.conferir(await pg.evaluate("__va.graficoEixo") == "ω (rad/s)" and all(abs(a[0] * k - b[0]) < 1e-9 and abs(a[2] * k - b[2]) < 1e-9 for a, b in zip(A, Br))
+                   and all((vazio(a[1]) and vazio(b[1])) or abs(a[1] * k - b[1]) < 1e-9 for a, b in zip(A, Br)),
+                   "radianos: ω em rad/s, e os valores são os em graus × π/180")
+        R.conferir(all(-180 <= a[2] <= 180 for a in A) and A[0][0] == A[0][2], "θr entre −180° e 180°; o primeiro θ é o θr do primeiro ponto")
+        await pg.click("#angSeg [data-ang=°]")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=ang]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "tv" and await pg.evaluate("__va.graficoEixo") == "θv (°)", "âng: θr, θv e θa; o gráfico passa a θv, em graus")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pos]"); await pg.click("#plotComp [data-plot=y]")
+
         print("colunas da tabela")
         cab = "[...document.querySelectorAll('#table thead th')].map((th) => th.dataset.c).join()"
         R.conferir(await pg.evaluate(cab) == "n,t,x,y" and (await pg.inner_text("#table thead th[data-c=n]")).strip() == "n",
@@ -148,8 +168,8 @@ async def main():
                    "sem vx no primeiro ponto (célula vazia, como no Tracker); com vx no segundo")
         await pg.click("#colBtn")
         R.conferir(await pg.evaluate("""!document.getElementById('colLista').hidden && document.querySelector('#colLista input[data-g=vx]').disabled && document.querySelector('#colLista input[data-g=vx]').checked
-          && [...document.querySelectorAll('#colLista .cmp-g')].map((p) => p.textContent).join() === 'Posição,Velocidade,Aceleração'"""),
-                   "o botão colunas abre a lista em grupos (Posição, Velocidade, Aceleração), com caixas; a do gráfico vem marcada e não se desmarca")
+          && [...document.querySelectorAll('#colLista .cmp-g')].map((p) => p.textContent).join() === 'Posição,Velocidade,Aceleração,Ângulos,Rotação'"""),
+                   "o botão colunas abre a lista em grupos (Posição, Velocidade, Aceleração, Ângulos, Rotação), com caixas; a do gráfico vem marcada e não se desmarca")
         await pg.click("#colLista input[data-g=v]")
         R.conferir(await pg.evaluate(cab) == "n,t,x,y,vx,v" and await pg.evaluate("document.querySelector('#colLista input[data-g=ax]').disabled")
                    and not await pg.evaluate("!!document.querySelector('#colLista [data-g=quadro], #colLista [data-g=n], #colLista [data-g=t]')"),

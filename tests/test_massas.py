@@ -159,8 +159,8 @@ async def main():
         await pg.wait_for_function("document.getElementById('expGrLista').hidden", timeout=3000)
         R.conferir(await pg.inner_text("#expGrBtn") == "t, x, y, vx, v", f"o botão das grandezas resume a escolha ({await pg.inner_text('#expGrBtn')})")
         await pg.click("#expGrBtn")
-        R.conferir([g for g in await pg.evaluate("[...document.querySelectorAll('#expGrLista .cmp-g')].map((p) => p.textContent)")] == ["Tempo", "Posição", "Velocidade", "Aceleração"],
-                   "a lista das grandezas em grupos: Tempo, Posição, Velocidade, Aceleração")
+        R.conferir([g for g in await pg.evaluate("[...document.querySelectorAll('#expGrLista .cmp-g')].map((p) => p.textContent)")] == ["Tempo", "Posição", "Velocidade", "Aceleração", "Ângulos", "Rotação"],
+                   "a lista das grandezas em grupos: Tempo, Posição, Velocidade, Aceleração, Ângulos, Rotação")
         R.conferir(await pg.evaluate("document.querySelector('#expGrLista input[data-g=t]').disabled && document.querySelector('#expGrLista input[data-g=t]').checked"),
                    "o t está sempre marcado e não se desmarca")
         await pg.click("#expGrLista input[data-g=x]"); await pg.click("#expGrLista input[data-g=y]"); await pg.click("#expGrLista input[data-g=vx]")

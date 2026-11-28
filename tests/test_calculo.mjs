@@ -123,5 +123,45 @@ console.log("grandezas cinemáticas (como no Tracker)");
   conferir(nomeTracker("vx") === "v_{x}" && nomeTracker("a") === "a" && FAMILIAS.vel.join() === "vx,vy,v", "nomes como no Tracker: v_{x}");
 }
 
+console.log("grandezas angulares (como no Tracker)");
+{
+  // movimento circular uniforme no sentido anti-horário, 3 voltas: θ contínuo (sem saltos de 2π), ω constante e α nula
+  const R = 5, w = 2.3, dt = 1 / 30, pos = new Map();
+  for (let i = 0; i <= 250; i++) pos.set(i, { x: R * Math.cos(w * i * dt + 0.4), y: R * Math.sin(w * i * dt + 0.4) });
+  const g = cinematica(pos, 1, dt), L = [...g.values()];
+  const dif = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+  conferir(Math.abs(L[0].th - L[0].tr) < 1e-12 && Math.abs(L[250].th - (w * 250 * dt + 0.4)) < 1e-9,
+    `θ começa no θr do primeiro ponto e não salta ao passar de 180° (${(L[250].th / Math.PI).toFixed(3)}π depois de 3 voltas)`);
+  let eW = 0, eA = 0, eV = 0, eAc = 0;
+  for (const q of L) {
+    if (Number.isFinite(q.om)) eW = Math.max(eW, Math.abs(q.om - w));
+    if (Number.isFinite(q.al)) eA = Math.max(eA, Math.abs(q.al));
+    if (Number.isFinite(q.tv)) eV = Math.max(eV, dif(q.tv, q.tr + Math.PI / 2));
+    if (Number.isFinite(q.ta)) eAc = Math.max(eAc, dif(q.ta, q.tr + Math.PI));
+  }
+  conferir(eW < 1e-9 && eA < 1e-8, `movimento circular uniforme: ω constante e α nula (erros ${eW.toExponential(1)} e ${eA.toExponential(1)})`);
+  conferir(eV < 1e-9 && eAc < 1e-9, "θv perpendicular à posição (tangente) e θa apontando para o centro");
+  conferir(!Number.isFinite(L[0].om) && Number.isFinite(L[1].om) && !Number.isFinite(L[1].al) && Number.isFinite(L[2].al), "sem ω no primeiro ponto; sem α nos dois primeiros");
+  // pêndulo com a origem no ponto de suspensão: φ = A sen(Ωt); θr = φ − 90°; ω e α são as do pêndulo
+  const A = 0.3, W = 2 * Math.PI / 1.6, pp = new Map();
+  for (let i = 0; i <= 96; i++) { const f = A * Math.sin(W * i * dt); pp.set(i, { x: 0.8 * Math.sin(f), y: -0.8 * Math.cos(f) }); }
+  const gp = cinematica(pp, 1, dt);
+  let eT = 0, eO = 0, eAl = 0;
+  for (const [i, q] of gp) {
+    const t = i * dt;
+    eT = Math.max(eT, Math.abs(q.th - (A * Math.sin(W * t) - Math.PI / 2)));
+    if (Number.isFinite(q.om)) eO = Math.max(eO, Math.abs(q.om - A * W * Math.cos(W * t)) / (A * W));
+    if (Number.isFinite(q.al)) eAl = Math.max(eAl, Math.abs(q.al + A * W * W * Math.sin(W * t)) / (A * W * W));
+  }
+  conferir(eT < 1e-12 && eO < 0.01 && eAl < 0.03, `pêndulo (48 pontos por período): θ = φ − 90°; ω e α com erro de ${(eO * 100).toFixed(2)} % e ${(eAl * 100).toFixed(2)} %`);
+  // ponto faltando: θ continua a soma (não recomeça); ω falta nos vizinhos dele
+  const pf = new Map([...pos].filter(([i]) => i !== 100)), gf = cinematica(pf, 1, dt);
+  conferir(Math.abs(gf.get(250).th - g.get(250).th) < 1e-9 && !Number.isFinite(gf.get(99).om) && !Number.isFinite(gf.get(101).om),
+    "ponto faltando: θ continua contínuo; sem ω nos vizinhos");
+  conferir(unidadeDe("th", "cm") === "°" && unidadeDe("om", "cm", "rad") === "rad/s" && unidadeDe("al", "cm") === "°/s²" && unidadeDe("tr", "m", "rad") === "rad"
+    && nomeTracker("tr") === "θ_{r}" && nomeTracker("om") === "ω" && familia("om") === "rot" && familia("tv") === "ang",
+    "unidades dos ângulos (° ou rad, °/s, °/s²), nomes como no Tracker (θ_{r}, ω) e famílias");
+}
+
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");
 process.exit(falhas ? 1 : 0);

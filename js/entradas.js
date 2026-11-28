@@ -25,6 +25,8 @@ $("axZero").addEventListener("click", () => { if (!S.axes) return; S.axes.ang = 
 // vídeo se atualizam
 $("every").addEventListener("change", (e) => { S.every = Number(e.target.value); persist(); renderPanels(); render(); pump(); });
 // rastro no vídeo: nenhum, curto (os últimos passos antes do quadro atual) ou completo, como no Tracker
+// unidade dos ângulos (θr, θv, θa, θ, ω, α): graus ou radianos, em tela, tabela e CSV (o cálculo é sempre em radianos)
+$("angSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ang]"); if (!b) return; S.angUnit = b.dataset.ang; persist(); renderPanels(); });
 $("rastroSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-rastro]"); if (!b) return; S.rastro = b.dataset.rastro; persist(); renderPanels(); render(); });
 /**
  * Mostra o tamanho do alvo do rastreamento (círculo, em pixels do vídeo) e, com a medição automática, o tamanho
