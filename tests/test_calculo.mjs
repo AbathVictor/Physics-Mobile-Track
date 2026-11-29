@@ -5,7 +5,7 @@
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
 import { FAMILIAS, cinematica, familia, nomeTracker, unidadeDe } from "../js/cinematica.js";
-import { fatoresMassa, massasVetor, setas } from "../js/vetores.js";
+import { fatoresMassa, grudar, massasVetor, setaEm, setas } from "../js/vetores.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -189,6 +189,25 @@ console.log("vetores no vídeo (como no Tracker)");
   B.massa.val = "100";
   f = fatoresMassa([A, B, cm]);
   conferir(f.get(cm) === 1 && f.get(A) === 0.75 && f.get(B) === 0.25, "300 g e 100 g: cm (400 g) fator 1, A 0,75 e B 0,25");
+}
+
+console.log("arrastar vetores (etapa C): seta tocada e onde ela gruda");
+{
+  const r = { chave: "r", cauda: { x: 0, y: 0 }, vec: { dx: 100, dy: 0 } }, v = { chave: "v", cauda: { x: 100, y: 0 }, vec: { dx: 0, dy: 50 } };
+  conferir(setaEm([r, v], { x: 50, y: 6 }, 10) === r && setaEm([r, v], { x: 104, y: 30 }, 10) === v, "o toque pega a seta cuja haste está mais perto");
+  conferir(setaEm([r, v], { x: 50, y: 30 }, 10) === null && setaEm([r, v], { x: 130, y: 0 }, 10) === null, "longe das hastes (ou além da ponta), nenhuma");
+  conferir(setaEm([r, v], { x: 100, y: 0 }, 10) === v, "no ponto comum, a desenhada por último (por cima)");
+  const vec = { dx: 30, dy: -10 }, alvos = [{ x: 10, y: 10, tipo: "proprio" }, { x: 200, y: 200, tipo: "origem" }, { x: 500, y: 0, tipo: "solto" }];
+  let g = grudar({ x: 14, y: 7 }, vec, alvos, 12);
+  conferir(g.reatar && g.x === 10 && g.y === 10, "perto do próprio ponto: volta a ficar presa");
+  g = grudar({ x: 195, y: 205 }, vec, alvos, 12);
+  conferir(!g.reatar && g.x === 200 && g.y === 200, "perto da origem dos eixos: a cauda gruda nela");
+  g = grudar({ x: 465, y: 14 }, vec, alvos, 12);
+  conferir(!g.reatar && g.x === 470 && g.y === 10, "a ponta perto de outra seta solta: a ponta gruda nela (cauda = alvo − seta)");
+  g = grudar({ x: 300, y: 300 }, vec, alvos, 12);
+  conferir(!g.reatar && g.x === 300 && g.y === 300, "longe de tudo: fica onde foi solta");
+  g = grudar({ x: 10 + 30 - 2, y: 10 - 10 }, vec, alvos, 12);
+  conferir(!g.reatar && g.x === 38, "o próprio ponto vale só para a cauda (a ponta perto dele não reata)");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

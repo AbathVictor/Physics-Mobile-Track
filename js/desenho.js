@@ -245,7 +245,9 @@ function seta(g, x0, y0, x1, y1, cor, contorno, traco) {
  * conta de cada seta fica em vetores.js): r⃗ da origem dos eixos até o ponto, na cor do objeto; v⃗ (ou p⃗) branco e
  * a⃗ (ou F⃗) preto e tracejado, com a cauda no ponto. As setas seguem o rastro: no ponto atual e nos pontos que o
  * rastro mostra (só dentro do intervalo de análise); marcando, a massa ativa só no ponto atual. Rótulo só nas setas
- * do quadro atual. Conta as setas desenhadas em S.vetN (os testes conferem).
+ * do quadro atual. Conta as setas desenhadas em S.vetN (os testes conferem). Etapa C (29/11/2026): a seta do quadro
+ * atual que o usuário soltou (S.vetSoltos) sai de onde ele a deixou, a selecionada (S.vetSel) ganha um destaque, e as
+ * setas do quadro atual ficam guardadas para o toque (setasNoQuadro).
  * @param {CanvasRenderingContext2D} g Contexto do canvas.
  * @param {function({x: number, y: number}): number[]} P Pixels da imagem → px da tela.
  * @param {{k: number}} T Escala da vista.
@@ -254,9 +256,10 @@ function seta(g, x0, y0, x1, y1, cor, contorno, traco) {
  * @param {boolean} varios Há mais de um objeto (os rótulos levam a letra).
  */
 function desenharVetores(g, P, T, ordem, ativo, varios) {
-  const V = S.vet; S.vetN = {};
+  const V = S.vet; S.vetN = {}; noQuadro = [];
+  mostrarRepor();
   if (!V || !(V.r || V.v || V.a)) return;
-  const fat = V.xm ? fatoresMassa(S.objs) : null, O = P(S.axes.o);
+  const fat = V.xm ? fatoresMassa(S.objs) : null;
   for (const o of ordem) {
     const n = { r: 0, v: 0, a: 0 }; S.vetN[o.nome] = n;
     const pts = pontosDe(o), val = new Map([...pts].filter(([i]) => inInterval(i)));
@@ -267,22 +270,48 @@ function desenharVetores(g, P, T, ordem, ativo, varios) {
       || (!marcando && S.rastro !== "nenhum" && (!curto || (i < S.cur && i >= desde))));
     const f = fat ? fat.get(o) : 1, nome = o.tipo === "cm" ? "cm" + o.letra : o.letra, suf = varios ? nome : "";
     for (const i of quadros) {
-      const p = val.get(i), [x, y] = P(p), atual = i === S.cur;
-      if (V.r) {
-        n.r++; seta(g, O[0], O[1], x, y, o.cor, OV.edge, null);
-        if (atual) label(g, "r" + suf, (O[0] + x) / 2 + 10, (O[1] + y) / 2 - 10, o.cor);
+      const p = val.get(i), atual = i === S.cur;
+      // cada seta: [qual, seta em pixels da imagem, de onde ela sai quando presa, rótulo]
+      const lista = [];
+      if (V.r) lista.push(["r", { dx: p.x - S.axes.o.x, dy: p.y - S.axes.o.y }, S.axes.o, "r"]);
+      if ((V.v || V.a) && f > 0) {
+        const s = setas(val, i, S.every);
+        if (V.v && s.v) lista.push(["v", { dx: s.v.dx * V.ev * f, dy: s.v.dy * V.ev * f }, p, V.xm ? "p" : "v"]);
+        if (V.a && s.a) lista.push(["a", { dx: s.a.dx * V.ea * f, dy: s.a.dy * V.ea * f }, p, V.xm ? "F" : "a"]);
       }
-      if (!(V.v || V.a) || !(f > 0)) continue;
-      const s = setas(val, i, S.every);
-      for (const [q, vec, k, sym] of [["v", s.v, V.ev, V.xm ? "p" : "v"], ["a", s.a, V.ea, V.xm ? "F" : "a"]]) {
-        if (!V[q] || !vec) continue;
+      for (const [q, vec, base, sym] of lista) {
         n[q]++;
-        const x1 = x + vec.dx * k * f * T.k, y1 = y + vec.dy * k * f * T.k, st = VET[q];
-        seta(g, x, y, x1, y1, st.cor, st.contorno, st.traco);
-        if (atual) label(g, sym + suf, x1 + (x1 >= x ? 12 : -12), y1 + (y1 >= y ? 12 : -12), "#ffffff");
+        // no quadro atual, a seta solta (arrastada pelo usuário) sai de onde foi deixada
+        const chave = o.nome + ":" + q, solto = atual ? S.vetSoltos.get(chave) : null, cauda = solto || base;
+        const [x0, y0] = P(cauda), x1 = x0 + vec.dx * T.k, y1 = y0 + vec.dy * T.k;
+        if (atual && S.vetSel === chave) stroke2(g, SELECAO, 9, () => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); }, SELECAO);
+        if (q === "r") seta(g, x0, y0, x1, y1, o.cor, OV.edge, null);
+        else seta(g, x0, y0, x1, y1, VET[q].cor, VET[q].contorno, VET[q].traco);
+        if (!atual) continue;
+        if (q === "r") label(g, sym + suf, (x0 + x1) / 2 + 10, (y0 + y1) / 2 - 10, o.cor);
+        else label(g, sym + suf, x1 + (x1 >= x0 ? 12 : -12), y1 + (y1 >= y0 ? 12 : -12), "#ffffff");
+        noQuadro.push({ chave, q, cauda: { x: cauda.x, y: cauda.y }, vec, base: { x: base.x, y: base.y }, solto: !!solto });
       }
     }
   }
+}
+// destaque da seta selecionada (verde-petróleo translúcido: o âmbar é só da mira e dos indicadores)
+const SELECAO = "rgba(45, 212, 191, 0.5)";
+// setas do quadro atual no último desenho, na ordem de desenho (pixels da imagem), para o toque (gestos.js)
+let noQuadro = [];
+/**
+ * Setas do quadro atual no último desenho (etapa C dos vetores): chave ("massa A:v"), qual (r, v, a), cauda e seta em
+ * pixels da imagem, de onde ela sai quando presa (base) e se está solta.
+ * @returns {Array<object>} As setas, na ordem de desenho (a última por cima).
+ */
+export const setasNoQuadro = () => noQuadro;
+/**
+ * Mostra o botão "Repor os vetores" sobre o vídeo e liga o do Parâmetros da Marcar enquanto houver seta solta.
+ */
+function mostrarRepor() {
+  const tem = S.vetSoltos.size > 0 && !!S.vet && (S.vet.r || S.vet.v || S.vet.a);
+  if ($("vetReporV").hidden === tem) $("vetReporV").hidden = !tem;
+  if ($("vetRepor").disabled === tem) $("vetRepor").disabled = !tem;
 }
 // passos antes do quadro atual no rastro curto (pedido do autor, 23/11/2026; pode mudar depois)
 const RASTRO_CURTO = 5;

@@ -358,6 +358,16 @@ async def main():
         R.conferir(await pg.evaluate("document.getElementById('marcarBtns').contains(document.getElementById('bMark')) && document.getElementById('marcarBtns').contains(document.getElementById('bTrack'))")
                    and await dentro(pg, "#bMark") and await dentro(pg, "#marcaMassa"),
                    "Marcar ponto, Apagar e Rastrear no Parâmetros da etapa Marcar, com \"marcar a massa\", à vista")
+        # a faixa não fica fixa (pedido do autor, 29/11/2026): ao rolar o Parâmetros, ela sobe com o resto
+        rolou = await pg.evaluate("""(() => {
+            let c = document.getElementById('marcarAcoes').parentElement;
+            while (c && !(c.scrollHeight > c.clientHeight + 20 && getComputedStyle(c).overflowY !== 'visible')) c = c.parentElement;
+            if (!c) return null;
+            const t0 = document.getElementById('bMark').getBoundingClientRect().top;
+            c.scrollTop = 0; c.scrollTop = 250;
+            const d = t0 - document.getElementById('bMark').getBoundingClientRect().top; c.scrollTop = 0; return [c.scrollHeight - c.clientHeight, d]; })()""")
+        R.conferir(rolou is not None and rolou[1] > min(200, rolou[0]) - 5,
+                   f"rolando o Parâmetros, Marcar ponto, Apagar e Rastrear sobem com o resto (não ficam fixos) ({rolou})")
         # "marcar a massa" desligado: o toque não move a mira, e os botões de marcar ficam desativados
         antes = await pg.evaluate("JSON.stringify(__va.cross)")
         await pg.click("#marcaMassa")

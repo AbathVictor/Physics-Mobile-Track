@@ -6,17 +6,21 @@
  * Dois dedos: pinça para aproximar e mover. Um dedo: arrasta a imagem, ou a ponta da escala e os eixos quando começa
  * sobre eles. Um toque curto, na ferramenta Marcar, põe a mira exatamente onde o dedo tocou. Em Navegar, a pinça e o
  * arrasto mexem só na vista e não interrompem o play. No computador, a roda do mouse com Ctrl aproxima.
+ *
+ * Na etapa Marcar com "marcar a massa" desligado (etapa C dos vetores, 29/11/2026), um dedo que começa numa seta do
+ * quadro atual seleciona a seta (toque curto) ou a arrasta para qualquer região do vídeo (soltarSeta).
  */
 
 import { axisHandle, persist } from "./analise.js";
-import { agendarRender, clampView, cv, maxZoom, render, resetView, viewK, zoomAt } from "./desenho.js";
+import { agendarRender, clampView, cv, maxZoom, render, resetView, setasNoQuadro, viewK, zoomAt } from "./desenho.js";
 import { renderTrR } from "./entradas.js";
 import { S } from "./estado.js";
 import { abrirFita, tocouNoRotulo } from "./fita.js";
 import { stopPlay } from "./navegacao.js";
 import { renderPanels, renderScaleInfo } from "./paineis.js";
 import { autoSizeAt, stopTrack } from "./rastreio/rastreador.js";
-import { $, clampF, dist, fmt } from "./util.js";
+import { $, clampF, dist, fmt, toast } from "./util.js";
+import { grudar, setaEm } from "./vetores.js";
 import { pump } from "./video/decodificador.js";
 
 // Dois dedos: pinça para aproximar e mover. Um dedo: arrasta a imagem, ou a ponta da escala e os eixos quando
@@ -79,7 +83,9 @@ cv.addEventListener("pointerdown", (e) => {
   }
   // na ferramenta Escala, um toque curto na etiqueta da fita (fora das pontas) abre o campo da distância (fita.js)
   const q = canvasXY(e.clientX, e.clientY), rotulo = !grab && S.mode === "escala" && tocouNoRotulo(q.x, q.y);
-  gest = { type: grab ? "handle" : "pending", grab, rotulo, id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), multi: false, start: p, hp: grab === "a" ? axisHandle() : null };
+  // na etapa Marcar com "marcar a massa" desligado, o toque numa seta do quadro atual a pega (etapa C dos vetores)
+  const vet = S.mode === "marcar" && !S.marcaMassa ? setaEm(setasNoQuadro(), p, TOQUE_SETA / viewK()) : null;
+  gest = { type: grab ? "handle" : vet ? "vetor" : "pending", grab, rotulo, vet, moveu: false, id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), multi: false, start: p, hp: grab === "a" ? axisHandle() : null };
   if (grab) {
     S.grab = grab; S.lastGrab = grab;
     // a lupa acompanha o dedo ao arrastar uma ponta da escala
@@ -95,6 +101,15 @@ cv.addEventListener("pointermove", (e) => {
   if (e.pointerId !== gest.id) return;
   const k = viewK(), dx = (e.clientX - gest.lx) / k, dy = (e.clientY - gest.ly) / k;
   gest.lx = e.clientX; gest.ly = e.clientY;
+  if (gest.type === "vetor") {
+    // a seta solta acompanha o dedo, com a cauda deslocada tanto quanto ele
+    if (!gest.moveu && Math.hypot(e.clientX - gest.sx, e.clientY - gest.sy) > 6) { gest.moveu = true; S.vetSel = null; }
+    if (!gest.moveu) return;
+    const c = gest.vet.cauda;
+    S.vetSoltos.set(gest.vet.chave, { x: c.x + (e.clientX - gest.sx) / k, y: c.y + (e.clientY - gest.sy) / k });
+    agendarRender();
+    return;
+  }
   if (gest.type === "pending" && Math.hypot(e.clientX - gest.sx, e.clientY - gest.sy) > 8) gest.type = "pan";
   const clampP = (q) => { q.x = clampF(q.x, 0, S.dispW); q.y = clampF(q.y, 0, S.dispH); };
   if (gest.type === "pan") { S.view.vx -= dx; S.view.vy -= dy; clampView(); }
@@ -124,6 +139,9 @@ function endPointer(e) {
   }
   if (e.pointerId !== gest.id) return;
   const g = gest; gest = null;
+  if (g.type === "vetor") { soltarSeta(g, e); render(); return; }
+  // um toque fora das setas tira a seleção
+  if (g.type === "pending" && S.vetSel) S.vetSel = null;
   if (g.type === "pending" && g.rotulo && !g.multi && e.type === "pointerup" && performance.now() - g.t < 700) { render(); abrirFita(); return; }
   if (g.type === "pending" && !g.multi && e.type === "pointerup" && S.mode === "marcar" && S.marcaMassa && performance.now() - g.t < 700) {
     S.cross = { x: clampF(g.start.x, 0, S.dispW), y: clampF(g.start.y, 0, S.dispH) };
@@ -132,6 +150,33 @@ function endPointer(e) {
   if (g.type === "handle") { S.grab = null; S.lupa = null; persist(); renderPanels(); }
   render();
 }
+/**
+ * Termina o toque numa seta (etapa C dos vetores, plano aprovado pelo autor): sem arrastar, um toque curto seleciona
+ * a seta (ou tira a seleção) e mostra "Arraste para qualquer região da tela para explorar"; depois de arrastar, a seta
+ * gruda (vetores.js) no próprio ponto (volta a ficar presa), na origem dos eixos ou numa ponta de outra seta solta, a
+ * menos de GRUDAR px da tela; longe de todos, fica onde foi solta.
+ * @param {object} g O gesto (com a seta tocada em g.vet).
+ * @param {PointerEvent} e Evento pointerup ou pointercancel.
+ */
+function soltarSeta(g, e) {
+  const ch = g.vet.chave;
+  if (!g.moveu) {
+    if (e.type !== "pointerup" || performance.now() - g.t >= 700) return;
+    S.vetSel = S.vetSel === ch ? null : ch;
+    if (S.vetSel) toast("Arraste para qualquer região da tela para explorar");
+    return;
+  }
+  const cauda = S.vetSoltos.get(ch); if (!cauda) return;
+  const alvos = [{ ...g.vet.base, tipo: "proprio" }, { ...S.axes.o, tipo: "origem" }];
+  for (const s of setasNoQuadro()) {
+    if (s.chave === ch || !s.solto) continue;
+    alvos.push({ ...s.cauda, tipo: "solto" }, { x: s.cauda.x + s.vec.dx, y: s.cauda.y + s.vec.dy, tipo: "solto" });
+  }
+  const r = grudar(cauda, g.vet.vec, alvos, GRUDAR / viewK());
+  if (r.reatar) S.vetSoltos.delete(ch); else S.vetSoltos.set(ch, { x: r.x, y: r.y });
+}
+// distâncias em px da tela: até onde um toque pega uma seta (dedo) e até onde a seta solta gruda (~10 px do plano)
+const TOQUE_SETA = 16, GRUDAR = 12;
 cv.addEventListener("pointerup", endPointer);
 cv.addEventListener("pointercancel", endPointer);
 // no computador: roda do mouse aproxima e afasta em torno do cursor

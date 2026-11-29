@@ -226,6 +226,63 @@ async def main():
                    "× massa com a massa informada (250 g): p⃗ e F⃗ desenhados, sem aviso")
         await pg.select_option("#vetEa", "8")
         R.conferir(await pg.evaluate("__va.vet.ea") == 8, "esticar a⃗ ×8")
+
+        print("arrastar vetores (etapa C)")
+        await pg.select_option("#vetEv", "8")
+        await pg.click("[data-mode=marcar]")
+        # seta do quadro atual em px da tela: um ponto da haste (a 3/4), a cauda, a ponta e o lugar de origem (base)
+        seta_tela = """(ch) => import('./js/desenho.js').then((d) => {
+            const s = d.setasNoQuadro().find((q) => q.chave === ch); if (!s) return null;
+            const r = document.getElementById('cv').getBoundingClientRect(), k = d.viewK(), v = __va.view;
+            const P = (p) => [r.left + (p.x - v.vx) * k, r.top + (p.y - v.vy) * k];
+            const [x0, y0] = P(s.cauda), [x1, y1] = P({ x: s.cauda.x + s.vec.dx, y: s.cauda.y + s.vec.dy }), [bx, by] = P(s.base);
+            return { hx: x0 + 0.75 * (x1 - x0), hy: y0 + 0.75 * (y1 - y0), x0, y0, x1, y1, bx, by, k, cauda: s.cauda, vec: s.vec, solto: s.solto }; })"""
+        async def arrastar(x, y, dx, dy):
+            await pg.mouse.move(x, y); await pg.mouse.down()
+            await pg.mouse.move(x + dx, y + dy, steps=8); await pg.mouse.up()
+        sv = await pg.evaluate(seta_tela, "massa A:v")
+        cruz = await pg.evaluate("JSON.stringify(__va.cross)")
+        await pg.evaluate("document.getElementById('marcaMassa').click()")
+        await pg.mouse.click(sv["hx"], sv["hy"])
+        R.conferir(await pg.evaluate("__va.vetSel") == "massa A:v" and await pg.evaluate("JSON.stringify(__va.cross)") == cruz
+                   and "Arraste para qualquer região da tela para explorar" in await pg.inner_text("#toast"),
+                   "marcar a massa desligado: um toque na seta a seleciona, com o aviso, sem mover a mira")
+        await arrastar(sv["hx"], sv["hy"], 90, 60)
+        s2 = await pg.evaluate(seta_tela, "massa A:v")
+        R.conferir(s2["solto"] and abs(s2["x0"] - sv["x0"] - 90) < 1 and abs(s2["y0"] - sv["y0"] - 60) < 1 and await pg.evaluate("__va.vetSel") is None
+                   and abs(s2["vec"]["dx"] - sv["vec"]["dx"]) < 1e-9 and not await pg.evaluate("document.getElementById('vetReporV').hidden")
+                   and not await pg.evaluate("document.getElementById('vetRepor').disabled"),
+                   "arrastar solta a seta: ela vai junto com o dedo, continua a mesma seta e aparece Repor os vetores")
+        await ir_para(pg, 21)
+        s3 = await pg.evaluate(seta_tela, "massa A:v")
+        R.conferir(s3["solto"] and abs(s3["x0"] - s2["x0"]) < 1e-6 and abs(s3["vec"]["dy"] - s2["vec"]["dy"]) + abs(s3["vec"]["dx"] - s2["vec"]["dx"]) > 1e-6,
+                   "noutro quadro, a seta solta fica no mesmo lugar e mostra o vetor do quadro atual")
+        await ir_para(pg, 20)
+        # soltar a seta a perto de nada, depois encadear: a cauda da v⃗ grudada na ponta da a⃗
+        sa = await pg.evaluate(seta_tela, "massa A:a")
+        await arrastar(sa["hx"], sa["hy"], -40, 70)
+        sa = await pg.evaluate(seta_tela, "massa A:a")
+        s2 = await pg.evaluate(seta_tela, "massa A:v")
+        await arrastar(s2["hx"], s2["hy"], sa["x1"] - s2["x0"] + 5, sa["y1"] - s2["y0"] - 4)
+        s4 = await pg.evaluate(seta_tela, "massa A:v")
+        R.conferir(s4["solto"] and abs(s4["cauda"]["x"] - sa["cauda"]["x"] - sa["vec"]["dx"]) < 1e-6 and abs(s4["cauda"]["y"] - sa["cauda"]["y"] - sa["vec"]["dy"]) < 1e-6,
+                   "solta perto da ponta de outra seta solta, a cauda gruda nela (encadeia)")
+        # a v⃗ encadeada volta por cima da haste da a⃗ (o toque pega a de cima): afasta a a⃗ antes de pegar a v⃗
+        sa = await pg.evaluate(seta_tela, "massa A:a")
+        await arrastar(sa["hx"], sa["hy"], 70, 0)
+        s4 = await pg.evaluate(seta_tela, "massa A:v")
+        await arrastar(s4["hx"], s4["hy"], s4["bx"] - s4["x0"] + 4, s4["by"] - s4["y0"] - 3)
+        R.conferir(await pg.evaluate("!__va.vetSoltos.has('massa A:v') && __va.vetSoltos.has('massa A:a')") and not (await pg.evaluate(seta_tela, "massa A:v"))["solto"],
+                   "solta perto do próprio ponto, volta a ficar presa (a outra continua solta)")
+        await pg.click("#vetReporV")
+        R.conferir(await pg.evaluate("__va.vetSoltos.size") == 0 and await pg.evaluate("document.getElementById('vetReporV').hidden")
+                   and await pg.evaluate("document.getElementById('vetRepor').disabled"), "Repor os vetores devolve todas e some do vídeo")
+        # com "marcar a massa" ligado, o toque na seta põe a mira (não arrasta)
+        await pg.evaluate("document.getElementById('marcaMassa').click()")
+        sv = await pg.evaluate(seta_tela, "massa A:v")
+        await arrastar(sv["hx"], sv["hy"], 40, 30)
+        R.conferir(await pg.evaluate("__va.vetSoltos.size") == 0, "marcar a massa ligado: a seta não se arrasta")
+        await pg.click("[data-mode=nav]")
         await pg.evaluate("__va.vet = { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }")
         await pg.click("[data-mode=marcar]")
 

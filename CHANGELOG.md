@@ -41,6 +41,10 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   the panel, with a *Marcar a massa* switch: off, a tap on the video no longer moves the crosshair.
 - Vectors on the video as in Tracker: position r, velocity v and acceleration a (or momentum p and net force F
   with *× massa*), with Tracker's stretch factor; arrows follow the trail setting.
+- Dragging vectors, as in Tracker: with *Marcar a massa* off, a tap on an arrow of the current frame selects it,
+  and dragging moves it anywhere on the video. A detached arrow keeps showing the current frame's vector, snaps to
+  its own point, the axes origin or another detached arrow's tail or tip, and stays until *Repor os vetores*.
+- The strip with Mark point, Delete and Track now scrolls with the rest of the panel instead of staying fixed.
 - A "?" button in the title of the Marking step opens its instructions (first step to get it).
 - Angular quantities as in Tracker: directions of the position, velocity and acceleration vectors (θ_{r}, θ_{v},
   θ_{a}), and the rotation angle θ (continuous, unwrapped) with its angular velocity ω and angular acceleration α,

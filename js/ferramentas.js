@@ -53,7 +53,7 @@ export function renderHint() {
   if (S.mode === "marcar" && S.objs.length > 1 && ativoEhMassa()) txt = `Marcando a ${objAtivo().nome}. ` + txt;
   if (S.mode === "marcar" && !temMassa()) { txt = "Não há massas para marcar. Crie uma em + massa."; warn = true; }
   else if (S.mode === "marcar" && !ativoEhMassa()) { txt = `O ${objAtivo().nome} é calculado a partir das massas que você escolheu para ele (logo abaixo dos botões dos objetos). Para marcar, escolha uma massa nesses botões.`; warn = true; }
-  else if (S.mode === "marcar" && !S.marcaMassa) { txt = "\"Marcar a massa\" está desligado: o toque no vídeo não move a mira. Ligue-o para marcar, apagar ou rastrear."; warn = true; }
+  else if (S.mode === "marcar" && !S.marcaMassa) { txt = "\"Marcar a massa\" está desligado: o toque no vídeo não move a mira. Toque numa seta do quadro atual para arrastá-la. Ligue \"marcar a massa\" para marcar, apagar ou rastrear."; warn = true; }
   else if (S.mode === "marcar" && !inInterval(S.cur)) { txt = "Este quadro está fora do intervalo de análise. Vá para um quadro entre o início e o fim, ou ajuste o intervalo no passo 2."; warn = true; }
   el.textContent = txt; el.classList.toggle("warn", warn);
   // com o celular deitado, a escolha das massas do cm já está à vista no painel: este aviso fica só em pé

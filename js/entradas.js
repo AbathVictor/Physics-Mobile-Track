@@ -32,6 +32,13 @@ $("angSeg").addEventListener("click", (e) => { const b = e.target.closest("[data
 // "marcar a massa": ligado, o toque no vídeo põe a mira; desligado, fica livre e os botões de marcar se desativam
 $("marcaMassa").addEventListener("change", (e) => { S.marcaMassa = e.target.checked; renderHint(); render(); });
 $("vetSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-vet]"); if (!b) return; S.vet = { ...S.vet, [b.dataset.vet]: !S.vet[b.dataset.vet] }; persist(); renderPanels(); render(); });
+/**
+ * Devolve todas as setas soltas ao lugar delas e tira a seleção (botões "Repor os vetores", no Parâmetros da Marcar e
+ * sobre o vídeo; etapa C dos vetores).
+ */
+function reporVetores() { S.vetSoltos.clear(); S.vetSel = null; render(); }
+$("vetRepor").addEventListener("click", reporVetores);
+$("vetReporV").addEventListener("click", reporVetores);
 $("vetXm").addEventListener("change", (e) => { S.vet = { ...S.vet, xm: e.target.checked }; persist(); renderPanels(); render(); });
 $("vetEv").addEventListener("change", (e) => { S.vet = { ...S.vet, ev: Number(e.target.value) }; persist(); render(); });
 $("vetEa").addEventListener("change", (e) => { S.vet = { ...S.vet, ea: Number(e.target.value) }; persist(); render(); });

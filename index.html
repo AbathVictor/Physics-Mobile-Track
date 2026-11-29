@@ -32,6 +32,7 @@
   <section class="stage" aria-label="Vídeo e ferramentas">
     <div class="viewer" id="viewer">
       <canvas id="cv" aria-label="Quadro atual do vídeo com as marcações"></canvas>
+      <button class="btn small vet-repor-v" id="vetReporV" type="button" hidden>Repor os vetores</button>
       <div class="busy" id="busy" hidden>decodificando…</div>
       <div class="empty" id="empty"><p><b>Abrindo o vídeo de exemplo…</b></p></div>
     </div>
@@ -164,6 +165,8 @@
       <div class="field"><span class="lbl" id="vetT">Vetores no vídeo</span><div class="seg vetseg" id="vetSeg" role="group" aria-labelledby="vetT"><button type="button" data-vet="r" aria-pressed="false" aria-label="posição" title="posição"><span class="vec">r</span></button><button type="button" data-vet="v" aria-pressed="false" aria-label="velocidade" title="velocidade"><span class="vec">v</span></button><button type="button" data-vet="a" aria-pressed="false" aria-label="aceleração" title="aceleração"><span class="vec">a</span></button></div></div>
       <label class="check"><input type="checkbox" id="vetXm"><span>× massa: mostrar <span class="vec">p</span> = m·<span class="vec">v</span> e <span class="vec">F</span> = m·<span class="vec">a</span></span></label>
       <p class="status" id="vetAviso" hidden></p>
+      <div class="row"><button class="btn ghost small" id="vetRepor" type="button" disabled>Repor os vetores</button></div>
+      <p class="note">Para explorar os vetores, desligue <b>Marcar a massa</b> e toque numa seta do quadro atual: ela fica selecionada. Arraste-a para qualquer região da tela. Ao soltar perto do próprio ponto, da origem dos eixos ou da ponta de outra seta solta, ela gruda ali. A seta solta continua mostrando o vetor do quadro atual. <b>Repor os vetores</b> devolve todas ao lugar.</p>
       <div class="grid2"><div class="field"><label for="vetEv">Esticar <span class="vec">v</span></label><select class="sel" id="vetEv"><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="6">×6</option><option value="8">×8</option><option value="12">×12</option><option value="16">×16</option><option value="24">×24</option><option value="32">×32</option></select></div><div class="field"><label for="vetEa">Esticar <span class="vec">a</span></label><select class="sel" id="vetEa"><option value="1">×1</option><option value="2">×2</option><option value="3">×3</option><option value="4">×4</option><option value="6">×6</option><option value="8">×8</option><option value="12">×12</option><option value="16">×16</option><option value="24">×24</option><option value="32">×32</option></select></div></div>
       <div class="field">
         <label for="trR">Tamanho do alvo do rastreamento automático · <span id="trRv"></span></label>

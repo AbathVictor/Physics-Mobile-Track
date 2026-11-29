@@ -139,7 +139,8 @@ body.paisagem:not(.pais-b) #pais:not([data-aba="graf"]) .palca #plotSeg { displa
    "marcar a massa" (desde 28/11/2026; antes num rodapé ao lado da barra de controles, que gerava toques acidentais em
    Marcar ponto ao avançar quadro a quadro). O rodapé (#pRodape) deixou de ser usado */
 .prodape { display: none !important; }
-.paisagem .marcar-acoes { position: sticky; top: -10px; z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: -10px -10px 4px;
+/* sem position: sticky (pedido do autor, 29/11/2026): a faixa rola com o resto, para sobrar espaço às outras opções */
+.paisagem .marcar-acoes { display: flex; flex-direction: column; gap: 8px; margin: -10px -10px 4px;
   padding: 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .paisagem #markbar, .paisagem #trackRow { display: contents; }
 .marcar-btns { display: flex; gap: 6px; }
@@ -169,6 +170,8 @@ body.pais-c .pais { grid-template-columns: minmax(0, 1fr); grid-template-rows: m
 body.pais-c .pcentro { position: relative; }
 body.pais-c .pmeio { position: absolute; inset: 0; }
 body.pais-c .viewer { border-radius: 0; }
+/* "Repor os vetores" sobre o vídeo: na tela cheia, logo depois da coluna das etapas */
+body.pais-c .vet-repor-v { position: fixed; left: calc(max(8px, env(safe-area-inset-left, 0px)) + var(--etapas-w) + 8px); }
 body.pais-c .etapas, body.pais-c .pbarra, body.pais-c .ptopo { position: fixed; z-index: 5; }
 body.pais-c .etapas { left: max(8px, env(safe-area-inset-left, 0px)); top: 8px; bottom: 8px; width: var(--etapas-w); }
 body.pais-c .etapas button:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--surface) 72%, transparent); }

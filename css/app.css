@@ -76,6 +76,9 @@ button, input, select { font: inherit; color: inherit; }
 .viewer canvas#cv { display: block; max-width: 100%; touch-action: pan-y; }
 .viewer.tool canvas#cv { touch-action: none; cursor: crosshair; }
 .viewer.zoomed canvas#cv { touch-action: none; }
+/* "Repor os vetores" no canto do vídeo, enquanto houver seta solta (etapa C dos vetores) */
+.vet-repor-v { position: absolute; top: 8px; left: 8px; z-index: 3; height: 40px; }
+.vet-repor-v[hidden] { display: none; }
 .busy { position: absolute; bottom: 8px; left: 8px; font-family: var(--font-mono); font-size: 0.76rem; color: #e2eaed; background: rgba(0,0,0,0.6); padding: 2px 8px; border-radius: 5px; }
 .empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #c9d4d8; font-size: 0.9rem; }
 .empty b { display: block; color: #ffffff; margin-bottom: 4px; }

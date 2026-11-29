@@ -19,6 +19,7 @@ import { $, LS, clampF, dist, parseNum } from "./util.js";
 export function restoreOrDefaults() {
   const N = S.frames.length, W = S.dispW, H = S.dispH;
   S.start = 0; S.end = N - 1; S.every = 1; S.rastro = "curto"; S.angUnit = "°"; S.vet = { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 };
+  S.vetSoltos = new Map(); S.vetSel = null;
   const a = objetosIniciais();
   S.scale = { p1: { x: W * 0.25, y: H * 0.3 }, p2: { x: W * 0.25, y: H * 0.7 }, len: "", unit: "cm" };
   S.axes = { o: { x: W / 2, y: H / 2 }, ang: 0 };

@@ -173,12 +173,12 @@ async def main():
         print("botão \"?\" das instruções (etapa Marcar)")
         sel = "section[data-etapa=marcar]"
         R.conferir(await pg.evaluate(f"""(() => {{ const b = document.querySelector('{sel} h2 .ajuda-btn'), n = [...document.querySelectorAll('{sel} .note:not([id])')];
-          return !!b && b.textContent === '?' && n.length === 2 && n.every((p) => p.getClientRects().length === 0); }})()"""),
+          return !!b && b.textContent === '?' && n.length === 3 && n.every((p) => p.getClientRects().length === 0); }})()"""),
                    "a etapa Marcar tem o botão \"?\" no título, e as instruções saem do corpo do passo")
         await pg.click(f"{sel} .ajuda-btn")
         txt = await pg.inner_text("#ajudaPop")
-        R.conferir(await pg.is_visible("#ajudaPop") and "Marcar ponto" in txt and "Rastreamento automático" in txt and "página" not in txt,
-                   "o toque no \"?\" mostra as duas instruções da etapa")
+        R.conferir(await pg.is_visible("#ajudaPop") and "Marcar ponto" in txt and "Rastreamento automático" in txt and "Repor os vetores" in txt and "página" not in txt,
+                   "o toque no \"?\" mostra as instruções da etapa (também a de arrastar os vetores)")
         await pg.keyboard.press("Escape")
         await pg.wait_for_function("document.getElementById('ajudaPop').hidden && !(history.state && history.state.va === 'ajuda-passo')", timeout=3000)
         R.conferir(True, "Esc fecha as instruções")

@@ -12,6 +12,9 @@
  * m / (maior massa do vídeo), para que p⃗ e F⃗ de massas diferentes se comparem a olho (aprovado pelo autor). Massas
  * sem valor contam 1 cada (como no centro de massa); com só parte das massas informada, as que faltam ficam sem p⃗ e F⃗.
  * O centro de massa usa a massa total do sistema dele.
+ *
+ * Arrastar (etapa C, 29/11/2026): as setas do quadro atual podem ser soltas do ponto e levadas para qualquer região
+ * do vídeo (setaEm acha a seta tocada; grudar decide onde ela fica ao soltar o dedo).
  */
 
 import { massasDe, sistemaCm } from "./objetos.js";
@@ -56,6 +59,47 @@ export function massasVetor(objs) {
     out.set(o, s.membros.length && s.pesos ? s.total : null);
   }
   return out;
+}
+
+/**
+ * Acha a seta do quadro atual sob o dedo (etapa C dos vetores, 29/11/2026): a mais próxima da haste, até o limite;
+ * em empate, a desenhada por último (por cima).
+ * @param {Array<{cauda: {x: number, y: number}, vec: {dx: number, dy: number}}>} lista As setas do quadro atual, na
+ * ordem de desenho (pixels da imagem).
+ * @param {{x: number, y: number}} p O ponto tocado (pixels da imagem).
+ * @param {number} lim Distância máxima da haste (pixels da imagem).
+ * @returns {object|null} A seta tocada, ou null.
+ */
+export function setaEm(lista, p, lim) {
+  let melhor = null, dm = Infinity;
+  for (const s of lista) {
+    const { x, y } = s.cauda, { dx, dy } = s.vec, L2 = dx * dx + dy * dy;
+    const t = L2 > 0 ? Math.max(0, Math.min(1, ((p.x - x) * dx + (p.y - y) * dy) / L2)) : 0;
+    const d = Math.hypot(p.x - (x + t * dx), p.y - (y + t * dy));
+    if (d <= lim && d <= dm) { melhor = s; dm = d; }
+  }
+  return melhor;
+}
+
+/**
+ * Gruda a seta solta ao soltar o dedo (etapa C, texto do plano aprovado pelo autor): a cauda no lugar de origem da
+ * seta ("proprio": o ponto da massa, ou a origem dos eixos para r⃗; volta a ficar presa), na origem dos eixos ou na
+ * cauda ou na ponta de outra seta solta; a ponta também gruda nesses pontos (para encadear setas). Vale o mais
+ * próximo, até o limite; sem nenhum, a seta fica onde foi solta.
+ * @param {{x: number, y: number}} cauda Onde a cauda foi solta (pixels da imagem).
+ * @param {{dx: number, dy: number}} vec A seta (pixels da imagem).
+ * @param {Array<{x: number, y: number, tipo: string}>} alvos Pontos onde grudar; tipo "proprio" só para a cauda.
+ * @param {number} lim Distância máxima (pixels da imagem).
+ * @returns {{x: number, y: number, reatar: boolean}} A cauda final e se a seta voltou a ficar presa.
+ */
+export function grudar(cauda, vec, alvos, lim) {
+  let m = null;
+  const testar = (d, x, y, reatar) => { if (d <= lim && (!m || d < m.d)) m = { d, x, y, reatar }; };
+  for (const a of alvos) {
+    testar(Math.hypot(cauda.x - a.x, cauda.y - a.y), a.x, a.y, a.tipo === "proprio");
+    if (a.tipo !== "proprio") testar(Math.hypot(cauda.x + vec.dx - a.x, cauda.y + vec.dy - a.y), a.x - vec.dx, a.y - vec.dy, false);
+  }
+  return m ? { x: m.x, y: m.y, reatar: m.reatar } : { x: cauda.x, y: cauda.y, reatar: false };
 }
 
 /**
