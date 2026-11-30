@@ -245,6 +245,8 @@ async def main():
         # a massa ativa já tem pontos: ao entrar na Marcar, "marcar a massa" vem desligado (decisão do autor, 29/11/2026)
         R.conferir(not await pg.evaluate("__va.marcaMassa || document.getElementById('marcaMassa').checked"),
                    "ao entrar na Marcar com a massa ativa já marcada, \"marcar a massa\" vem desligado")
+        mira = "import('./js/desenho.js').then((d) => d.miraVisivel())"
+        R.conferir(not await pg.evaluate(mira), "com \"marcar a massa\" desligado, a mira não aparece")
         await pg.mouse.click(sv["hx"], sv["hy"])
         R.conferir(await pg.evaluate("__va.vetSel") == "massa A:v" and await pg.evaluate("JSON.stringify(__va.cross)") == cruz
                    and "Arraste para qualquer região da tela para explorar" in await pg.inner_text("#toast"),
@@ -292,6 +294,7 @@ async def main():
         sv = await pg.evaluate(seta_tela, "massa A:v")
         await arrastar(sv["hx"], sv["hy"], 40, 30)
         R.conferir(await pg.evaluate("__va.vetSoltos.size") == 0, "marcar a massa ligado: a seta não se arrasta")
+        R.conferir(await pg.evaluate(mira), "com \"marcar a massa\" ligado, a mira aparece")
 
         print("soma de vetores (etapa D)")
         # duas massas: a B é a A deslocada e com o dobro da velocidade (marcas da A × 2 em torno do primeiro ponto)

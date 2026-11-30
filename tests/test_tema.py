@@ -145,7 +145,9 @@ async def main():
             R.conferir(await cor_css(pg, "#objs [aria-pressed=true]", "backgroundColor") == rgb(tk["--soft"]), f"[{nome}] objeto ativo com fundo suave, sem a cor do objeto")
             R.conferir(await cor_css(pg, "#bTrack", "backgroundColor") == rgb(tk["--soft"]), f"[{nome}] Rastrear como botão suave")
 
-            # mira âmbar: o anel, a 45°, raio de 9 px de tela
+            # mira âmbar: o anel, a 45°, raio de 9 px de tela. A massa A tem pontos: "marcar a massa" vem desligado ao
+            # voltar à Marcar, e a mira só aparece com ele ligado (29/11/2026)
+            await pg.evaluate("document.getElementById('marcaMassa').checked || document.getElementById('marcaMassa').click()")
             k = await pg.evaluate("__va.view.z * document.getElementById('cv').getBoundingClientRect().width / __va.dispW")
             d = 9 / k / 2 ** 0.5
             cx, cy = await pg.evaluate("[__va.cross.x, __va.cross.y]")

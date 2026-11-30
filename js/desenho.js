@@ -457,8 +457,10 @@ function drawOverlays(g, T) {
   desenharVetores(g, P, T, ordem, ativo, varios);
   // mira (âmbar): um anel com contorno escuro e quatro traços para fora, com o centro vazio e um ponto fino no
   // meio, para ver o alvo por baixo. A forma de anel a distingue das marcas mesmo com uma massa de cor parecida.
-  // Só aparece para marcar uma massa (o centro de massa não se marca).
-  if (S.mode === "marcar" && S.cross && ativoEhMassa()) {
+  // Só aparece para marcar uma massa (o centro de massa não se marca) e com "marcar a massa" ligado (pedido do autor,
+  // 29/11/2026: desligado, o toque não move a mira, e ela só atrapalharia a vista dos vetores).
+  miraDesenhada = S.mode === "marcar" && !!S.cross && ativoEhMassa() && S.marcaMassa;
+  if (miraDesenhada) {
     const [x, y] = P(S.cross), r = 9, arm = 12;
     stroke2(g, OV.amber, 2, () => {
       g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI);
@@ -495,6 +497,13 @@ export function mostrarAlvo() {
  * @returns {boolean} À vista.
  */
 export const alvoVisivel = () => performance.now() < alvoAte;
+// a mira foi desenhada no último desenho (os testes conferem)
+let miraDesenhada = false;
+/**
+ * Diz se a mira apareceu no último desenho (os testes conferem).
+ * @returns {boolean} Desenhada.
+ */
+export const miraVisivel = () => miraDesenhada;
 /**
  * Casas decimais de um número digitado (no máximo 4), para mostrar valores com a mesma precisão.
  * @param {*} s Texto digitado.

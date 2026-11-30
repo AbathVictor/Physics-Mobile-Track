@@ -49,6 +49,7 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   chained tip to tail, thin, and the resultant (Σv, Σp…) is drawn thicker and drags as one arrow.
 - *Marcar a massa* starts on when entering the Marking step, or when changing the active mass there, only if the
   active mass has no points yet; otherwise it starts off.
+- The crosshair hides while *Marcar a massa* is off.
 - The dashed circle of the tracking target shows only while the region is being set (target size, automatic
   measurement) and fades 1.5 s later.
 - The magnifier of the calibration stick also shows while dragging the axes origin.
