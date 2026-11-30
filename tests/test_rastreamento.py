@@ -29,6 +29,8 @@ async def rastrear(pg, W, H, inicio, cada, toque=True, R_fixo=None, exig="0.7", 
     await ir_para(pg, inicio)
     await pg.wait_for_function("i => (__va.full.has(i) || (__va.fullW === __va.lw && __va.fullH === __va.lh && __va.low.has(i)))", arg=inicio, timeout=15000)
     x, y = verdade(W, H, inicio, rot=rot)
+    # escolher "a cada" e a exigência rola a página até os campos: o vídeo volta à vista antes do toque
+    await pg.evaluate("document.getElementById('cv').scrollIntoView({ block: 'center' })")
     if toque:
         await pg.evaluate("v => { const e = document.getElementById('trAuto'); if (!e.checked) e.click(); }", None)
         await tocar(pg, x, y)

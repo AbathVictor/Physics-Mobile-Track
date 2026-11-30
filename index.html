@@ -94,7 +94,7 @@
   </section>
 
   <aside class="panel">
-    <section class="block" data-etapa="intervalo">
+    <section class="block" data-etapa="intervalo" data-ajuda>
       <h2><span class="n">1</span>Vídeo</h2>
       <div class="row">
         <span class="filebtn btn" id="pick">Escolher vídeo<input type="file" id="fileIn" accept="video/*" aria-label="Escolher vídeo: gravar com a câmera ou abrir da galeria"></span>
@@ -105,7 +105,7 @@
       <p class="note">Para a análise sair boa: celular apoiado e parado, de frente para o movimento, com a régua no mesmo plano da massa e boa iluminação. Grave em H.264 se a câmera oferecer HEVC.</p>
     </section>
 
-    <section class="block" id="blocoInt" data-etapa="intervalo">
+    <section class="block" id="blocoInt" data-etapa="intervalo" data-ajuda>
       <h2><span class="n">2</span>Intervalo de análise<span class="st def" id="stInt"></span></h2>
       <dl class="kv" id="kvInt"></dl>
       <div class="row">
@@ -116,9 +116,9 @@
       <p class="note">O tempo t = 0 fica no quadro de início. Use o play para achar o instante em que a massa é solta e marque ali o início.</p>
     </section>
 
-    <section class="block" data-etapa="escala">
+    <section class="block" data-etapa="escala" data-ajuda>
       <h2><span class="n">3</span>Escala<span class="st todo" id="stScale">a definir</span></h2>
-      <p class="note">Na ferramenta Escala, pince para aproximar e arraste as duas pontas amarelas até duas marcas da régua do vídeo. Depois digite a distância real entre elas.</p>
+      <p class="note">Na ferramenta Escala, pince para aproximar e arraste as duas pontas amarelas até duas marcas da régua do vídeo: enquanto o dedo arrasta uma ponta, uma lupa mostra a região em volta dela, com uma cruz no ponto exato. Depois toque no número da fita, ou use o campo abaixo, e digite a distância real entre as pontas.</p>
       <div class="grid2">
         <div class="field"><label for="scaleLen">Distância entre as pontas</label><input class="num" id="scaleLen" inputmode="decimal" autocomplete="off" placeholder="ex.: 30"></div>
         <div class="field"><label for="scaleUnit">Unidade</label><select class="sel" id="scaleUnit"><option value="m">m</option><option value="cm" selected>cm</option><option value="mm">mm</option></select></div>
@@ -127,9 +127,9 @@
       <div class="row"><button class="btn ghost small" data-goto-mode="escala" type="button">Ajustar a escala no vídeo</button></div>
     </section>
 
-    <section class="block" data-etapa="eixos">
+    <section class="block" data-etapa="eixos" data-ajuda>
       <h2><span class="n">4</span>Eixos<span class="st def" id="stAxes">padrão</span></h2>
-      <p class="note">Na ferramenta Eixos, arraste o círculo da origem até o ponto de referência, por exemplo a posição de equilíbrio. Gire os eixos pelo círculo na ponta do eixo x. O eixo y aponta para cima.</p>
+      <p class="note">Na ferramenta Eixos, arraste o círculo da origem até o ponto de referência, por exemplo a posição de equilíbrio: enquanto o dedo arrasta, uma lupa mostra a região em volta da origem, com uma cruz no ponto exato. Gire os eixos pelo círculo na ponta do eixo x. O eixo y aponta para cima.</p>
       <div class="grid2">
         <div class="field"><label for="axAng">Ângulo do eixo x (graus)</label><input class="num" id="axAng" inputmode="decimal" autocomplete="off"></div>
         <div class="field" style="justify-content:flex-end"><button class="btn ghost small" id="axZero" type="button">Eixo x na horizontal</button></div>
@@ -138,7 +138,7 @@
       <div class="field"><span class="lbl" id="angT">Ângulos, velocidade e aceleração angulares em</span><div class="seg" id="angSeg" role="group" aria-labelledby="angT"><button type="button" data-ang="°" aria-pressed="true">graus</button><button type="button" data-ang="rad" aria-pressed="false">radianos</button></div></div>
     </section>
 
-    <section class="block" data-etapa="massas">
+    <section class="block" data-etapa="massas" data-ajuda>
       <h2><span class="n">5</span>Massas<span class="st def" id="stMass">1 u.a. cada</span></h2>
       <div class="masslist" id="massList"></div>
       <div class="grid2">
@@ -184,7 +184,7 @@
       <div class="row"><button class="btn ghost small" data-goto-mode="marcar" type="button">Começar a marcar</button><button class="btn danger small" id="clearMarks" type="button">Apagar as marcações da massa A</button></div>
     </section>
 
-    <section class="block" data-etapa="dados">
+    <section class="block" data-etapa="dados" data-ajuda>
       <h2><span class="n">7</span>Dados<span class="objtag" id="dataObj"></span></h2>
       <p class="status" id="objNote" hidden></p>
       <div class="row" id="plotSeg">
@@ -216,6 +216,7 @@
         <button class="btn" id="copyTable" type="button">Copiar tabela</button>
         <button class="btn" id="exportCsv" type="button" disabled>Exportar CSV</button>
       </div>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos ou rotação; ao lado, a componente. O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>

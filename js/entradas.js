@@ -8,7 +8,7 @@ import { persist } from "./analise.js";
 import { renderData } from "./dados.js";
 import { mostrarAlvo, render } from "./desenho.js";
 import { S } from "./estado.js";
-import { renderHint } from "./ferramentas.js";
+import { marcaMassaPadrao, renderHint } from "./ferramentas.js";
 import { ativoEhMassa, objAtivo } from "./objetos.js";
 import { renderPanels, renderScaleInfo } from "./paineis.js";
 import { autoSizeAt } from "./rastreio/rastreador.js";
@@ -78,5 +78,7 @@ $("clearMarks").addEventListener("click", () => {
   if (!o.marks.size) { toast(`Não há pontos marcados na ${o.nome}.`); return; }
   if (!b.classList.contains("arm")) { b.classList.add("arm"); b.textContent = `Toque de novo para apagar ${o.marks.size} pontos`; armTimer = setTimeout(() => { b.classList.remove("arm"); renderPanels(); }, 3500); return; }
   clearTimeout(armTimer); b.classList.remove("arm");
-  o.marks.clear(); persist(); renderPanels(); render(); toast(`Marcações da ${o.nome} apagadas`);
+  // sem pontos, "marcar a massa" volta a ligar, como ao entrar na etapa com a massa vazia
+  o.marks.clear(); if (S.mode === "marcar") marcaMassaPadrao();
+  persist(); renderPanels(); renderHint(); render(); toast(`Marcações da ${o.nome} apagadas`);
 });

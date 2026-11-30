@@ -53,7 +53,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   measurement) and fades 1.5 s later.
 - The magnifier of the calibration stick also shows while dragging the axes origin.
 - The strip with Mark point, Delete and Track now scrolls with the rest of the panel instead of staying fixed.
-- A "?" button in the title of the Marking step opens its instructions (first step to get it).
+- A "?" button in the title of each step opens its instructions (first in the Marking step, then in all steps); the
+  Data step got its own instructions.
 - Angular quantities as in Tracker: directions of the position, velocity and acceleration vectors (θ_{r}, θ_{v},
   θ_{a}), and the rotation angle θ (continuous, unwrapped) with its angular velocity ω and angular acceleration α,
   in degrees (default) or radians.
@@ -87,3 +88,4 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 
 - During playback in the Marking step, the crosshair now follows the marked points instead of staying on the frame
   where playback started.
+- *Apagar as marcações* turns *Marcar a massa* back on, since the active mass is left with no points.

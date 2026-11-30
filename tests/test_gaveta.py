@@ -182,6 +182,21 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.wait_for_function("document.getElementById('ajudaPop').hidden && !(history.state && history.state.va === 'ajuda-passo')", timeout=3000)
         R.conferir(True, "Esc fecha as instruções")
+        # todos os passos com instruções têm o "?" (pedido do autor, 29/11/2026)
+        passos = await pg.evaluate("""[...document.querySelectorAll('section.block')].filter((b) => b.querySelector('.note:not([id])'))
+          .map((b) => { const n = [...b.querySelectorAll('.note:not([id])')];
+            return [b.querySelector('h2').textContent.replace('?', '').trim().slice(0, 24), !!b.querySelector('h2 .ajuda-btn') && b.hasAttribute('data-ajuda'),
+                    n.every((p) => p.getClientRects().length === 0)]; })""")
+        R.conferir(len(passos) == 7 and all(p[1] and p[2] for p in passos), f"os 7 passos com instruções têm o \"?\", com as notas escondidas ({passos})")
+        for sel, trecho in (("section[data-etapa=escala]", "lupa"), ("section[data-etapa=eixos]", "lupa"), ("section[data-etapa=dados]", "Exportar CSV"), ("#blocoInt", "t = 0")):
+            await pg.evaluate(f"document.querySelector('{sel}').scrollIntoView({{ block: 'center' }})")
+            await pg.click(f"{sel} .ajuda-btn")
+            ok = await pg.is_visible("#ajudaPop") and trecho in await pg.inner_text("#ajudaPop")
+            await pg.keyboard.press("Escape")
+            await pg.wait_for_function("document.getElementById('ajudaPop').hidden", timeout=3000)
+            R.conferir(ok, f"o \"?\" de {sel} mostra as instruções do passo")
+        # o "Exportar no Python" continua à vista (é informação, não instrução)
+        R.conferir(await pg.evaluate("document.getElementById('exportNote').getClientRects().length > 0"), "a dica do Python continua no corpo do passo Dados")
 
         R.conferir(not erros, "sem erros de JavaScript" + (f": {erros}" if erros else ""))
         await nav.close()

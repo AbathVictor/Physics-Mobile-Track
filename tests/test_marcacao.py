@@ -329,6 +329,11 @@ async def main():
         await pg.evaluate("import('./js/massas.js').then((m) => m.ativar(1))")
         R.conferir(await pg.evaluate("__va.marcaMassa && document.getElementById('marcaMassa').checked"),
                    "e escolher uma massa sem pontos o liga")
+        # apagar as marcações da massa ativa religa "marcar a massa" (ela fica sem pontos)
+        await pg.evaluate("__va.objs[1].marks.set(3, { x: 10, y: 10 }); __va.ver++; document.getElementById('marcaMassa').checked && document.getElementById('marcaMassa').click()")
+        await pg.evaluate("document.getElementById('clearMarks').click(); document.getElementById('clearMarks').click()")
+        R.conferir(await pg.evaluate("__va.marcaMassa && document.getElementById('marcaMassa').checked && __va.objs[1].marks.size === 0"),
+                   "apagar as marcações da massa ativa religa \"marcar a massa\"")
         await pg.evaluate("import('./js/massas.js').then((m) => m.ativar(0))")
         await pg.evaluate("__va.objs.pop(); __va.ativo = 0; __va.ver++")
         # o círculo do alvo do rastreamento só aparece enquanto se configura a região (pedido do autor, 29/11/2026)
