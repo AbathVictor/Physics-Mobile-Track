@@ -242,7 +242,9 @@ async def main():
             await pg.mouse.move(x + dx, y + dy, steps=8); await pg.mouse.up()
         sv = await pg.evaluate(seta_tela, "massa A:v")
         cruz = await pg.evaluate("JSON.stringify(__va.cross)")
-        await pg.evaluate("document.getElementById('marcaMassa').click()")
+        # a massa ativa já tem pontos: ao entrar na Marcar, "marcar a massa" vem desligado (decisão do autor, 29/11/2026)
+        R.conferir(not await pg.evaluate("__va.marcaMassa || document.getElementById('marcaMassa').checked"),
+                   "ao entrar na Marcar com a massa ativa já marcada, \"marcar a massa\" vem desligado")
         await pg.mouse.click(sv["hx"], sv["hy"])
         R.conferir(await pg.evaluate("__va.vetSel") == "massa A:v" and await pg.evaluate("JSON.stringify(__va.cross)") == cruz
                    and "Arraste para qualquer região da tela para explorar" in await pg.inner_text("#toast"),
@@ -282,6 +284,45 @@ async def main():
         sv = await pg.evaluate(seta_tela, "massa A:v")
         await arrastar(sv["hx"], sv["hy"], 40, 30)
         R.conferir(await pg.evaluate("__va.vetSoltos.size") == 0, "marcar a massa ligado: a seta não se arrasta")
+
+        print("soma de vetores (etapa D)")
+        # duas massas: a B é a A deslocada e com o dobro da velocidade (marcas da A × 2 em torno do primeiro ponto)
+        await pg.evaluate("document.getElementById('marcaMassa').click()")
+        await pg.uncheck("#vetXm")
+        # só v⃗ ligado: no vídeo de exemplo, r⃗ fica na mesma linha vertical da resultante (o toque pegaria a de cima)
+        await pg.click("#vetSeg [data-vet=r]"); await pg.click("#vetSeg [data-vet=a]")
+        await pg.evaluate("""import('./js/objetos.js').then((m) => { const A = __va.objs[0], B = m.novaMassa(__va.objs);
+            const p0 = A.marks.get(0); for (const [i, p] of A.marks) B.marks.set(i, { x: p0.x + 2 * (p.x - p0.x) - 40, y: p0.y + 2 * (p.y - p0.y) });
+            __va.objs.push(B); __va.ver++; })""")
+        await pg.select_option("#somaQ", "v")
+        R.conferir(not await pg.evaluate("document.getElementById('somaObjs').hidden") and await pg.evaluate("__va.somaN") == 0
+                   and "Escolha os objetos" in await pg.inner_text("#somaAviso"), "escolher a grandeza mostra os objetos; sem objeto, sem soma e com aviso")
+        await pg.check("#somaObjs input[data-soma='massa A']"); await pg.check("#somaObjs input[data-soma='massa B']")
+        # sem zoom e com o vídeo à vista (marcar as caixas rola a página), para a origem dos eixos ficar na tela
+        await pg.evaluate("import('./js/desenho.js').then((d) => { d.resetView(); d.render(); document.getElementById('cv').scrollIntoView({ block: 'center' }); })")
+        sm = await pg.evaluate(seta_tela, "soma")
+        va = await pg.evaluate("import('./js/desenho.js').then((d) => d.setasNoQuadro().find((q) => q.chave === 'massa A:v').vec)")
+        o = await pg.evaluate("__va.axes.o")
+        R.conferir(await pg.evaluate("__va.somaN") == 2 and sm is not None and abs(sm["cauda"]["x"] - o["x"]) < 1e-9 and abs(sm["cauda"]["y"] - o["y"]) < 1e-9
+                   and abs(sm["vec"]["dx"] - 3 * va["dx"]) < 1e-6 and abs(sm["vec"]["dy"] - 3 * va["dy"]) < 1e-6 and await pg.evaluate("document.getElementById('somaAviso').hidden"),
+                   f"v⃗A + v⃗B: duas parcelas a partir da origem dos eixos e a resultante = 3 v⃗A ({sm and sm['vec']})")
+        await arrastar(sm["hx"], sm["hy"], 60, 40)
+        sm2 = await pg.evaluate(seta_tela, "soma")
+        R.conferir(sm2["solto"] and abs(sm2["x0"] - sm["x0"] - 60) < 1 and abs(sm2["y0"] - sm["y0"] - 40) < 1, "a resultante se arrasta como um vetor só")
+        await arrastar(sm2["hx"], sm2["hy"], sm2["bx"] - sm2["x0"] + 3, sm2["by"] - sm2["y0"] - 3)
+        R.conferir(not await pg.evaluate("__va.vetSoltos.has('soma')"), "solta perto da origem dos eixos, volta ao lugar")
+        await pg.check("#vetXm")
+        R.conferir(await pg.inner_text("#somaQ option[value=v]") == "momento linear" and await pg.evaluate("__va.somaN") == 0
+                   and "massa B faltante" in await pg.inner_text("#somaAviso"),
+                   "× massa: vira momento linear; a massa B sem valor deixa sem soma, com aviso")
+        await pg.uncheck("#vetXm")
+        await pg.evaluate("__va.objs.pop(); __va.ver++; __va.soma = { q: '', objs: [] }")
+        # massa ativa sem pontos: ao entrar na Marcar, "marcar a massa" vem ligado
+        await pg.evaluate("import('./js/objetos.js').then((m) => { __va.objs.push(m.novaMassa(__va.objs)); __va.ativo = 1; __va.ver++; })")
+        await pg.click("[data-mode=nav]"); await pg.click("[data-mode=marcar]")
+        R.conferir(await pg.evaluate("__va.marcaMassa && document.getElementById('marcaMassa').checked"),
+                   "ao entrar na Marcar com a massa ativa sem pontos, \"marcar a massa\" vem ligado")
+        await pg.evaluate("__va.objs.pop(); __va.ativo = 0; __va.ver++")
         await pg.click("[data-mode=nav]")
         await pg.evaluate("__va.vet = { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }")
         await pg.click("[data-mode=marcar]")

@@ -5,7 +5,7 @@
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
 import { FAMILIAS, cinematica, familia, nomeTracker, unidadeDe } from "../js/cinematica.js";
-import { fatoresMassa, grudar, massasVetor, setaEm, setas } from "../js/vetores.js";
+import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro } from "../js/vetores.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -208,6 +208,20 @@ console.log("arrastar vetores (etapa C): seta tocada e onde ela gruda");
   conferir(!g.reatar && g.x === 300 && g.y === 300, "longe de tudo: fica onde foi solta");
   g = grudar({ x: 10 + 30 - 2, y: 10 - 10 }, vec, alvos, 12);
   conferir(!g.reatar && g.x === 38, "o próprio ponto vale só para a cauda (a ponta perto dele não reata)");
+}
+
+console.log("soma de vetores (etapa D)");
+{
+  const pts = new Map([[0, { x: 0, y: 0 }], [1, { x: 2, y: 1 }], [2, { x: 4, y: 4 }], [3, { x: 6, y: 9 }], [4, { x: 8, y: 16 }]]), o = { x: 1, y: 1 };
+  const r = vetorNoQuadro(pts, 2, "r", 1, o, 1, 1), v = vetorNoQuadro(pts, 2, "v", 1, o, 4, 0.5), a = vetorNoQuadro(pts, 2, "a", 1, o, 2, 1);
+  conferir(r.dx === 3 && r.dy === 3 && v.dx === 4 && v.dy === 8 && Math.abs(a.dx) < 1e-12 && Math.abs(a.dy - 4) < 1e-12,
+    `as parcelas são as setas desenhadas: r⃗ da origem, v⃗ e a⃗ com o esticar e o fator da massa (${JSON.stringify([r, v, a])})`);
+  conferir(vetorNoQuadro(pts, 0, "v", 1, o, 1, 1) === null && vetorNoQuadro(pts, 2, "v", 1, o, 1, null) === null && vetorNoQuadro(pts, 9, "r", 1, o, 1, 1) === null,
+    "sem os vizinhos, sem massa ou sem ponto: não há parcela");
+  const s = somar({ x: 10, y: 20 }, [{ dx: 3, dy: 0 }, { dx: 0, dy: 4 }, { dx: -1, dy: 1 }]);
+  conferir(s.total.dx === 2 && s.total.dy === 5 && s.caudas[1].x === 13 && s.caudas[2].y === 24 && s.caudas[0].x === 10,
+    "encadeadas ponta com cauda: cada parcela sai da ponta da anterior; a resultante vai da cauda até a última ponta");
+  conferir(somar(o, []) === null && somar(o, [{ dx: 1, dy: 1 }, null]) === null, "sem parcelas, ou faltando uma, não há soma");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

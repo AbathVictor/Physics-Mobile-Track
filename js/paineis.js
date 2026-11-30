@@ -113,6 +113,31 @@ function renderVetores() {
   $("vetAviso").hidden = !faltam.length;
   $("vetAviso").className = "status bad";
   $("vetAviso").innerHTML = faltam.length ? `${esc(avisoFaltam(faltam))}: sem <span class="vec">p</span> e <span class="vec">F</span> (informe as massas no passo 5).` : "";
+  renderSoma();
+}
+/**
+ * Atualiza a soma de vetores (etapa D): a grandeza (com o "× massa", velocidade e aceleração viram momento linear e
+ * força), a lista dos objetos com caixas (só com uma grandeza escolhida) e o aviso: nenhum objeto escolhido, ou
+ * objetos sem massa com o "× massa".
+ */
+function renderSoma() {
+  const Q = S.soma, sel = $("somaQ");
+  sel.options[2].textContent = S.vet.xm ? "momento linear" : "velocidade";
+  sel.options[3].textContent = S.vet.xm ? "força" : "aceleração";
+  sel.value = Q.q;
+  const box = $("somaObjs");
+  box.hidden = !Q.q;
+  const html = S.objs.map((o) => `<label class="cmp-item"><input type="checkbox" data-soma="${esc(o.nome)}"${Q.objs.includes(o.nome) ? " checked" : ""}><i class="dot" style="background:${o.cor}"></i>${esc(o.nome)}</label>`).join("")
+    || `<p class="cmp-vazio">Crie uma massa para somar os vetores.</p>`;
+  if (box.dataset.html !== html) { box.innerHTML = html; box.dataset.html = html; }
+  const escolhidos = S.objs.filter((o) => Q.objs.includes(o.nome));
+  const ms = S.vet.xm && Q.q !== "r" ? massasVetor(S.objs) : null;
+  const semMassa = ms ? escolhidos.filter((o) => ms.get(o) == null).map((o) => o.nome) : [];
+  const aviso = !Q.q ? "" : !escolhidos.length ? "Escolha os objetos a somar."
+    : semMassa.length ? `${avisoFaltam(semMassa)}: sem soma (informe as massas no passo 5).` : "";
+  $("somaAviso").hidden = !aviso;
+  $("somaAviso").className = semMassa.length ? "status bad" : "status";
+  $("somaAviso").textContent = aviso;
 }
 /**
  * Casas decimais para mostrar um valor com cerca de 3 algarismos significativos (de 0 a 8).

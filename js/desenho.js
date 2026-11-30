@@ -13,7 +13,7 @@ import { desenharLupa, esconderLupa } from "./lupa.js";
 import { ativoEhMassa, objAtivo, pontosDe } from "./objetos.js";
 import { updateReadout } from "./paineis.js";
 import { $, clampF, fmt, parseNum } from "./util.js";
-import { fatoresMassa, setas } from "./vetores.js";
+import { fatoresMassa, somar, vetorNoQuadro } from "./vetores.js";
 
 // Vista com zoom: S.view.z é o aumento; (vx, vy) é o canto superior esquerdo da região visível, em pixels do vídeo.
 export const cv = $("cv"), ctx = cv.getContext("2d");
@@ -224,14 +224,15 @@ const VET = {
  * @param {string} cor Cor da seta.
  * @param {string} contorno Cor do contorno.
  * @param {number[]|null} traco Tracejado da haste, ou null.
+ * @param {number} [esp=1] Espessura relativa (a resultante da soma é mais grossa, as parcelas mais finas).
  */
-function seta(g, x0, y0, x1, y1, cor, contorno, traco) {
+function seta(g, x0, y0, x1, y1, cor, contorno, traco, esp = 1) {
   const L = Math.hypot(x1 - x0, y1 - y0); if (L < 0.5) return;
-  const ux = (x1 - x0) / L, uy = (y1 - y0) / L, cab = Math.min(11, L * 0.6), meia = cab * 0.5;
+  const ux = (x1 - x0) / L, uy = (y1 - y0) / L, cab = Math.min(11 * Math.sqrt(esp), L * 0.6), meia = cab * 0.5;
   // a haste vai até a base da ponta
   const bx = x1 - ux * cab, by = y1 - uy * cab;
   g.lineCap = "round";
-  for (const [c, w] of [[contorno, 4.6], [cor, 2.2]]) {
+  for (const [c, w] of [[contorno, 2.4 + 2.2 * esp], [cor, 2.2 * esp]]) {
     g.strokeStyle = c; g.lineWidth = w; g.setLineDash(traco || []);
     g.beginPath(); g.moveTo(x0, y0); g.lineTo(bx, by); g.stroke();
   }
@@ -257,10 +258,8 @@ function seta(g, x0, y0, x1, y1, cor, contorno, traco) {
  */
 function desenharVetores(g, P, T, ordem, ativo, varios) {
   const V = S.vet; S.vetN = {}; noQuadro = [];
-  mostrarRepor();
-  if (!V || !(V.r || V.v || V.a)) return;
   const fat = V.xm ? fatoresMassa(S.objs) : null;
-  for (const o of ordem) {
+  if (V.r || V.v || V.a) for (const o of ordem) {
     const n = { r: 0, v: 0, a: 0 }; S.vetN[o.nome] = n;
     const pts = pontosDe(o), val = new Map([...pts].filter(([i]) => inInterval(i)));
     if (!val.has(S.cur) && S.rastro === "nenhum") continue;
@@ -273,11 +272,9 @@ function desenharVetores(g, P, T, ordem, ativo, varios) {
       const p = val.get(i), atual = i === S.cur;
       // cada seta: [qual, seta em pixels da imagem, de onde ela sai quando presa, rótulo]
       const lista = [];
-      if (V.r) lista.push(["r", { dx: p.x - S.axes.o.x, dy: p.y - S.axes.o.y }, S.axes.o, "r"]);
-      if ((V.v || V.a) && f > 0) {
-        const s = setas(val, i, S.every);
-        if (V.v && s.v) lista.push(["v", { dx: s.v.dx * V.ev * f, dy: s.v.dy * V.ev * f }, p, V.xm ? "p" : "v"]);
-        if (V.a && s.a) lista.push(["a", { dx: s.a.dx * V.ea * f, dy: s.a.dy * V.ea * f }, p, V.xm ? "F" : "a"]);
+      for (const q of ["r", "v", "a"]) {
+        const vec = V[q] ? vetorNoQuadro(val, i, q, S.every, S.axes.o, q === "v" ? V.ev : V.ea, f) : null;
+        if (vec) lista.push([q, vec, q === "r" ? S.axes.o : p, simbolo(q)]);
       }
       for (const [q, vec, base, sym] of lista) {
         n[q]++;
@@ -294,6 +291,52 @@ function desenharVetores(g, P, T, ordem, ativo, varios) {
       }
     }
   }
+  // a soma por cima das outras setas (no toque, ganha nos empates)
+  desenharSoma(g, P, T, fat);
+  mostrarRepor();
+}
+/**
+ * Rótulo de uma seta: r, v, a ou, com o "× massa", p e F.
+ * @param {"r"|"v"|"a"} q Qual seta.
+ * @returns {string} O rótulo.
+ */
+const simbolo = (q) => (S.vet.xm ? { r: "r", v: "p", a: "F" } : { r: "r", v: "v", a: "a" })[q];
+/**
+ * Desenha a soma de vetores no quadro atual (etapa D, 29/11/2026, como o Vector Sum do Tracker; plano aprovado pelo
+ * autor): as parcelas (a grandeza S.soma.q dos objetos escolhidos, com o mesmo esticar e "× massa" das setas) saem da
+ * origem dos eixos encadeadas ponta com cauda, finas e no estilo da grandeza (r⃗ na cor de cada objeto); a resultante
+ * vai da origem até a ponta da última, mais grossa, com o rótulo "Σ" e o símbolo. Só existe se todas as parcelas
+ * existem no quadro (dentro do intervalo de análise). Arrasta-se como um vetor só (chave "soma" em S.vetSoltos): as
+ * parcelas vão junto. Conta as parcelas desenhadas em S.somaN (os testes conferem).
+ * @param {CanvasRenderingContext2D} g Contexto do canvas.
+ * @param {function({x: number, y: number}): number[]} P Pixels da imagem → px da tela.
+ * @param {{k: number}} T Escala da vista.
+ * @param {Map<object, number|null>|null} fat Fatores da massa (com o "× massa"), ou null.
+ */
+function desenharSoma(g, P, T, fat) {
+  S.somaN = 0;
+  const q = S.soma.q, objs = S.objs.filter((o) => S.soma.objs.includes(o.nome));
+  if (!q || !objs.length) return;
+  const V = S.vet, est = q === "v" ? V.ev : q === "a" ? V.ea : 1;
+  // como nas outras setas, só os pontos dentro do intervalo de análise
+  const parcelas = objs.map((o) => {
+    const val = new Map([...pontosDe(o)].filter(([i]) => inInterval(i)));
+    return vetorNoQuadro(val, S.cur, q, S.every, S.axes.o, est, fat ? fat.get(o) : 1);
+  });
+  const solto = S.vetSoltos.get("soma"), cauda = solto || S.axes.o;
+  const s = somar(cauda, parcelas); if (!s) return;
+  const [x0, y0] = P(cauda), x1 = x0 + s.total.dx * T.k, y1 = y0 + s.total.dy * T.k;
+  if (S.vetSel === "soma") stroke2(g, SELECAO, 12, () => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); }, SELECAO);
+  objs.forEach((o, j) => {
+    const [a0, b0] = P(s.caudas[j]), d = parcelas[j];
+    if (q === "r") seta(g, a0, b0, a0 + d.dx * T.k, b0 + d.dy * T.k, o.cor, OV.edge, null, 0.6);
+    else seta(g, a0, b0, a0 + d.dx * T.k, b0 + d.dy * T.k, VET[q].cor, VET[q].contorno, VET[q].traco, 0.6);
+    S.somaN++;
+  });
+  const st = q === "r" ? VET.v : VET[q];
+  seta(g, x0, y0, x1, y1, st.cor, st.contorno, st.traco, 1.7);
+  label(g, "Σ" + simbolo(q), x1 + (x1 >= x0 ? 14 : -14), y1 + (y1 >= y0 ? 14 : -14), "#ffffff");
+  noQuadro.push({ chave: "soma", q, cauda: { x: cauda.x, y: cauda.y }, vec: s.total, base: { x: S.axes.o.x, y: S.axes.o.y }, solto: !!solto });
 }
 // destaque da seta selecionada (verde-petróleo translúcido: o âmbar é só da mira e dos indicadores)
 const SELECAO = "rgba(45, 212, 191, 0.5)";
@@ -309,7 +352,7 @@ export const setasNoQuadro = () => noQuadro;
  * Mostra o botão "Repor os vetores" sobre o vídeo e liga o do Parâmetros da Marcar enquanto houver seta solta.
  */
 function mostrarRepor() {
-  const tem = S.vetSoltos.size > 0 && !!S.vet && (S.vet.r || S.vet.v || S.vet.a);
+  const tem = S.vetSoltos.size > 0 && (S.vet.r || S.vet.v || S.vet.a || !!S.soma.q);
   if ($("vetReporV").hidden === tem) $("vetReporV").hidden = !tem;
   if ($("vetRepor").disabled === tem) $("vetRepor").disabled = !tem;
 }

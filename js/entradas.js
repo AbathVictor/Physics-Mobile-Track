@@ -39,6 +39,19 @@ $("vetSeg").addEventListener("click", (e) => { const b = e.target.closest("[data
 function reporVetores() { S.vetSoltos.clear(); S.vetSel = null; render(); }
 $("vetRepor").addEventListener("click", reporVetores);
 $("vetReporV").addEventListener("click", reporVetores);
+// soma de vetores (etapa D): a grandeza e os objetos somados; trocar a grandeza devolve a resultante ao lugar
+$("somaQ").addEventListener("change", (e) => {
+  S.soma = { ...S.soma, q: e.target.value }; S.vetSoltos.delete("soma"); if (S.vetSel === "soma") S.vetSel = null;
+  persist(); renderPanels(); render();
+});
+$("somaObjs").addEventListener("change", (e) => {
+  const n = e.target.dataset.soma; if (n == null) return;
+  const objs = S.soma.objs.filter((x) => x !== n);
+  if (e.target.checked) objs.push(n);
+  // na ordem dos objetos (a ordem das parcelas não muda a resultante)
+  S.soma = { ...S.soma, objs: S.objs.map((o) => o.nome).filter((x) => objs.includes(x)) };
+  persist(); renderPanels(); render();
+});
 $("vetXm").addEventListener("change", (e) => { S.vet = { ...S.vet, xm: e.target.checked }; persist(); renderPanels(); render(); });
 $("vetEv").addEventListener("change", (e) => { S.vet = { ...S.vet, ev: Number(e.target.value) }; persist(); render(); });
 $("vetEa").addEventListener("change", (e) => { S.vet = { ...S.vet, ea: Number(e.target.value) }; persist(); render(); });

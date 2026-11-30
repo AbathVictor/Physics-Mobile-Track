@@ -180,6 +180,10 @@ function excluir(i) {
   // sai também do gráfico comparado (um objeto novo com a mesma letra não entra sozinho)
   S.comparar.delete(o.nome);
   S.expFora.delete(o.nome);
+  // e da soma de vetores; as setas soltas dele somem (uma massa nova com a mesma letra começa com elas presas)
+  S.soma = { ...S.soma, objs: S.soma.objs.filter((n) => n !== o.nome) };
+  for (const ch of [...S.vetSoltos.keys()]) if (ch.startsWith(o.nome + ":")) S.vetSoltos.delete(ch);
+  if (S.vetSel && S.vetSel.startsWith(o.nome + ":")) S.vetSel = null;
   if (S.ativo === i) S.ativo = 0; else if (S.ativo > i) S.ativo--;
   persist(); renderPanels(); renderHint(); render();
   toast(`${o.nome} excluíd${o.tipo === "cm" ? "o" : "a"}`);

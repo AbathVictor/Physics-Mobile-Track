@@ -262,6 +262,9 @@ body.gire-on { overflow: hidden; }
 .cmp-item input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
 .cmp-item .dot { margin: 0; }
 .cmp-item small { color: var(--ink-soft); }
+/* objetos da soma de vetores (Parâmetros da Marcar): as mesmas linhas com caixa, em duas colunas quando cabem */
+.soma-objs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 2px; margin: -4px 0 8px; }
+.soma-objs[hidden] { display: none; }
 /* número da fita de calibração (js/fita.js): campo fixo sobre a etiqueta da fita, na ferramenta Escala; acima do vídeo
    e dos controles flutuantes, abaixo da gaveta ≡ */
 .fita-ed { position: fixed; left: 0; top: 0; z-index: 26; display: flex; align-items: center; gap: 6px; padding: 5px 8px;

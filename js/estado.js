@@ -41,6 +41,9 @@ export const S = {
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,
+  // soma de vetores (etapa D; vai no salvamento): a grandeza ("" sem soma, "r", "v", "a") e os nomes dos objetos
+  // somados; S.somaN conta as parcelas desenhadas (os testes conferem)
+  soma: { q: "", objs: [] }, somaN: 0,
   trR: 20, trThr: 0.7, trAuto: true, objR: 0, tracking: false,
   scale: null, axes: null, cross: null, grab: null, lastGrab: null,
   // posição do dedo (px da tela) enquanto arrasta uma ponta da escala: a lupa aparece só com ela (lupa.js)

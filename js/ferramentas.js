@@ -33,8 +33,9 @@ export function setMode(m) {
   $("trackRow").hidden = m !== "marcar";
   if (m !== "marcar") trackMsg("");
   if (m === "marcar") {
-    // ao entrar na etapa Marcar, "marcar a massa" vem ligado (decisão do autor, 28/11/2026)
-    S.marcaMassa = true; $("marcaMassa").checked = true;
+    // ao entrar na etapa Marcar, "marcar a massa" vem ligado só se a massa ativa ainda não tem pontos (decisão do
+    // autor, 29/11/2026; antes, 28/11/2026, vinha sempre ligado): com pontos, o mais provável é explorar os vetores
+    S.marcaMassa = !(ativoEhMassa() && S.marks.size > 0); $("marcaMassa").checked = S.marcaMassa;
     const mk = S.marks.get(S.cur);
     S.cross = mk ? { x: mk.x, y: mk.y } : (predict(S.cur) || S.cross || { x: S.dispW / 2, y: S.dispH / 2 });
     ensureVisible(S.cross);

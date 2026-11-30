@@ -15,6 +15,10 @@
  *
  * Arrastar (etapa C, 29/11/2026): as setas do quadro atual podem ser soltas do ponto e levadas para qualquer região
  * do vídeo (setaEm acha a seta tocada; grudar decide onde ela fica ao soltar o dedo).
+ *
+ * Soma de vetores (etapa D, 29/11/2026, como o Vector Sum do Tracker): uma grandeza (r⃗, v⃗ ou a⃗; p⃗ e F⃗ com o
+ * "× massa") e os objetos escolhidos; no quadro atual, as parcelas saem da origem dos eixos encadeadas ponta com
+ * cauda (somar), e a resultante vai da origem até a ponta da última.
  */
 
 import { massasDe, sistemaCm } from "./objetos.js";
@@ -100,6 +104,42 @@ export function grudar(cauda, vec, alvos, lim) {
     if (a.tipo !== "proprio") testar(Math.hypot(cauda.x + vec.dx - a.x, cauda.y + vec.dy - a.y), a.x - vec.dx, a.y - vec.dy, false);
   }
   return m ? { x: m.x, y: m.y, reatar: m.reatar } : { x: cauda.x, y: cauda.y, reatar: false };
+}
+
+/**
+ * Uma seta de um objeto num quadro, em pixels da imagem, já com o esticar e o fator da massa (a mesma conta das setas
+ * desenhadas): r⃗ da origem dos eixos até o ponto; v⃗ e a⃗ pela função setas.
+ * @param {Map<number, {x: number, y: number}>} pts Quadro → posição (só os pontos válidos).
+ * @param {number} i O quadro.
+ * @param {"r"|"v"|"a"} q Qual seta.
+ * @param {number} h Passo em quadros.
+ * @param {{x: number, y: number}} origem Origem dos eixos (pixels da imagem).
+ * @param {number} esticar O esticar da seta (1 para r⃗).
+ * @param {number|null} f Fator da massa (1 sem o "× massa"; null: sem massa, sem seta).
+ * @returns {{dx: number, dy: number}|null} A seta, ou null se não existe nesse quadro.
+ */
+export function vetorNoQuadro(pts, i, q, h, origem, esticar, f) {
+  const p = pts.get(i); if (!p) return null;
+  if (q === "r") return { dx: p.x - origem.x, dy: p.y - origem.y };
+  if (!(f > 0)) return null;
+  const s = setas(pts, i, h)[q];
+  return s ? { dx: s.dx * esticar * f, dy: s.dy * esticar * f } : null;
+}
+
+/**
+ * Soma de vetores (etapa D, como o Vector Sum do Tracker): as parcelas encadeadas ponta com cauda a partir de uma
+ * cauda, e a resultante. Sem parcela nenhuma, ou se falta alguma (null), não há soma.
+ * @param {{x: number, y: number}} cauda De onde sai a primeira parcela (e a resultante).
+ * @param {Array<{dx: number, dy: number}|null>} parcelas As setas a somar.
+ * @returns {{caudas: Array<{x: number, y: number}>, total: {dx: number, dy: number}}|null} A cauda de cada parcela e a
+ * resultante, ou null.
+ */
+export function somar(cauda, parcelas) {
+  if (!parcelas.length || parcelas.some((s) => !s)) return null;
+  const caudas = [];
+  let x = cauda.x, y = cauda.y;
+  for (const s of parcelas) { caudas.push({ x, y }); x += s.dx; y += s.dy; }
+  return { caudas, total: { dx: x - cauda.x, dy: y - cauda.y } };
 }
 
 /**
