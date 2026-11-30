@@ -465,13 +465,34 @@ function drawOverlays(g, T) {
     });
     g.fillStyle = OV.dark; g.fillRect(x - 1.5, y - 1.5, 3, 3);
     g.fillStyle = OV.amber; g.fillRect(x - 0.75, y - 0.75, 1.5, 1.5);
-    // círculo do alvo do rastreamento automático (a parte do modelo que entra na comparação)
-    const half = (Math.round(S.trR) + 0.5) * T.k;
-    g.setLineDash([5, 4]);
-    stroke2(g, OV.amber, 1, () => { g.beginPath(); g.arc(x, y, half, 0, 2 * Math.PI); });
-    g.setLineDash([]);
+    // círculo do alvo do rastreamento automático (a parte do modelo que entra na comparação): só enquanto o usuário
+    // configura a região (mostrarAlvo; pedido do autor, 29/11/2026: antes aparecia o tempo todo)
+    if (performance.now() < alvoAte) {
+      const half = (Math.round(S.trR) + 0.5) * T.k;
+      g.setLineDash([5, 4]);
+      stroke2(g, OV.amber, 1, () => { g.beginPath(); g.arc(x, y, half, 0, 2 * Math.PI); });
+      g.setLineDash([]);
+    }
   }
 }
+// até quando o círculo do alvo do rastreamento aparece (performance.now(), em ms) e quanto tempo ele fica
+let alvoAte = 0, alvoTimer = 0;
+const ALVO_MS = 1500;
+/**
+ * Mostra o círculo do alvo do rastreamento por ALVO_MS depois da última mudança da região (tamanho do alvo, medição
+ * automática ao tocar na massa); depois ele some (pedido do autor, 29/11/2026: só tem utilidade enquanto o usuário
+ * configura a região a ser rastreada).
+ */
+export function mostrarAlvo() {
+  alvoAte = performance.now() + ALVO_MS;
+  clearTimeout(alvoTimer); alvoTimer = setTimeout(agendarRender, ALVO_MS + 30);
+  agendarRender();
+}
+/**
+ * Diz se o círculo do alvo do rastreamento está à vista (os testes conferem).
+ * @returns {boolean} À vista.
+ */
+export const alvoVisivel = () => performance.now() < alvoAte;
 /**
  * Casas decimais de um número digitado (no máximo 4), para mostrar valores com a mesma precisão.
  * @param {*} s Texto digitado.

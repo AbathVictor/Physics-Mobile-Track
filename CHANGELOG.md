@@ -47,8 +47,10 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - Vector sum, as in Tracker's *Vector Sum*: in the Marking step, a quantity (position, velocity, acceleration; momentum
   and force with *× massa*) and the objects to add; on the current frame, the addends start at the axes origin
   chained tip to tail, thin, and the resultant (Σv, Σp…) is drawn thicker and drags as one arrow.
-- *Marcar a massa* starts on when entering the Marking step only if the active mass has no points yet; otherwise it
-  starts off.
+- *Marcar a massa* starts on when entering the Marking step, or when changing the active mass there, only if the
+  active mass has no points yet; otherwise it starts off.
+- The dashed circle of the tracking target shows only while the region is being set (target size, automatic
+  measurement) and fades 1.5 s later.
 - The strip with Mark point, Delete and Track now scrolls with the rest of the panel instead of staying fixed.
 - A "?" button in the title of the Marking step opens its instructions (first step to get it).
 - Angular quantities as in Tracker: directions of the position, velocity and acceleration vectors (θ_{r}, θ_{v},
@@ -79,3 +81,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - The object picker also takes the active mass's value, uncertainty and unit (the same fields as step 5), so a mass
   can be set right when it is chosen.
 - In landscape, the first step is now called *Vídeo* (it was *Intervalo*), with a screen-and-play icon.
+
+### Fixed
+
+- During playback in the Marking step, the crosshair now follows the marked points instead of staying on the frame
+  where playback started.

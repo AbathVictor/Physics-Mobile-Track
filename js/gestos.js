@@ -12,7 +12,7 @@
  */
 
 import { axisHandle, persist } from "./analise.js";
-import { agendarRender, clampView, cv, maxZoom, render, resetView, setasNoQuadro, viewK, zoomAt } from "./desenho.js";
+import { agendarRender, clampView, cv, maxZoom, mostrarAlvo, render, resetView, setasNoQuadro, viewK, zoomAt } from "./desenho.js";
 import { renderTrR } from "./entradas.js";
 import { S } from "./estado.js";
 import { abrirFita, tocouNoRotulo } from "./fita.js";
@@ -145,7 +145,7 @@ function endPointer(e) {
   if (g.type === "pending" && g.rotulo && !g.multi && e.type === "pointerup" && performance.now() - g.t < 700) { render(); abrirFita(); return; }
   if (g.type === "pending" && !g.multi && e.type === "pointerup" && S.mode === "marcar" && S.marcaMassa && performance.now() - g.t < 700) {
     S.cross = { x: clampF(g.start.x, 0, S.dispW), y: clampF(g.start.y, 0, S.dispH) };
-    if (S.trAuto && autoSizeAt(S.cross)) { renderTrR(); persist(); }
+    if (S.trAuto && autoSizeAt(S.cross)) { mostrarAlvo(); renderTrR(); persist(); }
   }
   if (g.type === "handle") { S.grab = null; S.lupa = null; persist(); renderPanels(); }
   render();

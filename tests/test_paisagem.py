@@ -416,6 +416,8 @@ async def main():
         await pg.fill("#maVal", ""); await pg.fill("#maSig", ""); await pg.select_option("#maUnit", "g")
         await pg.click("#pObjBtn"); await esperar_gaveta(pg, False)
         R.conferir(True, "tocar de novo na alça fecha")
+        # a massa A já tem ponto: ao escolhê-la, "marcar a massa" desligou (29/11/2026); liga para o toque pôr a mira
+        await pg.evaluate("document.getElementById('marcaMassa').checked || document.getElementById('marcaMassa').click()")
         await pg.evaluate("__va.cross = { x: 1, y: 1 }")
         await pg.click("#pObjBtn"); await esperar_gaveta(pg, True)
         meio = await pg.evaluate("(() => { const c = document.getElementById('cv').getBoundingClientRect(); return [c.left + c.width / 2, c.top + c.height / 2]; })()")

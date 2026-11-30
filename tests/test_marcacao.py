@@ -322,7 +322,31 @@ async def main():
         await pg.click("[data-mode=nav]"); await pg.click("[data-mode=marcar]")
         R.conferir(await pg.evaluate("__va.marcaMassa && document.getElementById('marcaMassa').checked"),
                    "ao entrar na Marcar com a massa ativa sem pontos, \"marcar a massa\" vem ligado")
+        # trocar a massa ativa dentro da Marcar também segue a regra (relato do autor, 29/11/2026)
+        await pg.evaluate("import('./js/massas.js').then((m) => m.ativar(0))")
+        R.conferir(not await pg.evaluate("__va.marcaMassa || document.getElementById('marcaMassa').checked"),
+                   "dentro da Marcar, escolher uma massa já marcada desliga \"marcar a massa\"")
+        await pg.evaluate("import('./js/massas.js').then((m) => m.ativar(1))")
+        R.conferir(await pg.evaluate("__va.marcaMassa && document.getElementById('marcaMassa').checked"),
+                   "e escolher uma massa sem pontos o liga")
+        await pg.evaluate("import('./js/massas.js').then((m) => m.ativar(0))")
         await pg.evaluate("__va.objs.pop(); __va.ativo = 0; __va.ver++")
+        # o círculo do alvo do rastreamento só aparece enquanto se configura a região (pedido do autor, 29/11/2026)
+        vis = "import('./js/desenho.js').then((d) => d.alvoVisivel())"
+        await pg.wait_for_timeout(1600)
+        R.conferir(not await pg.evaluate(vis), "o círculo do alvo do rastreamento não fica à vista o tempo todo")
+        await pg.evaluate("(() => { const e = document.getElementById('trR'); e.value = String(Number(e.value) + 1); e.dispatchEvent(new Event('input')); })()")
+        R.conferir(await pg.evaluate(vis), "mexer no tamanho do alvo mostra o círculo")
+        await pg.wait_for_timeout(1700)
+        R.conferir(not await pg.evaluate(vis), "e ele some pouco depois")
+        await pg.check("#trAuto")
+        # no play, a mira acompanha os pontos marcados (antes ficava parada no quadro onde o play começou)
+        await ir_para(pg, 5)
+        await pg.evaluate("import('./js/navegacao.js').then((n) => n.startPlay())")
+        await pg.wait_for_function("__va.cur >= 15", timeout=10000)
+        await pg.evaluate("import('./js/navegacao.js').then((n) => n.stopPlay())")
+        R.conferir(await pg.evaluate("(() => { const m = __va.objs[0].marks.get(__va.cur); return __va.cur > 5 && !!m && __va.cross.x === m.x && __va.cross.y === m.y; })()"),
+                   f"no play, a mira acompanha o ponto marcado de cada quadro (quadro {await pg.evaluate('__va.cur')})")
         await pg.click("[data-mode=nav]")
         await pg.evaluate("__va.vet = { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }")
         await pg.click("[data-mode=marcar]")

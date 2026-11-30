@@ -33,9 +33,7 @@ export function setMode(m) {
   $("trackRow").hidden = m !== "marcar";
   if (m !== "marcar") trackMsg("");
   if (m === "marcar") {
-    // ao entrar na etapa Marcar, "marcar a massa" vem ligado só se a massa ativa ainda não tem pontos (decisão do
-    // autor, 29/11/2026; antes, 28/11/2026, vinha sempre ligado): com pontos, o mais provável é explorar os vetores
-    S.marcaMassa = !(ativoEhMassa() && S.marks.size > 0); $("marcaMassa").checked = S.marcaMassa;
+    marcaMassaPadrao();
     const mk = S.marks.get(S.cur);
     S.cross = mk ? { x: mk.x, y: mk.y } : (predict(S.cur) || S.cross || { x: S.dispW / 2, y: S.dispH / 2 });
     ensureVisible(S.cross);
@@ -43,6 +41,14 @@ export function setMode(m) {
   renderHint(); render(); pump();
   // a etapa da diagramação deitada acompanha a ferramenta
   document.dispatchEvent(new Event("va:modo"));
+}
+/**
+ * Põe "marcar a massa" no padrão (decisão do autor, 29/11/2026; antes, 28/11/2026, vinha sempre ligado): ligado só
+ * se a massa ativa ainda não tem pontos; com pontos, desligado (o mais provável é explorar os vetores). Vale ao entrar
+ * na etapa Marcar e ao trocar a massa ativa dentro dela (massas.js).
+ */
+export function marcaMassaPadrao() {
+  S.marcaMassa = !(ativoEhMassa() && S.marks.size > 0); $("marcaMassa").checked = S.marcaMassa;
 }
 /**
  * Mostra o texto de ajuda da ferramenta atual, com os avisos de Marcar: o centro de massa é calculado (escolher

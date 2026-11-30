@@ -6,7 +6,7 @@
 
 import { persist } from "./analise.js";
 import { renderData } from "./dados.js";
-import { render } from "./desenho.js";
+import { mostrarAlvo, render } from "./desenho.js";
 import { S } from "./estado.js";
 import { renderHint } from "./ferramentas.js";
 import { ativoEhMassa, objAtivo } from "./objetos.js";
@@ -66,8 +66,9 @@ export function renderTrR() {
   render();
 }
 // mexer no tamanho à mão desliga a medição automática
-$("trR").addEventListener("input", (e) => { S.trR = Number(e.target.value); S.trAuto = false; $("trAuto").checked = false; renderTrR(); persist(); });
-$("trAuto").addEventListener("change", (e) => { S.trAuto = e.target.checked; if (S.trAuto && S.mode === "marcar" && autoSizeAt(S.cross)) {} renderTrR(); persist(); });
+// o círculo do alvo aparece enquanto o usuário mexe na região (mostrarAlvo)
+$("trR").addEventListener("input", (e) => { S.trR = Number(e.target.value); S.trAuto = false; $("trAuto").checked = false; mostrarAlvo(); renderTrR(); persist(); });
+$("trAuto").addEventListener("change", (e) => { S.trAuto = e.target.checked; if (S.trAuto && S.mode === "marcar" && autoSizeAt(S.cross)) {} mostrarAlvo(); renderTrR(); persist(); });
 $("trThr").addEventListener("change", (e) => { S.trThr = Number(e.target.value); persist(); });
 let armTimer = null;
 $("clearMarks").addEventListener("click", () => {

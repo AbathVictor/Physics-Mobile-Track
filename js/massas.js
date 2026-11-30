@@ -10,7 +10,7 @@ import { persist, predict } from "./analise.js";
 import { renderData } from "./dados.js";
 import { decOf, ensureVisible, render } from "./desenho.js";
 import { S } from "./estado.js";
-import { renderHint } from "./ferramentas.js";
+import { marcaMassaPadrao, renderHint } from "./ferramentas.js";
 import { stopPlay } from "./navegacao.js";
 import { MAX_CMS, MAX_MASSAS, ativoEhMassa, avisoFaltam, cmsDe, massasDe, novaMassa, novoCm, objAtivo, sistemaCm } from "./objetos.js";
 import { renderPanels } from "./paineis.js";
@@ -131,6 +131,8 @@ export function ativar(i) {
   if (!S.objs[i]) return;
   stopTrack(); stopPlay(); trackMsg("");
   S.ativo = i;
+  // "marcar a massa" segue a massa nova: ligado só se ela ainda não tem pontos
+  if (S.mode === "marcar") marcaMassaPadrao();
   if (S.mode === "marcar" && ativoEhMassa()) {
     const p = S.marks.get(S.cur) || predict(S.cur);
     if (p) { S.cross = { x: p.x, y: p.y }; ensureVisible(S.cross); }

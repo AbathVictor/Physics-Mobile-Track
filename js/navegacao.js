@@ -26,9 +26,17 @@ export async function show(i) {
   i = clampI(i, 0, S.frames.length - 1);
   const changed = i !== S.cur;
   S.cur = i;
-  if (S.mode === "marcar" && changed && S.marks.has(i)) { const m = S.marks.get(i); S.cross = { x: m.x, y: m.y }; ensureVisible(S.cross); }
+  if (changed) miraNoPonto();
   quadroMudou();
   pump();
+}
+/**
+ * Na ferramenta Marcar, leva a mira ao ponto já marcado do quadro atual (nos saltos e também no play: antes, no
+ * play, a mira ficava parada no quadro onde o play começou; relato do autor, 29/11/2026).
+ */
+function miraNoPonto() {
+  if (S.mode !== "marcar" || !S.marks.has(S.cur)) return;
+  const m = S.marks.get(S.cur); S.cross = { x: m.x, y: m.y }; ensureVisible(S.cross);
 }
 /**
  * Atualiza tudo o que acompanha o quadro atual: o vídeo com as marcas, a linha da tabela (destacada e à vista), o
@@ -126,7 +134,7 @@ export function tick(now) {
       // em dia, segue a grade de tempo do vídeo; atrasado (esperou o quadro), recomeça agora
       S.wall0 = now - hora > ATRASO_MS ? now : hora; S.t0 = S.frames[i].t;
       $("seek").value = String(i);
-      quadroMudou(); pump();
+      miraNoPonto(); quadroMudou(); pump();
     } else if (now >= hora) pump();
   }
   if (S.cur >= S.playEnd) {
