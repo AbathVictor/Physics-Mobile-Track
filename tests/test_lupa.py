@@ -123,8 +123,22 @@ async def caso(R, pg, cdp, nome):
     o = await pg.evaluate("({ ...__va.axes.o })")
     x, y = await tela(pg, o["x"], o["y"])
     await d.descer(x, y); await d.ir(x + 15, y + 5); await quadro(pg)
-    R.conferir(await pg.evaluate("__va.grab") == "o" and await pg.evaluate(LUPA) is None, f"[{nome}] arrastar os eixos não mostra a lupa")
+    # a origem dos eixos também tem lupa (pedido do autor, 29/11/2026), centrada nela
+    L = await pg.evaluate(LUPA)
+    o2 = await pg.evaluate("({ ...__va.axes.o })")
+    pv, pl = await pixel_video(pg, o2), await pixel_lupa(pg)
+    R.conferir(await pg.evaluate("__va.grab") == "o" and L is not None and abs(L["cx"] - d.x) < 1
+               and sum(abs(a - b) for a, b in zip(pv[:3], pl)) < 40,
+               f"[{nome}] arrastar a origem dos eixos mostra a lupa, com o pixel da origem no centro ({pl} × {pv[:3]})")
+    await d.subir(); await quadro(pg)
+    R.conferir(await pg.evaluate(LUPA) is None, f"[{nome}] soltar a origem esconde a lupa")
+    await pg.evaluate("o => { __va.axes.o = o; }", o)
+    hx, hy = await pg.evaluate("import('./js/analise.js').then((a) => { const h = a.axisHandle(); return [h.x, h.y]; })")
+    x, y = await tela(pg, hx, hy)
+    await d.descer(x, y); await d.ir(x + 5, y + 15); await quadro(pg)
+    R.conferir(await pg.evaluate("__va.grab") == "a" and await pg.evaluate(LUPA) is None, f"[{nome}] girar os eixos (ponta do eixo x) não mostra a lupa")
     await d.subir()
+    await pg.evaluate("__va.axes.ang = 0")
     await pg.click(f"{'#etapas [data-etapa=marcar]' if nome == 'deitado' else '.modes [data-mode=marcar]'}")
     x, y = await tela(pg, 200, 300)
     await d.descer(x, y); await d.subir(); await quadro(pg)

@@ -88,8 +88,8 @@ cv.addEventListener("pointerdown", (e) => {
   gest = { type: grab ? "handle" : vet ? "vetor" : "pending", grab, rotulo, vet, moveu: false, id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), multi: false, start: p, hp: grab === "a" ? axisHandle() : null };
   if (grab) {
     S.grab = grab; S.lastGrab = grab;
-    // a lupa acompanha o dedo ao arrastar uma ponta da escala
-    if (grab === "p1" || grab === "p2") S.lupa = { x: e.clientX, y: e.clientY };
+    // a lupa acompanha o dedo ao arrastar uma ponta da escala ou a origem dos eixos (pedido do autor, 29/11/2026)
+    if (grab === "p1" || grab === "p2" || grab === "o") S.lupa = { x: e.clientX, y: e.clientY };
     render();
   }
 });
@@ -115,7 +115,7 @@ cv.addEventListener("pointermove", (e) => {
   if (gest.type === "pan") { S.view.vx -= dx; S.view.vy -= dy; clampView(); }
   else if (gest.type === "handle") {
     if (gest.grab === "p1" || gest.grab === "p2") { const q = S.scale[gest.grab]; q.x += dx; q.y += dy; clampP(q); renderScaleInfo(); S.lupa = { x: e.clientX, y: e.clientY }; }
-    else if (gest.grab === "o") { S.axes.o.x += dx; S.axes.o.y += dy; clampP(S.axes.o); }
+    else if (gest.grab === "o") { S.axes.o.x += dx; S.axes.o.y += dy; clampP(S.axes.o); S.lupa = { x: e.clientX, y: e.clientY }; }
     else if (gest.grab === "a") { gest.hp.x += dx; gest.hp.y += dy; S.axes.ang = Math.atan2(-(gest.hp.y - S.axes.o.y), gest.hp.x - S.axes.o.x); $("axAng").value = fmt(S.axes.ang * 180 / Math.PI, 1); }
   } else return;
   agendarRender();

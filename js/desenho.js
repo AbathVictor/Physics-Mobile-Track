@@ -116,7 +116,7 @@ export function agendarRender() { if (!rafR) rafR = requestAnimationFrame(() => 
 /**
  * Desenha o quadro atual: a imagem reduzida enquanto basta, a resolução cheia com zoom; sem o quadro exato ainda
  * (dedo arrastando a barra, salto), a prévia do quadro-chave do grupo dele, com a etiqueta "prévia"; sem prévia, o último
- * quadro mostrado. Depois as sobreposições e a lupa (só ao arrastar uma ponta da escala).
+ * quadro mostrado. Depois as sobreposições e a lupa (só ao arrastar uma ponta da escala ou a origem dos eixos).
  */
 function drawMain() {
   const g = ctx, v = S.view, k = viewK();
@@ -146,8 +146,9 @@ function drawMain() {
   }
   drawOverlays(g, { k, ox: -v.vx * k, oy: -v.vy * k });
   if (S.naPrevia) label(g, "prévia", cssW / 2, 20, "#fff");
-  // lupa: só ao arrastar uma ponta da escala
-  if (S.lupa && (S.grab === "p1" || S.grab === "p2") && S.mode === "escala") desenharLupa(S.scale[S.grab], S.lupa.x, S.lupa.y, k);
+  // lupa: só ao arrastar uma ponta da escala ou a origem dos eixos
+  const alvoLupa = S.mode === "escala" && (S.grab === "p1" || S.grab === "p2") ? S.scale[S.grab] : S.mode === "eixos" && S.grab === "o" ? S.axes.o : null;
+  if (S.lupa && alvoLupa) desenharLupa(alvoLupa, S.lupa.x, S.lupa.y, k);
   else esconderLupa();
 }
 /**

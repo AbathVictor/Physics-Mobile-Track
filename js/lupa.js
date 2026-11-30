@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * @file Lupa da escala: enquanto o dedo arrasta uma ponta da fita de calibração, um círculo ampliado mostra a região
- * em volta da ponta, com uma cruz fina no centro (a posição exata da ponta).
+ * @file Lupa da escala e dos eixos: enquanto o dedo arrasta uma ponta da fita de calibração ou a origem dos eixos
+ * (desde 29/11/2026, pedido do autor), um círculo ampliado mostra a região em volta do ponto, com uma cruz fina no
+ * centro (a posição exata).
  *
  * Fica acima do dedo, para não ser coberta por ele; perto do topo da tela passa para baixo do dedo e perto de uma borda
  * lateral passa para o outro lado. Some ao soltar. Não há lupa para marcar pontos nem para a mira (decisão do autor).
@@ -48,7 +49,7 @@ export function posicaoLupa(fx, fy, W = innerWidth, H = innerHeight) {
 }
 
 /**
- * Esconde a lupa (ao soltar a ponta da escala ou fora da ferramenta Escala).
+ * Esconde a lupa (ao soltar a ponta da escala ou a origem dos eixos, ou fora das ferramentas Escala e Eixos).
  */
 export function esconderLupa() { if (!cv.hidden) cv.hidden = true; }
 

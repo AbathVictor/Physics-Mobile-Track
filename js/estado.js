@@ -46,7 +46,7 @@ export const S = {
   soma: { q: "", objs: [] }, somaN: 0,
   trR: 20, trThr: 0.7, trAuto: true, objR: 0, tracking: false,
   scale: null, axes: null, cross: null, grab: null, lastGrab: null,
-  // posição do dedo (px da tela) enquanto arrasta uma ponta da escala: a lupa aparece só com ela (lupa.js)
+  // posição do dedo (px da tela) enquanto arrasta uma ponta da escala ou a origem dos eixos: a lupa aparece só aí (lupa.js)
   lupa: null,
   // objetos (massas e centro de massa, ver objetos.js), unidade das massas e contador de alterações; S.marks
   // (pontos do objeto ativo) é definido em objetos.js
