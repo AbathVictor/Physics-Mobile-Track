@@ -103,6 +103,21 @@ async def main():
         await preparar(pg, "long720.mp4", 1280, 720)
         marcas, erros, st, msg = await rastrear(pg, 1280, 720, 0, 1, parar_apos=40)
         R.conferir(st["userStop"] and len(marcas) < 600 and "interrompido" in msg, f"interrompe ({len(marcas)} pontos)")
+
+        print("desligar \"marcar a massa\" para o rastreamento")
+        # antes, o rastreamento continuava gravando pontos com a caixa desligada
+        await preparar(pg, "long720.mp4", 1280, 720)
+        await ir_para(pg, 0)
+        await pg.wait_for_function("(__va.full.has(0) || (__va.fullW === __va.lw && __va.fullH === __va.lh && __va.low.has(0)))", timeout=15000)
+        await pg.evaluate("([x, y]) => { __va.cross = { x, y }; }", list(verdade(1280, 720, 0)))
+        await pg.click("#bTrack")
+        await pg.wait_for_function("__va.marks.size >= 30", timeout=60000)
+        await pg.evaluate("document.getElementById('marcaMassa').click()")
+        await pg.wait_for_function("!__va.tracking", timeout=30000)
+        n1 = await pg.evaluate("__va.marks.size")
+        await pg.wait_for_timeout(500)
+        R.conferir(n1 < 600 and await pg.evaluate("__va.marks.size") == n1 and not await pg.evaluate("__va.marcaMassa"),
+                   f"desligar \"marcar a massa\" para o rastreamento ({n1} pontos)")
         R.conferir(not errosjs, f"sem erros de JavaScript {errosjs[:3] if errosjs else ''}")
         await nav.close()
     R.encerrar()

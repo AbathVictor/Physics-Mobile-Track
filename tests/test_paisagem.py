@@ -1,10 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Celular deitado (915 × 412, com toque), sem liberar a diagramação em pé (por hora a página só funciona deitada:
-em pé, o aviso "Gire o celular" cobre tudo; a página abre em tela cheia e o usuário sai dela no botão), diagramação em
+"""Celular deitado (915 × 412, com toque), sem liberar a diagramação em pé (por hora o aplicativo só funciona deitado:
+em pé, o aviso "Gire o celular" cobre tudo; o aplicativo abre em tela cheia e o usuário sai dela no botão), diagramação em
 três colunas (etapas · vídeo e controles · painel),
 etapas com selos, barra de controles e barra de quadros com as duas alças do intervalo, pinça, gaveta dos objetos
 (alça numa linha só com y(t)/x(t), abrir, fechar por alça, toque fora, Esc e Voltar, escolha das massas do cm),
-rodapé Marcar ponto/Rastrear à vista e gráfico com altura útil no pior caso (10 massas e 2 cm, também com 356 px de
+Marcar ponto, Apagar e Rastrear no Parâmetros da Marcar (a faixa rola com o painel) e gráfico com altura útil no pior caso (10 massas e 2 cm, também com 356 px de
 altura), girar o celular sem perder etapa, objeto, quadro, mira, zoom e marcas (e os elementos voltando ao lugar),
 variação B (vídeo em pé), tela cheia (C) com a gaveta dos objetos no canto de cima e a janela do gráfico, gaveta ≡
 e contraste nos dois temas (também com a gaveta dos objetos aberta).
@@ -354,7 +354,7 @@ async def main():
         await pg.click("#bMark")
         R.conferir(await pg.evaluate("__va.objs[0].marks.has(5) && __va.cur === 6"), "tocar no vídeo e em Marcar ponto marca e avança")
 
-        # Marcar ponto, Apagar e Rastrear na faixa fixa no alto do Parâmetros da Marcar, não mais num rodapé (28/11/2026)
+        # Marcar ponto, Apagar e Rastrear na faixa no alto do Parâmetros da Marcar, não mais num rodapé (28/11/2026)
         R.conferir(await pg.evaluate("document.getElementById('marcarBtns').contains(document.getElementById('bMark')) && document.getElementById('marcarBtns').contains(document.getElementById('bTrack'))")
                    and await dentro(pg, "#bMark") and await dentro(pg, "#marcaMassa"),
                    "Marcar ponto, Apagar e Rastrear no Parâmetros da etapa Marcar, com \"marcar a massa\", à vista")
@@ -581,6 +581,13 @@ async def main():
         await pg.wait_for_function("document.body.classList.contains('gaveta-aberta')")
         await pg.wait_for_timeout(260)
         R.conferir(await dentro(pg, "#gavetaFecha") and await pg.evaluate("document.getElementById('pais').inert"), "≡ abre a gaveta por cima da diagramação deitada")
+        # a Ajuda lê as instruções dos passos, que deitado ficam no Parâmetros do painel (antes saía vazia)
+        await pg.click("[data-item=ajuda]")
+        await pg.wait_for_timeout(200)
+        sec = await pg.evaluate("[...document.querySelectorAll('.ajuda h3')].map((h) => h.textContent)")
+        R.conferir(sec[:7] == ["Vídeo", "Intervalo de análise", "Escala", "Eixos", "Massas", "Marcação", "Dados"],
+                   f"deitado, a Ajuda da gaveta ≡ mostra as instruções de cada passo ({sec})")
+        await pg.go_back()
         await pg.go_back()
         await pg.wait_for_function("!document.body.classList.contains('gaveta-aberta')")
         R.conferir(not await pg.evaluate("document.getElementById('pais').inert"), "Voltar fecha")

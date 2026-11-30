@@ -50,7 +50,6 @@ export function restoreOrDefaults() {
       if (saved.mass) { a.massa = { val: String(saved.mass.val ?? ""), sig: String(saved.mass.sig ?? "") }; if (saved.mass.unit === "kg") S.massUnit = "kg"; }
       a.marks = new Map((saved.marks || []).filter((e) => e[0] >= 0 && e[0] < N).map((e) => [e[0], { x: e[1].x, y: e[1].y }]));
     }
-    // rastro: nenhum, curto ou completo (desde 23/11/2026); um salvamento antigo com o rastro desligado fica sem rastro
     // unidade dos ângulos (campo opcional, desde 28/11/2026): graus, o padrão, ou radianos
     if (saved.angUnit === "rad" || saved.angUnit === "°") S.angUnit = saved.angUnit;
     // vetores no vídeo (campo opcional, desde 28/11/2026)
@@ -63,6 +62,7 @@ export function restoreOrDefaults() {
       const q = ["r", "v", "a"].includes(saved.soma.q) ? saved.soma.q : "";
       S.soma = { q, objs: Array.isArray(saved.soma.objs) ? saved.soma.objs.filter((n) => S.objs.some((o) => o.nome === n)) : [] };
     }
+    // rastro: nenhum, curto ou completo (desde 23/11/2026); um salvamento antigo com o rastro desligado fica sem rastro
     if (["nenhum", "curto", "completo"].includes(saved.rastro)) S.rastro = saved.rastro; else if (saved.trail === false) S.rastro = "nenhum";
     if (saved.trR > 0) S.trR = saved.trR;
     if (typeof saved.trAuto === "boolean") S.trAuto = saved.trAuto;

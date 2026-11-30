@@ -89,3 +89,6 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - During playback in the Marking step, the crosshair now follows the marked points instead of staying on the frame
   where playback started.
 - *Apagar as marcações* turns *Marcar a massa* back on, since the active mass is left with no points.
+- In landscape, the Help page of the ≡ menu was empty; it now shows the instructions of every step.
+- Turning *Marcar a massa* off during automatic tracking now stops it (tracking used to keep recording points).
+- *Repor os vetores* no longer shows when the only detached arrow is of a vector type that is turned off.

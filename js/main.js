@@ -73,7 +73,7 @@ function iniciar() {
       },
     };
   }
-  if (typeof MP4Box === "undefined") { setSrc("Não consegui carregar a biblioteca de leitura de MP4. Recarregue a página.", true); return; }
+  if (typeof MP4Box === "undefined") { setSrc("Não consegui carregar a biblioteca de leitura de MP4. Feche e abra o aplicativo de novo.", true); return; }
   try { MP4Box.Log.setLogLevel(MP4Box.Log.error); } catch {}
   if (!support) { setSrc("Este navegador não tem WebCodecs, a interface que decodifica o vídeo quadro a quadro. Use o Chrome atualizado no Android.", true); $("fileIn").disabled = true; $("pick").classList.add("off"); $("loadSample").disabled = true; return; }
   openFile(sampleFile(), true);

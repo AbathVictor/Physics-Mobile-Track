@@ -43,7 +43,7 @@ export function rows(o) {
 }
 const MAX_COLUNAS = 4;
 /**
- * Grandezas visíveis na tabela, além das colunas fixas n (o quadro) e t (pedidos do autor, 23/11/2026): até 4 das 9.
+ * Grandezas visíveis na tabela, além das colunas fixas n (o quadro) e t (pedidos do autor, 23/11/2026): até 4 das 15.
  * A grandeza do gráfico sempre entra; as escolhidas pelo usuário (S.colunas; por padrão x e y) completam até 4.
  * @returns {string[]} As grandezas, na ordem da tabela.
  */

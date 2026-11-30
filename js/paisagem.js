@@ -6,9 +6,9 @@
  *             as duas alças do intervalo, −1, +1);
  *   direita:  painel com a gaveta dos objetos (uma linha só: a alça com o objeto ativo e y(t)/x(t); a fileira dos
  *             objetos desce ao tocar na alça), as abas Parâmetros | Gráfico | Tabela (com ⤢ e ≡), o conteúdo com
- *             rolagem. Na etapa Marcar, Apagar, Marcar ponto e Rastrear ficam numa faixa fixa no alto do Parâmetros
- *             (desde 28/11/2026, pedido do autor: no rodapé, ao lado da barra de controles, geravam toques acidentais
- *             em Marcar ponto ao avançar quadro a quadro).
+ *             rolagem. Na etapa Marcar, Apagar, Marcar ponto e Rastrear ficam numa faixa no alto do Parâmetros,
+ *             que rola com o resto (desde 28/11/2026, pedido do autor: no rodapé, ao lado da barra de controles,
+ *             geravam toques acidentais em Marcar ponto ao avançar quadro a quadro).
  * Variações: B (vídeo em pé: o gráfico ocupa uma coluna ao lado do vídeo) e C (tela cheia, botão ⤢: o vídeo ocupa
  * a tela, as etapas e os controles flutuam, o gráfico fica numa janela móvel (janela.js), a gaveta dos objetos sobe
  * para o canto de cima e o painel abre como gaveta pelo botão do painel ou ao escolher uma etapa).
@@ -151,7 +151,7 @@ function reorganizar(v) {
   mover($("objs"), $("pObjsCorpo")); mover($("cmSel"), $("pObjsCorpo")); mover($("massDel"), $("pObjsCorpo"));
   // avisos ficam no painel, nunca sobre o vídeo
   mover($("trackMsg"), $("pAvisos")); mover($("modeHint"), $("pAvisos"));
-  // Apagar, Marcar ponto e Rastrear vão para a faixa fixa no alto do Parâmetros da etapa Marcar (28/11/2026)
+  // Apagar, Marcar ponto e Rastrear vão para a faixa no alto do Parâmetros da etapa Marcar (28/11/2026)
   mover($("markbar"), $("marcarBtns")); mover($("trackRow"), $("marcarBtns"));
   // "Reproduzir do início ao fim" e "Repetir" vão para o Parâmetros da etapa Vídeo
   mover($("introw"), $("blocoInt"));

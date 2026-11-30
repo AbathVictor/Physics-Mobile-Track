@@ -67,7 +67,8 @@ const PAGINAS = {
  */
 function ajudaHtml() {
   const partes = [];
-  for (const b of document.querySelectorAll(".panel > .block")) {
+  // deitado, os passos vão para o Parâmetros do painel (#pParam, paisagem.js): procura nos dois lugares
+  for (const b of document.querySelectorAll(".panel > .block, #pParam > .block")) {
     const h = b.querySelector("h2"); if (!h) continue;
     const t = h.cloneNode(true); t.querySelectorAll(".n, .st, .objtag, .ajuda-btn").forEach((e) => e.remove());
     const notas = [...b.querySelectorAll(".note:not([id])")].map((n) => `<p>${n.innerHTML}</p>`).join("");

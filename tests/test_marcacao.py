@@ -255,6 +255,14 @@ async def main():
                    and abs(s2["vec"]["dx"] - sv["vec"]["dx"]) < 1e-9 and not await pg.evaluate("document.getElementById('vetReporV').hidden")
                    and not await pg.evaluate("document.getElementById('vetRepor').disabled"),
                    "arrastar solta a seta: ela vai junto com o dedo, continua a mesma seta e aparece Repor os vetores")
+        # com o v⃗ desligado, a seta solta dele não aparece, e o Repor também não; religado, ela volta solta
+        await pg.click("#vetSeg [data-vet=v]")
+        R.conferir(await pg.evaluate("document.getElementById('vetReporV').hidden && document.getElementById('vetRepor').disabled"),
+                   "seta solta de um tipo desligado: sem Repor os vetores (não há o que repor à vista)")
+        await pg.click("#vetSeg [data-vet=v]")
+        R.conferir(not await pg.evaluate("document.getElementById('vetReporV').hidden") and (await pg.evaluate(seta_tela, "massa A:v"))["solto"],
+                   "religado, a seta volta solta e o Repor reaparece")
+        await pg.evaluate("document.getElementById('cv').scrollIntoView({ block: 'center' })")  # os cliques rolaram a página
         await ir_para(pg, 21)
         s3 = await pg.evaluate(seta_tela, "massa A:v")
         R.conferir(s3["solto"] and abs(s3["x0"] - s2["x0"]) < 1e-6 and abs(s3["vec"]["dy"] - s2["vec"]["dy"]) + abs(s3["vec"]["dx"] - s2["vec"]["dx"]) > 1e-6,

@@ -350,10 +350,11 @@ let noQuadro = [];
  */
 export const setasNoQuadro = () => noQuadro;
 /**
- * Mostra o botão "Repor os vetores" sobre o vídeo e liga o do Parâmetros da Marcar enquanto houver seta solta.
+ * Mostra o botão "Repor os vetores" sobre o vídeo e liga o do Parâmetros da Marcar enquanto houver seta solta de um
+ * tipo ligado (uma seta solta de um tipo desligado não aparece; ela volta solta se o tipo for religado).
  */
 function mostrarRepor() {
-  const tem = S.vetSoltos.size > 0 && (S.vet.r || S.vet.v || S.vet.a || !!S.soma.q);
+  const tem = [...S.vetSoltos.keys()].some((ch) => ch === "soma" ? !!S.soma.q : !!S.vet[ch.slice(ch.lastIndexOf(":") + 1)]);
   if ($("vetReporV").hidden === tem) $("vetReporV").hidden = !tem;
   if ($("vetRepor").disabled === tem) $("vetRepor").disabled = !tem;
 }

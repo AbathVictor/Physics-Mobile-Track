@@ -32,8 +32,8 @@ export const S = {
   // análise
   mode: "nav", start: 0, end: 0, every: 1, rastro: "curto", angUnit: "°",
   // "marcar a massa" (etapa Marcar; decisões do autor, 28/11/2026): ligado, o toque no vídeo põe a mira; desligado, o
-  // toque fica livre (vetores, mover a imagem) e Marcar ponto, Apagar e Rastrear ficam desativados. Liga ao entrar
-  // na etapa Marcar; não vai no salvamento
+  // toque fica livre (vetores, mover a imagem) e Marcar ponto, Apagar e Rastrear ficam desativados. Ao entrar na
+  // etapa Marcar ou trocar a massa ativa, liga só se ela não tem pontos (marcaMassaPadrao); não vai no salvamento
   marcaMassa: true,
   // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
   // S.vetN conta as setas desenhadas (os testes conferem)

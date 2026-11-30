@@ -138,7 +138,7 @@ export async function medirVideo(progresso = () => {}) {
  * @returns {Promise<object>} Quadros, MB, tempo de leitura e os resultados das três rodadas (ou o erro).
  */
 async function bancada() {
-  if (await ocioso() == null) return { erro: "o decodificador da página não terminou em 15 s" };
+  if (await ocioso() == null) return { erro: "o decodificador do aplicativo não terminou em 15 s" };
   // um decodificador só por vez: o do aplicativo é fechado (o pump cria outro quando precisar)
   if (S.decoder) { try { if (S.decoder.state !== "closed") S.decoder.close(); } catch {} S.decoder = null; }
   const d = S.frames[Math.floor(S.frames.length / 2)].d, g0 = S.gopStart[d], g1 = Math.min(S.gopEnd[g0], g0 + 119);

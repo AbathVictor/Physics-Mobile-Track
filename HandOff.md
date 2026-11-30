@@ -180,21 +180,28 @@ js/barra.js                barra de quadros deitada: trilho, trecho do intervalo
 js/janela.js               janela do gráfico na tela cheia (C): arrastar, redimensionar pelas bordas, toque duplo
                            maximiza, recolher; posicionarJanela() é chamada por prepararLayout (paisagem.js)
 css/paisagem.css           estilos da diagramação deitada (só valem com a classe "paisagem" no body)
-js/lupa.js                 lupa da escala: canvas fixo na tela, desenhado por render() ao arrastar uma ponta da fita
+js/lupa.js                 lupa da escala e da origem dos eixos: canvas fixo na tela, desenhado por render() ao
+                           arrastar uma ponta da fita ou a origem
 js/fita.js                 número da fita: campo da distância sobre a etiqueta da fita (o desenho guarda o retângulo da
                            etiqueta, rotuloDaFita(); gestos.js abre o campo num toque curto nela). Controla o próprio
                            histórico (não importa a gaveta.js); um toque no ≡ ou na alça dos objetos com o campo aberto
                            não volta no histórico (replaceState), para não fechar a gaveta que o mesmo toque abre
 js/analise.js              escala (real ou genérica, 1 px = 1 u.a.), eixos, phys(), predict(), salvamento por vídeo (persist)
-js/desenho.js              vista com zoom (S.view), drawMain, drawOverlays
-js/gestos.js               pinça, arrastar, toque
+js/desenho.js              vista com zoom (S.view), drawMain, drawOverlays; vetores no vídeo (desenharVetores), soma
+                           de vetores (desenharSoma), setas do quadro atual para o toque (setasNoQuadro), círculo do
+                           alvo só ao configurar a região (mostrarAlvo)
+js/gestos.js               pinça, arrastar, toque; pegar, arrastar e grudar as setas dos vetores (soltarSeta)
+js/vetores.js              conta das setas dos vetores (setas, vetorNoQuadro, × massa), toque numa seta (setaEm),
+                           grudar ao soltar (grudar) e soma de vetores (somar). Sem DOM (testado no Node)
+js/ajudapasso.js           botão "?" no título de cada passo com data-ajuda: mostra as notas do passo numa lista
+                           suspensa (popup.js)
 js/rastreio/modelo.js      cálculo do rastreamento: recorte, máscara, correlação, subpixel, evolução com âncora
 js/rastreio/previsao.js    predictNext (pura: recebe as dimensões da imagem)
 js/rastreio/rastreador.js  TR, autoSizeAt, initTemplate, trackFrame, runTrack
 js/medicao.js              "Medir este vídeo" (≡ → Diagnóstico): salto, arrasto, play e decodificador à parte, no
                            próprio celular; o resultado (S.medicao) entra no diagnóstico
-js/cinematica.js           r, velocidade e aceleração de uma trilha, como no Tracker (sem DOM: testado no Node); nomes,
-                           famílias e unidades das grandezas
+js/cinematica.js           grandezas de uma trilha, como no Tracker: r, velocidade, aceleração e as angulares (θr, θv,
+                           θa, θ, ω, α) (sem DOM: testado no Node); nomes, famílias e unidades das grandezas
 js/popup.js                lista suspensa presa a um botão (comparar, família da grandeza do gráfico): abre abaixo dele,
                            fecha num toque fora, Esc ou Voltar (entra no histórico, como as gavetas)
 js/comparar.js             botão "comparar" e lista dos objetos comparados no gráfico (S.comparar); o desenho das curvas
@@ -410,11 +417,11 @@ no topo da imagem).
 pip install -r tests/requirements.txt      # Playwright e Pillow; não precisa de "playwright install"
 python tests/gerar_videos.py               # uma vez; precisa do ffmpeg no PATH (libx265 é opcional)
 python tests/test_decodificacao.py         # quadro certo, tempo de cada quadro, taxa variável, quadros B, rotação, tempo como no Tracker (salto_carimbo.mp4), HEVC
-python tests/test_marcacao.py              # play, intervalo, pinça, marcação, velocidade e aceleração contra as derivadas da equação e o seletor da grandeza, grandezas angulares e graus/radianos, CSV nos dois formatos (com a calibração), play sincronizado com o gráfico, a tabela e a barra, recuperação
-python tests/test_rastreamento.py          # medição do alvo, precisão, um decodificador só, perda do alvo, botão Parar
+python tests/test_marcacao.py              # play, intervalo, pinça, marcação, velocidade e aceleração contra as derivadas da equação e o seletor da grandeza, grandezas angulares e graus/radianos, rastro, vetores (contagem, × massa, esticar), arrastar e grudar as setas, Repor, soma de vetores, "marcar a massa" (ligado só sem pontos, ao entrar, ao trocar a massa e ao apagar), mira acompanhando o play, círculo do alvo só ao configurar, CSV nos dois formatos (com a calibração, colunas na ordem do Tracker), play sincronizado com o gráfico, a tabela e a barra, recuperação
+python tests/test_rastreamento.py          # medição do alvo, precisão, um decodificador só, perda do alvo, botão Parar, desligar "marcar a massa" para o rastreamento
 python tests/test_massas.py                # escala genérica, duas massas, cm vazio e escolha das massas, dois cm, CSV com vários objetos, escolher o que exportar, comparar no gráfico, excluir (inclusive a última massa), migração
 python tests/test_tema.py                  # cores dos dois temas, contraste de todo texto, theme-color, tema manual, mira, pontos futuros, cor da massa
-python tests/test_gaveta.py                # gaveta ≡: abrir, fechar (✕, toque fora, Esc, Voltar), páginas (Diagnóstico com "Medir este vídeo"; Sobre com a licença e o link para o código-fonte), tema, cada ação
+python tests/test_gaveta.py                # gaveta ≡: abrir, fechar (✕, toque fora, Esc, Voltar), páginas (Diagnóstico com "Medir este vídeo"; Sobre com a licença e o link para o código-fonte), tema, cada ação, botão "?" em todos os passos
 python tests/test_paisagem.py              # deitado (915 × 412), sem liberar o em pé: aviso "Gire o celular", abre em tela cheia, etapas, barra e alças, pinça, gaveta dos objetos, pior caso 10 massas + 2 cm, girar, B, C, janela do gráfico (arrastar, bordas, mínimo, toque duplo, lugar lembrado), gaveta ≡, Voltar uma vez só (pinça e Esc duplo), alça a 640 × 360, temas, arquivo que não é vídeo
 python tests/test_lupa.py                  # lupa da escala e da origem dos eixos: só nas pontas da fita e na origem (não ao girar os eixos), lado certo perto das bordas, pixel do centro, some ao soltar; número da fita (abrir, Enter, valor errado, Esc, Voltar, toque fora, ≡, não abre em Marcar)
 python tests/test_desempenho.py            # fases 1 e 2, com a leitura lenta do celular simulada (0,9 s) e decodificação por software: arquivo em poucas leituras, abrir vídeo durante a decodificação do anterior, arrasto na barra e na alça com prévia, quadro exato e certo ao soltar, quadros B com trabalho abandonado, play sem pular quadros, play com grupos longos sem recomeçar do quadro-chave (gop150.mp4), memória dentro dos limites, segundo plano, vídeo de até 960 px sem cópia repetida
@@ -447,7 +454,7 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   gráfico, tabela, exportar e copiar; especificação nas linhas "Grandezas", "Tabela e gráfico", "Saída" e "Estrutura
   do CSV").
 - ~~Rastro curto no vídeo~~ (pedido do autor em 22/11/2026, feito em 23/11/2026; especificação na linha "Rastro").
-- **EM ANDAMENTO: vetores no vídeo** (plano aprovado pelo autor em 28/11/2026; pesquisado no `PointMass`, `VectorStep`
+- **FEITO, falta o teste do autor no celular da D: vetores no vídeo** (plano aprovado pelo autor em 28/11/2026; pesquisado no `PointMass`, `VectorStep`
   e `TToolBar` do Tracker). Etapas, um commit cada, com teste do autor no celular depois da B e da C:
   - ~~A. botão "?" nas instruções da etapa Marcar~~ (feito; linha "Instruções dos passos");
   - ~~B. vetores~~ (feito em 28/11/2026; linha "Vetores");
@@ -469,6 +476,17 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     tracejado do alvo do rastreamento** só aparece enquanto se configura a região (mexer no tamanho do alvo, ligar a
     medição automática, a medição ao tocar na massa) e some 1,5 s depois (`mostrarAlvo` em `desenho.js`); a mira
     continua.
+  - Inspeção pedida pelo autor (29/11/2026, depois das últimas rodadas). Defeitos corrigidos: deitado, a página Ajuda
+    da gaveta ≡ saía vazia (procurava os passos em `.panel`, de onde a diagramação deitada os tira para `#pParam`;
+    defeito antigo); desligar "marcar a massa" durante o rastreamento não o parava (agora para); "Repor os vetores"
+    aparecia com uma seta solta só de um tipo desligado; a seta selecionada mantinha o destaque depois de religar
+    "marcar a massa". Incoerências: o aviso de "marcar a massa" desligado deixou de ser alerta (é o estado normal de
+    uma massa já marcada) e só fala de setas com vetores ligados; as instruções da Marcar dizem que "marcar a massa"
+    precisa estar ligado e que o círculo do alvo aparece por um instante. Obsoletos: o rodapé `#pRodape` (sem uso
+    desde 28/11/2026), comentários de "faixa fixa", "liga ao entrar" e "até 4 das 9", comentários fora do lugar em
+    `entradas.js` e `analise.js`, a lista de arquivos (faltavam `vetores.js` e `ajudapasso.js`). "Página" trocado
+    por "aplicativo" nos textos que o usuário vê (rodapé dos créditos, erro do mp4box, diagnóstico); comentários
+    internos com "página" no sentido do navegador (rolar, recarregar) ficaram.
 - **PLANEJADO: etapa "Análise"** (pedido do autor em 28/11/2026: "uma parte dedicada à análise dos dados", como o
   Data Tool do Tracker; plano montado em 28/11/2026, **ainda não aprovado: decisões em aberto no fim**; nada de código
   ainda). Pesquisado no Data Tool (biblioteca OSP: `DataToolTab`, `DatasetCurveFitter`, `DataToolStatsTable`,

@@ -311,7 +311,7 @@ button.item:hover, button.item:focus-visible { background: var(--soft); }
 .sobre a { color: var(--accent); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .gaveta, .gaveta-fundo { transition: none !important; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
-/* botão "?" das instruções de um passo (js/ajudapasso.js; primeiro na etapa Marcar, 28/11/2026): as notas ficam
+/* botão "?" das instruções de um passo (js/ajudapasso.js; em todos os passos desde 29/11/2026): as notas ficam
    escondidas no passo (a Ajuda da gaveta ≡ continua lendo-as) e o botão as mostra numa lista suspensa */
 .block[data-ajuda] .note:not([id]) { display: none; }
 .ajuda-btn { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; margin: 0; padding: 0; border: none;

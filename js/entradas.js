@@ -11,7 +11,7 @@ import { S } from "./estado.js";
 import { marcaMassaPadrao, renderHint } from "./ferramentas.js";
 import { ativoEhMassa, objAtivo } from "./objetos.js";
 import { renderPanels, renderScaleInfo } from "./paineis.js";
-import { autoSizeAt } from "./rastreio/rastreador.js";
+import { autoSizeAt, stopTrack } from "./rastreio/rastreador.js";
 import { $, parseNum, toast } from "./util.js";
 import { pump } from "./video/decodificador.js";
 
@@ -25,12 +25,17 @@ $("axZero").addEventListener("click", () => { if (!S.axes) return; S.axes.ang = 
 // o passo da marcação também é o passo das derivadas (velocidade e aceleração) e do rastro curto: tabela, gráfico e
 // vídeo se atualizam
 $("every").addEventListener("change", (e) => { S.every = Number(e.target.value); persist(); renderPanels(); render(); pump(); });
-// rastro no vídeo: nenhum, curto (os últimos passos antes do quadro atual) ou completo, como no Tracker
 // unidade dos ângulos (θr, θv, θa, θ, ω, α): graus ou radianos, em tela, tabela e CSV (o cálculo é sempre em radianos)
 $("angSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-ang]"); if (!b) return; S.angUnit = b.dataset.ang; persist(); renderPanels(); });
+// "marcar a massa": ligado, o toque no vídeo põe a mira; desligado, fica livre e os botões de marcar se desativam.
+// Desligar para o rastreamento (senão ele continuaria gravando pontos); ligar tira a seleção da seta (que não se
+// arrasta mais)
+$("marcaMassa").addEventListener("change", (e) => {
+  S.marcaMassa = e.target.checked;
+  if (!S.marcaMassa) stopTrack(); else S.vetSel = null;
+  renderHint(); render();
+});
 // vetores no vídeo (r⃗, v⃗, a⃗; × massa; esticar), como os do Tracker (desenho.js)
-// "marcar a massa": ligado, o toque no vídeo põe a mira; desligado, fica livre e os botões de marcar se desativam
-$("marcaMassa").addEventListener("change", (e) => { S.marcaMassa = e.target.checked; renderHint(); render(); });
 $("vetSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-vet]"); if (!b) return; S.vet = { ...S.vet, [b.dataset.vet]: !S.vet[b.dataset.vet] }; persist(); renderPanels(); render(); });
 /**
  * Devolve todas as setas soltas ao lugar delas e tira a seleção (botões "Repor os vetores", no Parâmetros da Marcar e
@@ -55,6 +60,7 @@ $("somaObjs").addEventListener("change", (e) => {
 $("vetXm").addEventListener("change", (e) => { S.vet = { ...S.vet, xm: e.target.checked }; persist(); renderPanels(); render(); });
 $("vetEv").addEventListener("change", (e) => { S.vet = { ...S.vet, ev: Number(e.target.value) }; persist(); render(); });
 $("vetEa").addEventListener("change", (e) => { S.vet = { ...S.vet, ea: Number(e.target.value) }; persist(); render(); });
+// rastro no vídeo: nenhum, curto (os últimos passos antes do quadro atual) ou completo, como no Tracker
 $("rastroSeg").addEventListener("click", (e) => { const b = e.target.closest("[data-rastro]"); if (!b) return; S.rastro = b.dataset.rastro; persist(); renderPanels(); render(); });
 /**
  * Mostra o tamanho do alvo do rastreamento (círculo, em pixels do vídeo) e, com a medição automática, o tamanho
@@ -68,7 +74,7 @@ export function renderTrR() {
 // mexer no tamanho à mão desliga a medição automática
 // o círculo do alvo aparece enquanto o usuário mexe na região (mostrarAlvo)
 $("trR").addEventListener("input", (e) => { S.trR = Number(e.target.value); S.trAuto = false; $("trAuto").checked = false; mostrarAlvo(); renderTrR(); persist(); });
-$("trAuto").addEventListener("change", (e) => { S.trAuto = e.target.checked; if (S.trAuto && S.mode === "marcar" && autoSizeAt(S.cross)) {} mostrarAlvo(); renderTrR(); persist(); });
+$("trAuto").addEventListener("change", (e) => { S.trAuto = e.target.checked; if (S.trAuto && S.mode === "marcar") autoSizeAt(S.cross); mostrarAlvo(); renderTrR(); persist(); });
 $("trThr").addEventListener("change", (e) => { S.trThr = Number(e.target.value); persist(); });
 let armTimer = null;
 $("clearMarks").addEventListener("click", () => {
