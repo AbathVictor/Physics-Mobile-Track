@@ -586,6 +586,37 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
 - ~~Botão "?" em todos os menus~~ (pedido do autor em 29/11/2026; feito no mesmo dia, linha "Instruções dos
   passos"). **Falta o teste do autor no celular.**
 - Decididas para depois: **suporte a iOS** e **otimizar a sensibilidade do toque**.
+- **LEVANTAMENTO: ferramentas do Tracker que ainda faltam** (pedido do autor em 02/12/2026, fora o Data Tool, que é a
+  etapa Análise acima; nada decidido nem planejado ainda). Conferido na documentação do Tracker espelhada em
+  `opensourcephysics.github.io/tracker-website` (páginas tracks, coords, videos, video_filters, plotview; a ajuda em
+  physlets.org recusa leitura automática) e no código-fonte (`PointMass.java`, `tracker.properties`).
+  - **Já existem** (às vezes adaptadas): massa pontual, centro de massa, vetores r⃗ v⃗ a⃗ (p⃗ e F⃗) com esticar e
+    arrastar, soma de vetores, fita de calibração (Calibration Stick/Tape), eixos fixos, unidades (comprimento, massa,
+    graus/radianos), intervalo e passo do clipe, rastreamento automático, rastro, gráfico com "comparar", tabela com
+    colunas escolhidas, exportar e copiar dados.
+  - **Medição e calibração**: Tape Measure (fita métrica: distância e ângulo entre dois pontos, sem calibrar),
+    Protractor (transferidor), Circle Fitter (círculo pelos pontos: centro e raio), Calibration Points (dois pontos de
+    coordenadas conhecidas, também só x ou só y) e Offset Origin (um ponto de coordenadas conhecidas).
+  - **Trilhas**: Vector (vetor livre, por exemplo uma força aplicada, que entra na soma), Line Profile (brilho ao longo
+    de uma linha) e RGB Region (cor e brilho numa região, quadro a quadro), Clone (copiar uma trilha).
+  - **Modelos**: Kinematic Model (partícula com x(t) e y(t) dados), Dynamic Model (cartesiano e polar, a partir das
+    forças), Two-Body System e External Model (dados de fora como trilha), para comparar o modelo com o vídeo.
+  - **Sistema de coordenadas**: origem, ângulo e escala que variam de quadro em quadro ("Fixed Origin/Angle/Scale"
+    desligados; câmera que se move) e Reference Frame (ver tudo a partir de uma massa ou do centro de massa; útil em
+    colisões); "Locked".
+  - **Clipe e vídeo**: taxa de quadros (dt) verdadeira e tempo inicial no Clip Settings (vídeos em câmera lenta cujo
+    arquivo guarda a taxa de reprodução, não a de gravação); filtros de vídeo (brilho/contraste, deinterlace,
+    estroboscópico, fantasma e fantasma escuro, tons de cinza, negativo, linha de base, soma/média, perspectiva,
+    redimensionar, girar, distorção radial).
+  - **Dados** (fora do Data Tool): grandezas da massa pontual do Tracker que faltam na tabela, no gráfico e no CSV:
+    p_{x}, p_{y}, p, θ_{p} (momento linear), K (energia cinética), L (comprimento do caminho), m, a força resultante
+    (ma_{x}, ma_{y}, ma, θ_{ma}), pixel_{x} e pixel_{y} e o passo (step); gráfico com qualquer grandeza no eixo
+    horizontal (y × x, v × x) e vários gráficos empilhados; "Define…" (Data Builder: funções e parâmetros do usuário
+    como colunas, por exemplo a energia mecânica); formato dos números por grandeza.
+  - **Arquivo e edição**: salvar e abrir `.trk` (já no roteiro como futuro; princípio de compatibilidade), desfazer e
+    refazer em vários passos, exportar o vídeo com as marcas (vídeo, GIF animado ou imagens) e copiar a imagem.
+  - Menos importantes no celular: World View (as trilhas sem o vídeo, em coordenadas do mundo) e Page View (notas e
+    instruções por aba).
 - **Lembrete, não é tarefa** (23/11/2026, a pedido do autor: algo a explorar só se o caso voltar a aparecer, para lembrar
   que não é inédito). **Vídeo HEVC 1080p da câmera, lento no Android.** O autor mandou dois diagnósticos do mesmo
   pêndulo (855 quadros, 29,97 q/s), mas cada aparelho abriu uma versão diferente:
