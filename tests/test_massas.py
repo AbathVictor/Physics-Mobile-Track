@@ -149,10 +149,11 @@ async def main():
         await pg.click("#expGrBtn")
         await pg.click("#expGrLista input[data-g=vx]"); await pg.click("#expGrLista input[data-g=v]")
         L = await csv_excel(pg)
-        R.conferir(L[4] == "unidades: t em s · x e y em cm · v_{x} e v em cm/s" and L[7] == ";massa A;;;;massa B;;;;cm A;;;;"
-                   and L[8] == "t;" + "x;y;v_{x};v;" * 3,
-                   f"sem o cm B e com v_{{x}} e v: unidades, nomes (um separador por coluna) e colunas como no Tracker ({L[4]} | {L[7]} | {L[8]})")
-        dados = [l.split(";") for l in L[9:] if l]
+        R.conferir(L[:3] == ["massa A: não informada", "massa B: não informada", "cm A: massa A + massa B · massas iguais (1 u.a. cada)"]
+                   and L[3] == "unidades: t em s · x e y em cm · v_{x} e v em cm/s" and L[6] == ";massa A;;;;massa B;;;;cm A;;;;"
+                   and L[7] == "t;" + "x;y;v_{x};v;" * 3,
+                   f"sem o cm B (nem a linha dele no cabeçalho) e com v_{{x}} e v: unidades, nomes (um separador por coluna) e colunas como no Tracker ({L[3]} | {L[6]} | {L[7]})")
+        dados = [l.split(";") for l in L[8:] if l]
         R.conferir(len(dados) == 10 and all(len(d) == 13 for d in dados) and dados[0][3] == "" and dados[1][3] != "",
                    "t e 4 colunas por objeto; sem v_{x} no primeiro ponto (célula vazia)")
         # o toque no Exportar fechou a lista (toque fora): abre de novo
@@ -170,6 +171,13 @@ async def main():
         await pg.keyboard.press("Escape")
         await pg.click("#expObjBtn"); await pg.click("#expObjLista input[data-exp='3']"); await pg.keyboard.press("Escape")
         R.conferir((await csv_excel(pg))[7] == ";massa A;;massa B;;cm A;;cm B;;", "de volta ao padrão: todos os objetos, x e y")
+        await pg.evaluate("__va.expFora = new Set(['massa A', 'massa B', 'cm B'])")
+        await pg.evaluate("import('./js/dados.js').then((m) => m.renderData())")
+        L = await csv_excel(pg)
+        R.conferir(L[0] == "massa: cm A = massa A + massa B · massas iguais (1 u.a. cada)" and L[3] == ";cm A" and L[4] == "t;x;y" and len([l for l in L[5:] if l]) == 10,
+                   f"só o cm A: a primeira linha diz as massas que o formam, e o resto é como o de uma massa (antes, erro) ({L[0]})")
+        await pg.evaluate("__va.expFora = new Set()")
+        await pg.evaluate("import('./js/dados.js').then((m) => m.renderData())")
 
         print("comparar no gráfico")
         R.conferir(await pg.evaluate("__va.graficoCurvas.join()") == "cm B", "sem comparar, o gráfico tem só o objeto ativo (cm B)")
@@ -250,6 +258,7 @@ async def main():
             await pg.click(f"#massList [data-del={letra}]"); await pg.click(f"#massList [data-del={letra}]")
         R.conferir(await pg.evaluate("__va.objs.map((o) => o.nome).join() === 'cm A' && __va.objs[0].massas.length === 0"),
                    "a última massa também tem ✕ e pode ser excluída; o cm A fica, vazio")
+        R.conferir(await txt("#stMass") == "nenhuma massa", f"sem massas, o passo 5 diz \"nenhuma massa\" (antes, \"informada\") ({await txt('#stMass')})")
         R.conferir(await pg.evaluate("document.getElementById('bMark').disabled") and "Crie uma em + massa" in await txt("#modeHint"),
                    "sem massas: Marcar ponto desligado e a dica manda criar uma em + massa")
         await pg.click("#delCm"); await pg.click("#delCm")

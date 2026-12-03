@@ -56,7 +56,7 @@ export function esconderLupa() { if (!cv.hidden) cv.hidden = true; }
 /**
  * Desenha a lupa em volta do ponto p, com o dedo em (fx, fy): o recorte ampliado do quadro atual (sem suavizar
  * quando o aumento é grande, para os pixels aparecerem nítidos), a cruz fina no centro e a borda.
- * @param {{x: number, y: number}} p Ponta da escala (pixels do vídeo).
+ * @param {{x: number, y: number}} p Ponto arrastado: ponta da escala ou origem dos eixos (pixels do vídeo).
  * @param {number} fx Posição x do dedo (px da tela).
  * @param {number} fy Posição y do dedo (px da tela).
  * @param {number} k Pixels de tela por pixel do vídeo na vista atual.

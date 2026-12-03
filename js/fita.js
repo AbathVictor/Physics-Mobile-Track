@@ -20,11 +20,6 @@ let aberto = false;
 const ABREM_GAVETA = "#menuBtn, #pObjBtn";
 
 /**
- * Diz se o campo da fita está aberto.
- * @returns {boolean} Aberto.
- */
-export const fitaAberta = () => aberto;
-/**
  * Diz se um ponto do canvas do vídeo cai na etiqueta da fita (com 8 px de folga para o dedo). Só vale na ferramenta
  * Escala: fora dela, a etiqueta não é guardada pelo desenho.
  * @param {number} x x em px do canvas.

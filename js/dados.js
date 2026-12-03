@@ -13,7 +13,7 @@ import { decOf } from "./desenho.js";
 import { S } from "./estado.js";
 import { show, stopPlay } from "./navegacao.js";
 import { situacaoCm } from "./massas.js";
-import { avisoFaltam, cmsDe, objAtivo, pontosDe, sistemaCm } from "./objetos.js";
+import { avisoFaltam, objAtivo, pontosDe, sistemaCm } from "./objetos.js";
 import { renderPanels } from "./paineis.js";
 import { $, esc, fmt, parseNum, toast } from "./util.js";
 
@@ -324,6 +324,18 @@ function massaTxt(m, num) {
   return mv > 0 ? (ms >= 0 ? `(${num(mv, md)} ± ${num(ms, md)}) ${S.massUnit}` : `${num(mv, md)} ${S.massUnit}`) : "não informada";
 }
 /**
+ * Texto de um centro de massa para o cabeçalho: as massas que o formam e a massa total ("massa A + massa B · massa
+ * total 0,350 kg"), as massas iguais (todas sem valor) ou o aviso das que faltam.
+ * @param {object} cm O centro de massa.
+ * @param {function(number, number): string} num Formata um número.
+ * @returns {string} O texto.
+ */
+function cmTxt(cm, num) {
+  const s = sistemaCm(cm, S.objs), nomes = s.membros.map((m) => m.nome).join(" + ") || "nenhuma massa escolhida";
+  const md = Math.max(0, ...s.membros.map((m) => decOf(m.massa.val)));
+  return nomes + (s.faltam.length ? ` · ${avisoFaltam(s.faltam)}` : s.generica ? " · massas iguais (1 u.a. cada)" : s.pesos ? ` · massa total ${num(s.total, md)} ${S.massUnit}` : "");
+}
+/**
  * Linha de calibração do CSV, com o que o .trk do Tracker guarda no sistema de coordenadas da imagem
  * (ImageCoordSystem: xorigin, yorigin, angle, xscale): origem dos eixos em pixels da imagem (x para a direita e y para
  * baixo, a partir do canto de cima à esquerda), ângulo do eixo x no sentido anti-horário (em graus e em radianos, como
@@ -340,8 +352,10 @@ function calibracaoTxt(num) {
   return `calibração: origem x0 = ${num(S.axes.o.x, 2)} px · y0 = ${num(S.axes.o.y, 2)} px · ângulo ${num(a * 180 / Math.PI, 2)}° (${num(a, 6)} rad) · escala ${num(1 / unitPerPx(), 4)} px por ${unidade()}`;
 }
 /**
- * Linhas antes dos dados: massas (e o sistema de cada centro de massa), unidades, calibração, "#multi:" (vários
- * objetos), nomes e, por último, a dos nomes das colunas.
+ * Linhas antes dos dados: massas (e o sistema de cada centro de massa exportado), unidades, calibração, "#multi:"
+ * (vários objetos), nomes e, por último, a dos nomes das colunas. Com um objeto só, a primeira linha começa sempre por
+ * "massa:" (o skiprows=4 da dica do Python); para um centro de massa, ela diz as massas que o formam e a total (antes
+ * de 02/12/2026, exportar só um centro de massa dava erro: ele não tem valor de massa próprio).
  * @param {Array<object>} exp Objetos exportáveis.
  * @param {"excel"|"intl"|"tsv"} [kind="excel"] Formato.
  * @returns {string[]} As linhas.
@@ -350,16 +364,12 @@ function cabecalho(exp, kind = "excel") {
   const { delim, num } = formato(kind), gs = grandezasExp(), nomes = gs.map(nomeTracker);
   if (exp.length === 1) {
     const o = exp[0].o;
-    return [`massa: ${massaTxt(o, num)}`, unidadesTxt(gs), calibracaoTxt(num), delim + o.nome, ["t", ...nomes].join(delim)];
+    return [`massa: ${o.tipo === "cm" ? `${o.nome} = ${cmTxt(o, num)}` : massaTxt(o, num)}`, unidadesTxt(gs), calibracaoTxt(num), delim + o.nome, ["t", ...nomes].join(delim)];
   }
   const L = [];
   for (const { o } of exp) if (o.tipo === "massa") L.push(`${o.nome}: ${massaTxt(o, num)}`);
-  // uma linha por centro de massa, com as massas que o formam
-  for (const cm of cmsDe(S.objs)) {
-    const s = sistemaCm(cm, S.objs), nomes = s.membros.map((m) => m.nome).join(" + ") || "nenhuma massa escolhida";
-    const md = Math.max(0, ...s.membros.map((m) => decOf(m.massa.val)));
-    L.push(`${cm.nome}: ${nomes}` + (s.faltam.length ? ` · ${avisoFaltam(s.faltam)}` : s.generica ? " · massas iguais (1 u.a. cada)" : s.pesos ? ` · massa total ${num(s.total, md)} ${S.massUnit}` : ""));
-  }
+  // uma linha por centro de massa exportado, com as massas que o formam (só os exportados, como as massas)
+  for (const { o } of exp) if (o.tipo === "cm") L.push(`${o.nome}: ${cmTxt(o, num)}`);
   L.push(unidadesTxt(gs), calibracaoTxt(num), "#multi:");
   // como o Tracker: cada nome seguido de um separador por coluna do objeto
   L.push(delim + exp.map((e) => e.o.nome + delim.repeat(gs.length)).join(""));
@@ -440,8 +450,8 @@ const famPop = criarPopup($("famBtn"), $("famLista"), "familia", () => {
 });
 /**
  * Atualiza o seletor da grandeza do gráfico (decisão do autor, 23/11/2026: dois seletores): a família (posição,
- * velocidade, aceleração), num botão com menu, e a componente (x, y ou o módulo), em três botões que mudam com a
- * família (x y r, vx vy v, ax ay a).
+ * velocidade, aceleração, ângulos, rotação), num botão com menu, e a grandeza dentro dela, em três botões que mudam
+ * com a família (x y r, vx vy v, ax ay a, θr θv θa, θ ω α).
  */
 export function renderSeletor() {
   const f = familia(S.plotVar);

@@ -9,8 +9,8 @@
  */
 
 export const S = {
-  gen: 0, file: null, isSample: false, track: null, ts: 1, brands: "",
-  samples: [], frames: [], gopStart: null, gopEnd: null, presOf: null, nKey: 0, timing: null,
+  gen: 0, file: null, isSample: false, track: null, ts: 1,
+  samples: [], frames: [], gopStart: null, gopEnd: null, presOf: null, timing: null,
   cfg: null, hw: null, rot: 0, fw: 0, fh: 0, dispW: 0, dispH: 0, lw: 0, lh: 0, fullW: 0, fullH: 0,
   low: new Map(), lowBytes: 0, lowBudget: 0, full: new Map(), fullBytes: 0, fullBudget: 0, win: [15, 45],
   oc: {}, octx: {}, decoder: null, busy: false, failed: new Set(), failedFull: new Set(),
@@ -37,7 +37,7 @@ export const S = {
   marcaMassa: true,
   // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
   // S.vetN conta as setas desenhadas (os testes conferem)
-  vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, zoom: 4, plotVar: "y", fmt: "excel",
+  vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, plotVar: "y", fmt: "excel",
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,
@@ -45,7 +45,7 @@ export const S = {
   // somados; S.somaN conta as parcelas desenhadas (os testes conferem)
   soma: { q: "", objs: [] }, somaN: 0,
   trR: 20, trThr: 0.7, trAuto: true, objR: 0, tracking: false,
-  scale: null, axes: null, cross: null, grab: null, lastGrab: null,
+  scale: null, axes: null, cross: null, grab: null,
   // posição do dedo (px da tela) enquanto arrasta uma ponta da escala ou a origem dos eixos: a lupa aparece só aí (lupa.js)
   lupa: null,
   // objetos (massas e centro de massa, ver objetos.js), unidade das massas e contador de alterações; S.marks

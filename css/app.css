@@ -176,8 +176,6 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .field label, .field .lbl { font-size: 0.78rem; color: var(--ink-soft); }
 .field .seg { align-self: flex-start; }
 .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; }
-.meas-row { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 0.8fr) 64px; gap: 6px; align-items: center; }
-.meas-row .pm { font-family: var(--font-mono); color: var(--ink-soft); }
 /* objetos: bolinha da cor de cada massa (e do centro de massa) */
 .dot { display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%; margin-right: 0.4em; vertical-align: -0.05em; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45); flex: none; }
 /* os botões quebram linha em vez de rolar para o lado (com rolagem, alguns ficavam escondidos) */

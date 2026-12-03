@@ -101,6 +101,12 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(redePrimeiro(req));
 });
 
+/**
+ * Responde com a rede primeiro (e guarda a cópia nova); sem resposta em ESPERA_REDE_MS, ou sem conexão, usa a cópia
+ * guardada (uma navegação sem cópia própria recebe o index.html).
+ * @param {Request} req O pedido.
+ * @returns {Promise<Response>} A resposta.
+ */
 async function redePrimeiro(req) {
   const cache = await caches.open(VERSAO);
   try {

@@ -105,7 +105,6 @@ export async function openFile(file, isSample) {
     const samples = trak.samples || [];
     if (samples.length < 2) throw new Error(info.isFragmented ? "Vídeo fragmentado ainda não é aceito. Grave pelo aplicativo da câmera." : "O vídeo tem menos de dois quadros.");
     S.track = vt; S.ts = vt.timescale; S.samples = samples; S.rot = rotationOf(vt.matrix);
-    S.brands = info.brands ? info.brands.join(" ") : "";
     const cfg = { codec: vt.codec, codedWidth: vt.video.width, codedHeight: vt.video.height, optimizeForLatency: true };
     const desc = codecDescription(trak);
     if (desc) cfg.description = desc;
@@ -158,7 +157,6 @@ function buildIndex() {
   let e = sm.length - 1;
   for (let d = sm.length - 1; d >= 0; d--) { end[d] = e; if (sm[d].is_sync) e = d - 1; }
   S.gopStart = start; S.gopEnd = end;
-  S.nKey = sm.filter((s) => s.is_sync).length;
   const dts = [];
   for (let i = 1; i < fr.length; i++) dts.push(fr[i].t - fr[i - 1].t);
   const mean = dts.reduce((a, b) => a + b, 0) / dts.length;

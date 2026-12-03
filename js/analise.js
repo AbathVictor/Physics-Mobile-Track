@@ -75,7 +75,7 @@ export function restoreOrDefaults() {
     // o que exportar e copiar (campos opcionais, desde 23/11/2026)
     if (Array.isArray(saved.expFora)) S.expFora = new Set(saved.expFora.filter((n) => S.objs.some((o) => o.nome === n)));
     if (Array.isArray(saved.expGr)) { const g = saved.expGr.filter((c) => GRANDEZAS.includes(c)); if (g.length) S.expGr = g; }
-    if (saved.fmt) S.fmt = saved.fmt;
+    if (saved.fmt === "excel" || saved.fmt === "intl") S.fmt = saved.fmt;
     S.ver++;
     const n = S.objs.reduce((s, o) => s + (o.tipo === "massa" ? o.marks.size : 0), 0);
     $("restoreLine").textContent = n ? `Recuperei ${n} ponto${n > 1 ? "s" : ""} marcado${n > 1 ? "s" : ""} e as configurações deste vídeo.` : "Recuperei as configurações deste vídeo.";

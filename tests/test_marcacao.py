@@ -370,8 +370,13 @@ async def main():
         await pg.evaluate("document.getElementById('clearMarks').click(); document.getElementById('clearMarks').click()")
         R.conferir(await pg.evaluate("__va.marcaMassa && document.getElementById('marcaMassa').checked && __va.objs[1].marks.size === 0"),
                    "apagar as marcações da massa ativa religa \"marcar a massa\"")
-        await pg.evaluate("import('./js/massas.js').then((m) => m.ativar(0))")
-        await pg.evaluate("__va.objs.pop(); __va.ativo = 0; __va.ver++")
+        # excluir a massa ativa (sem pontos, com "marcar a massa" ligado): a massa A, que tem pontos, fica ativa com ele
+        # desligado e a mira no ponto dela, como ao escolhê-la (antes, os dois ficavam como estavam)
+        R.conferir(await pg.evaluate("__va.marcaMassa"), "(massa nova ativa, \"marcar a massa\" ligado)")
+        await pg.evaluate("document.getElementById('delMassa').click(); document.getElementById('delMassa').click()")
+        R.conferir(await pg.evaluate("""__va.objs.length === 1 && __va.ativo === 0 && !__va.marcaMassa && !document.getElementById('marcaMassa').checked
+            && (() => { const m = __va.marks.get(__va.cur); return !m || (__va.cross.x === m.x && __va.cross.y === m.y); })()"""),
+                   "excluir a massa ativa na Marcar: a massa A fica ativa com \"marcar a massa\" desligado e a mira no ponto dela")
         # o círculo do alvo do rastreamento só aparece enquanto se configura a região (pedido do autor, 29/11/2026)
         vis = "import('./js/desenho.js').then((d) => d.alvoVisivel())"
         await pg.wait_for_timeout(1600)

@@ -36,7 +36,7 @@ import { avisoFaltam, objAtivo, sistemaCm } from "./objetos.js";
 import { stopTrack } from "./rastreio/rastreador.js";
 import { $, esc } from "./util.js";
 
-export const MQ = matchMedia("(orientation: landscape) and (max-height: 500px)");
+const MQ = matchMedia("(orientation: landscape) and (max-height: 500px)");
 
 // ---------- só deitado (por hora) ----------
 // Pedido do autor em 21/11/2026: por hora o aplicativo funciona só com o celular deitado. Em pé, o aviso "Gire o
@@ -107,11 +107,6 @@ let atual = "";
  * @returns {"retrato"|"A"|"B"|"C"} Em pé, deitado normal, deitado com vídeo em pé ou tela cheia.
  */
 const variacao = () => !MQ.matches ? "retrato" : S.telaCheia ? "C" : S.dispH > S.dispW * 1.05 ? "B" : "A";
-/**
- * Diz se o celular está deitado (paisagem com no máximo 500 px de altura).
- * @returns {boolean} Deitado.
- */
-export const emPaisagem = () => MQ.matches;
 
 /**
  * Aplica a diagramação certa e, na variação B, a largura da coluna do vídeo; chamada por layout() (desenho.js)
@@ -171,8 +166,8 @@ function reorganizar(v) {
 // ---------- etapas e abas ----------
 $("etapas").innerHTML = ETAPAS.map((e) => `<button type="button" data-etapa="${e.id}" aria-pressed="false" disabled>${e.icone}<span>${e.rotulo}</span><i class="selo" aria-hidden="true"></i></button>`).join("");
 /**
- * Aba que abre ao escolher uma etapa: Parâmetros nas de preparação, Gráfico em Marcar e Dados (nas variações B e C,
- * em que o gráfico fica fora do painel, Tabela em Dados e Parâmetros em Marcar).
+ * Aba que abre ao escolher uma etapa: Parâmetros nas de preparação e em Marcar (onde ficam os botões de marcar, desde
+ * 28/11/2026), Gráfico em Dados (nas variações B e C, em que o gráfico fica fora do painel, Tabela em Dados).
  * @param {string} id A etapa.
  * @returns {"param"|"graf"|"tab"} A aba.
  */
@@ -325,8 +320,9 @@ $("cv").addEventListener("pointerdown", () => {
 // ---------- gaveta dos objetos ----------
 // A alça mostra o objeto ativo; tocar nela faz descer, por cima do conteúdo, a fileira dos objetos (com + massa e
 // + cm) e a escolha das massas do centro de massa ativo. Fecha ao tocar de novo na alça, ao tocar fora dela (o toque
-// segue para onde foi), com Esc, com o Voltar do Android (abrir entra no histórico, como a gaveta ≡) e ao escolher ou
-// criar uma massa. Ao escolher ou criar um centro de massa ela fica aberta, para a escolha das massas dele.
+// segue para onde foi), com Esc, com o Voltar do Android (abrir entra no histórico, como a gaveta ≡) e ao criar uma
+// massa (+ massa). Ao escolher um objeto ou criar um centro de massa ela fica aberta (o Excluir da massa, a escolha das
+// massas do centro de massa).
 let objsAberta = false;
 /**
  * Mostra a gaveta dos objetos aberta ou fechada, conforme objsAberta.

@@ -87,7 +87,7 @@ cv.addEventListener("pointerdown", (e) => {
   const vet = S.mode === "marcar" && !S.marcaMassa ? setaEm(setasNoQuadro(), p, TOQUE_SETA / viewK()) : null;
   gest = { type: grab ? "handle" : vet ? "vetor" : "pending", grab, rotulo, vet, moveu: false, id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), multi: false, start: p, hp: grab === "a" ? axisHandle() : null };
   if (grab) {
-    S.grab = grab; S.lastGrab = grab;
+    S.grab = grab;
     // a lupa acompanha o dedo ao arrastar uma ponta da escala ou a origem dos eixos (pedido do autor, 29/11/2026)
     if (grab === "p1" || grab === "p2" || grab === "o") S.lupa = { x: e.clientX, y: e.clientY };
     render();

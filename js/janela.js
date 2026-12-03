@@ -5,8 +5,8 @@
  * O gráfico flutua sobre o vídeo numa janela que o usuário arrasta por qualquer ponto, redimensiona puxando as bordas e os
  * cantos, e maximiza com um toque duplo (outro toque duplo volta ao tamanho e ao lugar de antes). Maximizada, ela ocupa
  * a área do vídeo que os controles flutuantes não cobrem: da coluna de etapas até a borda direita, do topo até a barra
- * de quadros. Play, ±1 e a barra de quadros continuam funcionando; Marcar ponto e Rastrear somem enquanto isso, porque o
- * vídeo fica escondido. Um toque sem arrastar no gráfico leva ao quadro do ponto mais perto, como fora da tela cheia, mas
+ * de quadros. Play, ±1 e a barra de quadros continuam funcionando, e Marcar ponto, Rastrear e Parar continuam no painel
+ * (desde 28/11/2026; antes flutuavam sobre o vídeo e sumiam com ele). Um toque sem arrastar no gráfico leva ao quadro do ponto mais perto, como fora da tela cheia, mas
  * só depois de TOQUE_DUPLO_MS: se vier um segundo toque nesse tempo, é um toque duplo e o quadro não muda. O lugar, o
  * tamanho e se está recolhida ficam guardados em localStorage ("va-grafico"), em frações da tela, fora do salvamento
  * por vídeo. Ao entrar na tela cheia, a janela volta onde estava, nunca maximizada. Fora da tela cheia nada daqui vale:

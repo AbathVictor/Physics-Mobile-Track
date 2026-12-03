@@ -28,10 +28,6 @@ function trocar(file) {
   arquivo = file; blocos = new Map(); pedidos = new Map(); naMemoria = 0;
   Object.assign(leitura, { leituras: 0, ms: 0, bytes: 0, naMemoria: 0 });
 }
-/**
- * Esquece o arquivo atual e os blocos dele (abrir outro vídeo).
- */
-export function esquecerArquivo() { trocar(null); }
 
 /**
  * Devolve o bloco k do arquivo, da memória ou lendo do arquivo (um pedido só por bloco, mesmo com vários ao mesmo

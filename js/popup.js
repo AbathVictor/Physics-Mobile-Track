@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * @file Lista suspensa presa a um botão (comparar no gráfico, família da grandeza do gráfico): abre logo abaixo do
+ * @file Lista suspensa presa a um botão (comparar no gráfico, família da grandeza do gráfico, colunas da tabela,
+ * grandezas e objetos a exportar, instruções "?" de cada passo): abre logo abaixo do
  * botão (ou acima, se não couber), dentro da tela, e fecha num toque fora, no próprio botão, com Esc ou com o Voltar
  * do Android. A abertura entra no histórico, como as gavetas, para o Voltar não sair do aplicativo; um toque no ≡ ou na
  * alça dos objetos não volta no histórico (replaceState), para não fechar a gaveta que o mesmo toque abre.

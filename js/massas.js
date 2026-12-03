@@ -114,7 +114,8 @@ export function renderMassas() {
   // situação: todas informadas, nenhuma (massas genéricas de 1 u.a.) ou só parte
   const cheias = ms.filter((m) => parseNum(m.massa.val) > 0).length, vazias = ms.filter((m) => String(m.massa.val).trim() === "").length;
   const st = $("stMass");
-  if (cheias === ms.length) { st.className = "st ok"; st.textContent = ms.length > 1 ? "informadas" : "informada"; }
+  if (!ms.length) { st.className = "st todo"; st.textContent = "nenhuma massa"; }
+  else if (cheias === ms.length) { st.className = "st ok"; st.textContent = ms.length > 1 ? "informadas" : "informada"; }
   else if (vazias === ms.length) { st.className = "st def"; st.textContent = "1 u.a. cada"; }
   else { st.className = "st todo"; st.textContent = "incompletas"; }
   $("massInfo").hidden = vazias === 0;
@@ -186,8 +187,12 @@ function excluir(i) {
   S.soma = { ...S.soma, objs: S.soma.objs.filter((n) => n !== o.nome) };
   for (const ch of [...S.vetSoltos.keys()]) if (ch.startsWith(o.nome + ":")) S.vetSoltos.delete(ch);
   if (S.vetSel && S.vetSel.startsWith(o.nome + ":")) S.vetSel = null;
-  if (S.ativo === i) S.ativo = 0; else if (S.ativo > i) S.ativo--;
-  persist(); renderPanels(); renderHint(); render();
+  const eraAtivo = S.ativo === i;
+  if (eraAtivo) S.ativo = 0; else if (S.ativo > i) S.ativo--;
+  // excluído o objeto ativo, o novo segue as regras de escolher um objeto (ativar): "marcar a massa" ligado só sem
+  // pontos e a mira no ponto dele (antes, os dois ficavam como estavam para o objeto excluído)
+  if (eraAtivo && S.objs.length) ativar(0);
+  else { persist(); renderPanels(); renderHint(); render(); }
   toast(`${o.nome} excluíd${o.tipo === "cm" ? "o" : "a"}`);
 }
 /**

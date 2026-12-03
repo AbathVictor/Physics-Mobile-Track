@@ -97,3 +97,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - In landscape, the Help page of the ≡ menu was empty; it now shows the instructions of every step.
 - Turning *Marcar a massa* off during automatic tracking now stops it (tracking used to keep recording points).
 - *Repor os vetores* no longer shows when the only detached arrow is of a vector type that is turned off.
+- Exporting or copying only a center of mass failed with an error; its CSV now starts with the masses that form it
+  and their total.
+- In the CSV with several objects, centers of mass left out of the export no longer get a header line.
+- Deleting the active mass now applies the same rules as choosing an object (*Marcar a massa* and the crosshair).
+- With no masses left, step 5 says "nenhuma massa" instead of "informada".

@@ -19,14 +19,6 @@ const FUNDO = { claro: "#F5F6F8", escuro: "#121619" };
  * @returns {"auto"|"claro"|"escuro"} O tema; "auto" se não houver escolha válida.
  */
 export function temaEscolhido() { const t = LS.get(CHAVE); return TEMAS.includes(t) ? t : "auto"; }
-/**
- * Devolve o tema em uso: o escolhido ou, no automático, o do sistema.
- * @returns {"claro"|"escuro"} O tema em uso.
- */
-export const temaEfetivo = () => {
-  const t = temaEscolhido();
-  return t !== "auto" ? t : matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
-};
 
 /**
  * Aplica o tema escolhido: atributo data-theme do <html> (nenhum no automático) e a cor das duas metas
