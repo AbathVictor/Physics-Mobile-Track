@@ -87,7 +87,8 @@ export function zoomAt(cx, cy, z) {
 }
 /**
  * Com zoom, garante que o ponto p (a mira) fique na parte central da vista (move a vista se ele estiver a menos de
- * 20% da borda).
+ * 20% da borda). Usada ao entrar na etapa Marcar, ao escolher uma massa e no rastreamento automático (em que tocar no
+ * vídeo o interromperia); nunca ao trocar de quadro (pedido do autor, 02/12/2026: recentralizar atrapalhava).
  * @param {{x: number, y: number}|null} p Ponto em pixels do vídeo.
  */
 export function ensureVisible(p) {

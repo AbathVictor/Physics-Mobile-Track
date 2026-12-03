@@ -104,14 +104,27 @@ async def main():
         marcas, erros, st, msg = await rastrear(pg, 1280, 720, 0, 1, parar_apos=40)
         R.conferir(st["userStop"] and len(marcas) < 600 and "interrompido" in msg, f"interrompe ({len(marcas)} pontos)")
 
-        print("desligar \"marcar a massa\" para o rastreamento")
-        # antes, o rastreamento continuava gravando pontos com a caixa desligada
+        print("tabela e gráfico em tempo real; desligar \"marcar a massa\" para o rastreamento")
         await preparar(pg, "long720.mp4", 1280, 720)
         await ir_para(pg, 0)
         await pg.wait_for_function("(__va.full.has(0) || (__va.fullW === __va.lw && __va.fullH === __va.lh && __va.low.has(0)))", timeout=15000)
+        # alvo do tamanho da massa (sem depender do que o teste anterior mediu)
+        await pg.evaluate("v => { const e = document.getElementById('trR'); e.value = v; e.dispatchEvent(new Event('input')); }", "100")
         await pg.evaluate("([x, y]) => { __va.cross = { x, y }; }", list(verdade(1280, 720, 0)))
         await pg.click("#bTrack")
-        await pg.wait_for_function("__va.marks.size >= 30", timeout=60000)
+        # a tabela e o gráfico acompanham o rastreamento (pedido do autor, 02/12/2026: antes só no fim)
+        estado = """(() => { const c = document.getElementById('plot'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+          let h = 0; for (let i = 0; i < d.length; i += 61) h = (h * 31 + d[i]) | 0;
+          return { rastreando: __va.tracking, linhas: document.querySelectorAll('#table tr[data-i]').length, h }; })()"""
+        await pg.wait_for_function("__va.marks.size >= 40", timeout=60000)
+        await pg.wait_for_timeout(300)
+        a = await pg.evaluate(estado)
+        await pg.wait_for_function("__va.marks.size >= 100", timeout=60000)
+        await pg.wait_for_timeout(300)
+        b = await pg.evaluate(estado)
+        R.conferir(a["rastreando"] and b["rastreando"] and a["linhas"] >= 20 and b["linhas"] > a["linhas"] and a["h"] != b["h"],
+                   f"a tabela e o gráfico acompanham o rastreamento em tempo real ({a['linhas']} → {b['linhas']} linhas)")
+        # antes, o rastreamento continuava gravando pontos com a caixa desligada
         await pg.evaluate("document.getElementById('marcaMassa').click()")
         await pg.wait_for_function("!__va.tracking", timeout=30000)
         n1 = await pg.evaluate("__va.marks.size")

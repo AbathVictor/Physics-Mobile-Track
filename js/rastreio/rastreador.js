@@ -4,30 +4,29 @@
  * decodifica os quadros com um decodificador próprio (o do aplicativo é fechado antes e o pump fica parado durante o
  * rastreamento).
  *
- * Como o autotracker do Tracker: um modelo (o círculo em volta da mira, guardado num quadrado com os cantos mascarados) é
- * procurado em cada quadro por correlação normalizada nas cores. Primeiro numa versão reduzida da região de busca,
+ * Como no autotracker do Tracker, um modelo (o círculo em volta da mira, guardado num quadrado com os cantos mascarados)
+ * é procurado em cada quadro; aqui por correlação normalizada nas cores (o Tracker usa a soma dos quadrados das
+ * diferenças, SSD; ver o HandOff). Primeiro numa versão reduzida da região de busca,
  * depois em resolução cheia em volta do melhor ponto, com ajuste de subpixel. A busca começa na posição prevista por
  * aceleração ou velocidade constante. O modelo evolui 20% por quadro para acompanhar mudanças de iluminação e de forma,
  * ancorado 5% no modelo original para não derivar. Se a semelhança cair abaixo da exigência, o rastreamento para ali.
  */
 
 import { inInterval, persist, tempo } from "../analise.js";
+import { drawPlot, renderData, renderTableCursor } from "../dados.js";
 import { ensureVisible, render } from "../desenho.js";
 import { S } from "../estado.js";
 import { objAtivo } from "../objetos.js";
-import { show, stopPlay, tick } from "../navegacao.js";
+import { show, stopPlay } from "../navegacao.js";
 import { renderPanels, updateReadout } from "../paineis.js";
 import { cropRGBA, evolve, nccSearch, subpixel, templateFrom } from "./modelo.js";
 import { predictNext } from "./previsao.js";
 import { $, clampF, fmt } from "../util.js";
 import { copyFrame, lerAmostra, pump, putCache } from "../video/decodificador.js";
 
-// Como o autotracker do Tracker: um modelo (o círculo em volta da mira, guardado num quadrado com os cantos
-// mascarados) é procurado em cada quadro por correlação normalizada nas cores. Primeiro numa versão reduzida da
-// região de busca, depois em resolução cheia em volta do melhor ponto, com ajuste de subpixel. A busca começa na
-// posição prevista por aceleração ou velocidade constante. O modelo evolui 20% por quadro para acompanhar
-// mudanças de iluminação e de forma, ancorado 5% no modelo original para não derivar. Se a semelhança cair
-// abaixo da exigência, o rastreamento para ali.
+// estado do rastreamento: em andamento, pedido de parar (e se foi o usuário), modelos fino (tf) e grosso (tc), raio do
+// alvo (R), escala do nível grosso (sx; a do fino, sf, vem em initTemplate), deslocamento entre a mira e o centro do
+// modelo (delta), taxa de evolução (alpha, 20% por quadro) e âncora no modelo original (5%)
 export const TR = { running: false, stop: false, userStop: false, tf: null, tc: null, R: 0, sx: 1, delta: null, alpha: 0.2, ancora: 0.05 };
 /**
  * Espera um tempo.
@@ -35,6 +34,13 @@ export const TR = { running: false, stop: false, userStop: false, tf: null, tc: 
  * @returns {Promise<void>}
  */
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/**
+ * Diz se o elemento está na tela: não está escondido nem dentro de algo escondido (aba inativa do painel, janela do
+ * gráfico recolhida).
+ * @param {HTMLElement} el O elemento.
+ * @returns {boolean} À vista.
+ */
+const visivel = (el) => el.getClientRects().length > 0;
 /**
  * Mede o objeto sob a mira e ajusta o tamanho do alvo do rastreamento: a partir da cor no ponto tocado, procura o
  * raio em que a cor deixa de ser a do objeto e passa a ser a do fundo (mediana dos anéis externos); o círculo do alvo
@@ -249,10 +255,21 @@ async function runTrack() {
     error: (e) => { st.err = st.err || e; TR.stop = true; },
   });
   dec.configure(S.cfg);
-  // desenha o progresso no máximo uma vez por quadro de tela
-  let raf2 = 0;
+  // desenha o progresso no máximo uma vez por quadro de tela. A tabela e o gráfico acompanham em tempo real (pedido do
+  // autor, 02/12/2026: antes só eram refeitos no fim, e o gráfico aberto durante o rastreamento ficava parado), só o
+  // que está à vista e com um intervalo que cresce com o custo de refazê-los (no máximo 1/10 do tempo): refazer os
+  // dois sempre deixava o rastreamento de 5% a 11% mais lento no computador
+  let raf2 = 0, proxDados = 0;
   const tick = () => {
-    if (st.dirty) { st.dirty = false; ensureVisible(S.cross); render(); trackMsg(`Rastreando · quadro ${st.last} de ${endI} · semelhança ${fmt(st.score, 2)}`); }
+    if (st.dirty) {
+      st.dirty = false; ensureVisible(S.cross); render(); trackMsg(`Rastreando · quadro ${st.last} de ${endI} · semelhança ${fmt(st.score, 2)}`);
+      const t = performance.now();
+      if (t >= proxDados) {
+        // a tabela é refeita com o gráfico e a linha do quadro atual; sem ela à vista, só o gráfico
+        if (visivel($("table"))) { renderData(); renderTableCursor(); } else if (visivel($("plot"))) drawPlot();
+        proxDados = t + Math.max(150, 10 * (performance.now() - t));
+      }
+    }
     if (TR.running) raf2 = requestAnimationFrame(tick);
   };
   raf2 = requestAnimationFrame(tick);

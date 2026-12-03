@@ -7,7 +7,7 @@
 import { clampI } from "./analise.js";
 import { atualizarBarra } from "./barra.js";
 import { renderTableCursor } from "./dados.js";
-import { ensureVisible, render } from "./desenho.js";
+import { render } from "./desenho.js";
 import { S } from "./estado.js";
 import { deletePoint, markPoint } from "./ferramentas.js";
 import { stopTrack } from "./rastreio/rastreador.js";
@@ -32,11 +32,12 @@ export async function show(i) {
 }
 /**
  * Na ferramenta Marcar, leva a mira ao ponto já marcado do quadro atual (nos saltos e também no play: antes, no
- * play, a mira ficava parada no quadro onde o play começou; relato do autor, 29/11/2026).
+ * play, a mira ficava parada no quadro onde o play começou; relato do autor, 29/11/2026). A vista fica onde o usuário
+ * a deixou: com zoom, ela se recentralizava sobre a mira ao trocar de quadro (pedido do autor, 02/12/2026: atrapalhava).
  */
 function miraNoPonto() {
   if (S.mode !== "marcar" || !S.marks.has(S.cur)) return;
-  const m = S.marks.get(S.cur); S.cross = { x: m.x, y: m.y }; ensureVisible(S.cross);
+  const m = S.marks.get(S.cur); S.cross = { x: m.x, y: m.y };
 }
 /**
  * Atualiza tudo o que acompanha o quadro atual: o vídeo com as marcas, a linha da tabela (destacada e à vista), o

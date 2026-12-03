@@ -91,22 +91,47 @@ async def main():
             await toque_cdp(cdp, "touchMove", [(200 + 8 * s, 300)])
         await toque_cdp(cdp, "touchEnd", [])
         R.conferir(mira == await pg.evaluate("JSON.stringify(__va.cross)"), "arrastar com um dedo move a imagem, não a mira")
-        fora = 0
+        # sem ancoragem (pedido do autor, 02/12/2026): Marcar ponto avança sem mexer na vista. Quando a massa chega
+        # perto da borda, o usuário arrasta a imagem; aqui a vista é posta direto onde o arrasto a deixaria
+        mexeu = arrastos = 0
         for i in range(40):
             await pg.wait_for_function(f"__va.cur === {i} && __va.low.has({i})", timeout=20000)
+            await pg.evaluate("document.getElementById('cv').scrollIntoView({ block: 'center' })")
             x, y = verdade(W, H, i)
             b = await pg.evaluate("(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()")
             px, py = await tela(pg, x, y)
-            if not (b[0] <= px <= b[0] + b[2] and b[1] <= py <= b[1] + b[3]):
-                fora += 1
+            if not (b[0] + 30 <= px <= b[0] + b[2] - 30 and b[1] + 30 <= py <= b[1] + b[3] - 30):
+                await pg.evaluate("""([x, y]) => import('./js/desenho.js').then((d) => { const v = __va.view;
+                    v.vx = x - __va.dispW / v.z / 2; v.vy = y - __va.dispH / v.z / 2; d.clampView(); d.render(); })""", [x, y])
+                arrastos += 1
             await tocar(pg, x, y)
+            v0 = await pg.evaluate("JSON.stringify(__va.view)")
             await pg.click("#bMark")
-        R.conferir(fora == 0, f"com zoom, a imagem acompanha a massa ({fora} quadros com a massa fora da tela)")
+            if await pg.evaluate("JSON.stringify(__va.view)") != v0:
+                mexeu += 1
+        R.conferir(mexeu == 0 and arrastos > 0,
+                   f"com zoom, Marcar ponto avança sem mexer na vista (mexeu {mexeu} vezes; a massa chegou à borda {arrastos} vezes e a imagem foi arrastada)")
         linhas = await pg.evaluate("""(() => { const S = __va, t0 = S.frames[S.start].t;
             const k = parseFloat(S.scale.len) / Math.hypot(S.scale.p1.x - S.scale.p2.x, S.scale.p1.y - S.scale.p2.y);
             return [...S.marks.entries()].sort((a, b) => a[0] - b[0]).map(([i, p]) => [S.frames[i].t - t0, -k * (p.y - S.axes.o.y)]); })()""")
         erro = max(abs(yv - y_cm(t)) for t, yv in linhas)
         R.conferir(len(linhas) == 40 and erro < 0.05, f"40 pontos marcados; y igual à equação (erro máx {erro:.3f} cm)")
+        # trocar de quadro (barra, +1, play) também não mexe na vista; a mira vai para o ponto marcado de cada quadro.
+        # A vista vai para o canto de cima, longe da massa: antes, ela se recentralizava sobre a mira
+        await pg.evaluate("import('./js/desenho.js').then((d) => { __va.view.vx = 0; __va.view.vy = 0; d.clampView(); d.render(); })")
+        v0 = await pg.evaluate("JSON.stringify(__va.view)")
+        na_marca = "(() => { const m = __va.marks.get(__va.cur); return !!m && __va.cross.x === m.x && __va.cross.y === m.y; })()"
+        await ir_para(pg, 10)
+        ok_barra = await pg.evaluate("JSON.stringify(__va.view)") == v0 and await pg.evaluate(na_marca)
+        await pg.click("#bP1")
+        await pg.wait_for_function("__va.cur === 11 && __va.low.has(11)", timeout=10000)
+        ok_passo = await pg.evaluate("JSON.stringify(__va.view)") == v0 and await pg.evaluate(na_marca)
+        await pg.evaluate("import('./js/navegacao.js').then((n) => n.startPlay())")
+        await pg.wait_for_function("__va.cur >= 25", timeout=10000)
+        await pg.evaluate("import('./js/navegacao.js').then((n) => n.stopPlay())")
+        ok_play = await pg.evaluate("JSON.stringify(__va.view)") == v0 and await pg.evaluate(na_marca)
+        R.conferir(ok_barra and ok_passo and ok_play,
+                   f"com zoom, a barra, o +1 e o play não mexem na vista; a mira vai para o ponto de cada quadro ({ok_barra}, {ok_passo}, {ok_play})")
 
         print("velocidade e aceleração (como no Tracker)")
         # y = −11 e^(−bt) sen(wt) cm: as derivadas da equação, comparadas com a diferença centrada (v) e o ajuste de 5

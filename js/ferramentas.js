@@ -78,7 +78,8 @@ document.querySelectorAll("[data-goto-mode]").forEach((b) => b.addEventListener(
 }));
 /**
  * Marca o ponto da massa ativa no quadro atual, na posição da mira, e avança para o próximo quadro da marcação
- * (passo "a cada"), com a mira na posição prevista; no fim do intervalo, avisa.
+ * (passo "a cada"), com a mira na posição prevista; no fim do intervalo, avisa. A vista não acompanha a mira (pedido do
+ * autor, 02/12/2026: com zoom, recentralizar a cada quadro atrapalhava): o usuário arrasta a imagem quando quiser.
  */
 export function markPoint() {
   if (!S.frames.length || !S.cross || S.tracking || !S.marcaMassa) return;
@@ -92,7 +93,7 @@ export function markPoint() {
     const had = S.marks.has(j);
     show(j);
     if (!had) { const p = predict(j); if (p) S.cross = p; }
-    ensureVisible(S.cross); render();
+    render();
   } else {
     toast("Fim do intervalo de análise: todos os quadros até o fim foram percorridos.");
     render();
