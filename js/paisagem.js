@@ -154,6 +154,9 @@ function reorganizar(v) {
   // y(t)/x(t) na linha da alça dos objetos; na tela cheia, no cabeçalho da janela do gráfico (janela.js)
   const graf = v === "B" ? $("pGrafB") : v === "C" ? $("pMiniCorpo") : $("pGraf");
   mover($("plotSeg"), v === "C" ? $("pMiniCab") : $("pAlca")); mover($("plotBox"), graf);
+  // coordenadas do ponto atual: na tela cheia, no espaço livre do cabeçalho da janela, antes do seletor; fora dela,
+  // numa linha logo acima do gráfico (a linha da alça, onde fica o seletor, já vem cheia com o objeto ativo)
+  if (v === "C") mover($("plotLeit"), $("pMiniCab"), $("plotSeg")); else mover($("plotLeit"), graf, $("plotBox"));
   mover($("tabCols"), $("pTab")); mover($("tblWrap"), $("pTab")); mover($("outsideNote"), $("pTab"));
   // tela cheia: a gaveta dos objetos sobe para o canto de cima, antes do botão do painel, de ⤢ e de ≡
   if (v === "C") { mover($("pObjs"), $("pTopo"), $("pPainelBtn")); mover($("btnTela"), $("pTopo")); mover($("menuBtn"), $("pTopo")); }

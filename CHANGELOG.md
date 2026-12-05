@@ -51,6 +51,9 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   active mass has no points yet; otherwise it starts off.
 - The crosshair hides while *Marcar a massa* is off.
 - The graph window in full screen has a maximize button next to collapse (the double tap still works).
+- The graph shows the current point's coordinates (t and the plotted quantity): in full screen, in the free space of
+  the window header, with a font that shrinks with the space down to a third and then hides; outside full screen, in a
+  line above the graph.
 - Changing frames (−1, +1, the frame bar, playback and *Marcar ponto*) no longer re-centers the zoomed view on the
   crosshair; only the user moves the view.
 - The table and the graph now update live during automatic tracking (only the ones on screen), instead of waiting

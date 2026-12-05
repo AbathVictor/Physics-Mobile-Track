@@ -173,6 +173,8 @@ export function drawPlot() {
   // quadro que o gráfico mostra como o atual (anel âmbar); os testes conferem que acompanha o vídeo no play
   S.graficoNoQuadro = S.cur;
   S.graficoCurvas = vis.map((s) => s.o.nome);
+  const at = vis.find((s) => s.ativo), cq = at && at.R.find((q) => q.i === S.cur);
+  mostrarLeitura(at, cq);
   if (!vis.length) return;
   const cs = getComputedStyle(document.documentElement), tok = (n) => cs.getPropertyValue(n).trim();
   // pontos na cor do objeto, com contorno fino (escuro no tema claro, claro no escuro); os futuros (depois do
@@ -229,13 +231,58 @@ export function drawPlot() {
       g.fillStyle = e.s.o.cor; g.fillText(t, x + 3, e.y + 0.5);
     }
   }
-  const at = vis.find((s) => s.ativo), cq = at && at.R.find((q) => q.i === S.cur);
   if (cq) {
     g.lineWidth = 4.5; g.strokeStyle = edge; g.beginPath(); g.arc(X(cq.t), Y(cq[key]), 6, 0, 2 * Math.PI); g.stroke();
     g.lineWidth = 2.5; g.strokeStyle = hi; g.stroke();
   }
   plotMap = { R, X };
 }
+// coordenadas do ponto atual no cabeçalho do gráfico (pedido do autor, 05/12/2026: facilita a tomada de dados): t e a
+// grandeza do gráfico, com as casas da tabela; num quadro sem ponto, nada. A fonte tem LEIT_PX e diminui com o espaço
+// livre do cabeçalho até 1/3 disso; abaixo, as coordenadas somem
+const LEIT_PX = 14;
+let leitW = -1;
+/**
+ * Mostra as coordenadas do ponto do quadro atual do objeto ativo no cabeçalho do gráfico (t e a grandeza do gráfico,
+ * com as casas decimais da tabela); sem ponto nesse quadro (ou sem a grandeza nele), nada.
+ * @param {{R: Array<object>}|undefined} at A curva do objeto ativo (só as linhas com a grandeza do gráfico).
+ * @param {object|undefined} q A linha do quadro atual, se houver.
+ */
+function mostrarLeitura(at, q) {
+  const el = $("plotLeit"), key = S.plotVar;
+  let html = "";
+  if (q) {
+    let d = posDec(1);
+    if (familia(key) !== "pos") {
+      // 4 algarismos significativos do maior valor da curva, como na tabela
+      const m = Math.max(0, ...at.R.map((r) => Math.abs(r[key])).filter(Number.isFinite));
+      d = m > 0 ? Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(m)))) : 2;
+    }
+    html = `t = ${fmt(q.t, 4)} s · ${nomeHtml(key)} = ${fmt(q[key], d)} ${esc(unidadeDe(key, unidade(), unidadeAng()))}`;
+  }
+  if (el.dataset.html === html) return;
+  el.innerHTML = html; el.dataset.html = html;
+  ajustarLeitura();
+}
+/**
+ * Ajusta a fonte das coordenadas ao espaço livre do cabeçalho: LEIT_PX quando cabem; senão, menor na proporção, até
+ * LEIT_PX / 3; abaixo disso, somem.
+ */
+function ajustarLeitura() {
+  const el = $("plotLeit");
+  el.style.fontSize = ""; el.style.visibility = "";
+  const disp = el.clientWidth;
+  if (!el.innerHTML || !disp) return;
+  let f = LEIT_PX;
+  // a largura do texto acompanha a fonte quase na proporção; uma segunda volta acerta o que sobrar
+  for (let i = 0; i < 2 && el.scrollWidth > disp; i++) {
+    f *= 0.98 * disp / el.scrollWidth;
+    if (f < LEIT_PX / 3) { el.style.visibility = "hidden"; return; }
+    el.style.fontSize = f.toFixed(2) + "px";
+  }
+}
+// o espaço livre muda com a janela do gráfico, o painel e a diagramação: só a largura importa
+new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w !== leitW) { leitW = w; ajustarLeitura(); } }).observe($("plotLeit"));
 /**
  * Vai ao quadro do ponto do gráfico mais perto (na horizontal) de um toque.
  * @param {number} clientX x do toque na tela.

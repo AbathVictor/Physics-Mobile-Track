@@ -92,6 +92,8 @@ body.paisagem:not(.pais-c) .palca { container-type: inline-size; }
 .palca .seg button { min-height: 32px; padding: 4px 8px; }
 /* deitado (A), y(t)/x(t) só com o gráfico à vista */
 body.paisagem:not(.pais-b) #pais:not([data-aba="graf"]) .palca #plotSeg { display: none; }
+/* fora da tela cheia, as coordenadas do ponto atual numa linha acima do gráfico, na largura toda */
+#pGraf > .plot-leit, #pGrafB > .plot-leit { flex: none; width: 100%; }
 .pobjs-corpo { display: none; position: absolute; z-index: 6; top: 100%; left: 6px; right: 6px; flex-direction: column; gap: 8px; padding: 8px;
   overflow: auto; overscroll-behavior: contain; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28); }
 .pobjs.aberta .pobjs-corpo { display: flex; }

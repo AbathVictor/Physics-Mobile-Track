@@ -223,6 +223,28 @@ async def janela_do_grafico(pg, R):
     R.conferir(m1 == ["true", "Voltar o gráfico ao tamanho de antes"] and perto(await ret(pg, "#pMini"), jr)
                and await pg.get_attribute("#pMiniMax", "aria-label") == "Maximizar o gráfico",
                f"o botão de maximizar maximiza e, de novo, volta ao tamanho e ao lugar de antes ({m1})")
+    # coordenadas do ponto atual no cabeçalho (pedido do autor, 05/12/2026): t e a grandeza do gráfico; a fonte diminui
+    # com o espaço livre até 1/3 e então somem; num quadro sem ponto, nada
+    leit = """(() => { const e = document.getElementById('plotLeit'); return { txt: e.textContent, px: parseFloat(getComputedStyle(e).fontSize),
+      vis: getComputedStyle(e).visibility, cab: document.getElementById('pMiniCab').contains(e), larg: e.clientWidth, prec: e.scrollWidth }; })()"""
+    await pg.evaluate("i => { const s = document.getElementById('seek'); s.value = i; s.dispatchEvent(new Event('input')); }", 25)
+    await pg.wait_for_function("__va.cur === 25")
+    tam = {}
+    for w in (620, 450, 300):
+        await pg.evaluate(f"document.getElementById('pMini').style.width = '{w}px'")
+        await pg.wait_for_timeout(250)
+        tam[w] = await pg.evaluate(leit)
+    g = await pg.evaluate("__va.plotVar")
+    ok = (tam[620]["cab"] and tam[620]["txt"].startswith("t = ") and f" · {g[0]}" in tam[620]["txt"] and tam[620]["px"] == 14 and tam[620]["vis"] == "visible"
+          and 14 / 3 <= tam[450]["px"] < 14 and tam[450]["vis"] == "visible" and tam[450]["prec"] <= tam[450]["larg"] + 1
+          and tam[300]["vis"] == "hidden")
+    R.conferir(ok, "coordenadas no cabeçalho: tamanho cheio com espaço, menores com menos (até 1/3) e somem sem espaço "
+               + f"({[(w, t['txt'][:22], round(t['px'], 1), t['vis']) for w, t in tam.items()]})")
+    await pg.evaluate("i => { const s = document.getElementById('seek'); s.value = i; s.dispatchEvent(new Event('input')); }", 60)
+    await pg.wait_for_function("__va.cur === 60")
+    R.conferir(await pg.evaluate("document.getElementById('plotLeit').textContent") == "", "num quadro sem ponto, as coordenadas não aparecem")
+    await pg.evaluate("document.getElementById('pMini').style.width = ''")
+    await pg.evaluate("import('./js/janela.js').then((m) => m.posicionarJanela())")
 
     # um toque só no gráfico leva ao quadro do ponto mais perto, depois da espera do toque duplo
     p = await ret(pg, "#plot")
@@ -394,6 +416,8 @@ async def main():
                    f"uma linha só ({h:.0f} px): a alça com o objeto ativo; a fileira dos objetos escondida")
         R.conferir(await pg.evaluate("document.getElementById('pAlca').contains(document.getElementById('plotSeg')) && !document.querySelector('#pGraf .objnome')") and await dentro(pg, "#plotSeg"),
                    "y(t)/x(t) na linha da alça; sem a linha repetida do nome acima do gráfico")
+        R.conferir(await pg.evaluate("['pGraf', 'pGrafB'].includes(document.getElementById('plotLeit').parentElement.id) && !document.getElementById('pAlca').contains(document.getElementById('plotLeit'))"),
+                   "fora da tela cheia, as coordenadas do ponto atual numa linha acima do gráfico (a linha da alça já vem cheia)")
         R.conferir(await dentro(pg, "#cmpBtn") and await pg.evaluate("document.getElementById('cmpBtn').getBoundingClientRect().right <= document.getElementById('pAlca').getBoundingClientRect().right + 0.5"),
                    "o botão comparar na mesma linha, à vista")
         await pg.click("#cmpBtn")
