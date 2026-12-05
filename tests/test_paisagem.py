@@ -89,9 +89,9 @@ async def escolher(pg, sel):
 
 
 async def cabecalho(pg):
-    """Ponto livre do cabeçalho da janela do gráfico, à direita do botão de recolher (o seletor da grandeza desce para
-    uma segunda linha quando não cabe ao lado dele; senão, entre os dois)."""
-    return await pg.evaluate("""(() => { const a = document.getElementById('pMiniRec').getBoundingClientRect(), b = document.getElementById('plotSeg').getBoundingClientRect(),
+    """Ponto livre do cabeçalho da janela do gráfico, à direita dos botões de recolher e maximizar (o seletor da grandeza
+    desce para uma segunda linha quando não cabe ao lado deles; senão, entre os dois)."""
+    return await pg.evaluate("""(() => { const a = document.getElementById('pMiniMax').getBoundingClientRect(), b = document.getElementById('plotSeg').getBoundingClientRect(),
       c = document.getElementById('pMiniCab').getBoundingClientRect(), fim = b.top >= a.bottom - 1 ? c.right : b.left;
       return [(a.right + fim) / 2, a.top + a.height / 2]; })()""")
 
@@ -213,6 +213,16 @@ async def janela_do_grafico(pg, R):
     await pg.touchscreen.tap(x0, y0); await pg.touchscreen.tap(x0, y0)
     await pg.wait_for_function("!document.getElementById('pMini').classList.contains('max')", timeout=2000)
     R.conferir(perto(await ret(pg, "#pMini"), jr), "outro toque duplo volta ao tamanho e ao lugar de antes")
+    # botão de maximizar no cabeçalho (pedido do autor, 05/12/2026: só o toque duplo não era intuitivo)
+    await pg.click("#pMiniMax")
+    await pg.wait_for_function("document.getElementById('pMini').classList.contains('max')", timeout=2000)
+    m1 = await pg.evaluate("[document.getElementById('pMiniMax').getAttribute('aria-pressed'), document.getElementById('pMiniMax').getAttribute('aria-label')]")
+    await pg.click("#pMiniMax")
+    await pg.wait_for_function("!document.getElementById('pMini').classList.contains('max')", timeout=2000)
+    await pg.wait_for_timeout(250)
+    R.conferir(m1 == ["true", "Voltar o gráfico ao tamanho de antes"] and perto(await ret(pg, "#pMini"), jr)
+               and await pg.get_attribute("#pMiniMax", "aria-label") == "Maximizar o gráfico",
+               f"o botão de maximizar maximiza e, de novo, volta ao tamanho e ao lugar de antes ({m1})")
 
     # um toque só no gráfico leva ao quadro do ponto mais perto, depois da espera do toque duplo
     p = await ret(pg, "#plot")

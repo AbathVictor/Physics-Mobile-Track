@@ -3,7 +3,8 @@
  * @file Janela do gráfico na tela cheia (variação C do celular deitado).
  *
  * O gráfico flutua sobre o vídeo numa janela que o usuário arrasta por qualquer ponto, redimensiona puxando as bordas e os
- * cantos, e maximiza com um toque duplo (outro toque duplo volta ao tamanho e ao lugar de antes). Maximizada, ela ocupa
+ * cantos, e maximiza com o botão de maximizar no cabeçalho ou com um toque duplo (de novo, volta ao tamanho e ao lugar
+ * de antes; o botão é de 05/12/2026, pedido do autor: só o toque duplo não era intuitivo para os usuários). Maximizada, ela ocupa
  * a área do vídeo que os controles flutuantes não cobrem: da coluna de etapas até a borda direita, do topo até a barra
  * de quadros. Play, ±1 e a barra de quadros continuam funcionando, e Marcar ponto, Rastrear e Parar continuam no painel
  * (desde 28/11/2026; antes flutuavam sobre o vídeo e sumiam com ele). Um toque sem arrastar no gráfico leva ao quadro do ponto mais perto, como fora da tela cheia, mas
@@ -32,6 +33,7 @@ for (const b of ["n", "s", "e", "w", "ne", "nw", "se", "sw"]) {
   jan.append(d);
 }
 $("pMiniRec").innerHTML = IC.abaixo;
+$("pMiniMax").innerHTML = IC.maximizar;
 
 // ---------- estado ----------
 const salvo = LS.get(CHAVE) || {};
@@ -112,6 +114,13 @@ export function posicionarJanela() {
   jan.classList.toggle("fechado", c && fechado);
   $("pMiniRec").setAttribute("aria-expanded", String(!fechado));
   $("pMiniRec").setAttribute("aria-label", fechado ? "Abrir o gráfico" : "Recolher o gráfico");
+  // o botão de maximizar mostra o que faz agora: maximizar ou voltar ao tamanho de antes
+  const mx = $("pMiniMax"), emMax = c && max;
+  if (mx.getAttribute("aria-pressed") !== String(emMax) || !mx.innerHTML) {
+    mx.innerHTML = emMax ? IC.restaurar : IC.maximizar;
+    mx.setAttribute("aria-pressed", String(emMax));
+    mx.setAttribute("aria-label", emMax ? "Voltar o gráfico ao tamanho de antes" : "Maximizar o gráfico");
+  }
   if (!c) { jan.removeAttribute("style"); return; }
   // maximizada: o cabeçalho deixa livre o canto de cima à direita, onde ficam o objeto ativo, ⤢ e ≡
   let reserva = 0;
@@ -146,6 +155,7 @@ function alternarMax() {
   posicionarJanela(); guardar();
   requestAnimationFrame(() => drawPlot());
 }
+$("pMiniMax").addEventListener("click", alternarMax);
 $("pMiniRec").addEventListener("click", () => {
   fechado = !fechado;
   if (fechado) max = false;
@@ -194,7 +204,7 @@ jan.addEventListener("pointermove", (e) => {
 /**
  * Fim do toque na janela: depois de arrastar ou redimensionar, guarda o lugar; um toque duplo maximiza ou volta;
  * um toque simples no gráfico espera TOQUE_DUPLO_MS antes de ir ao quadro do ponto mais perto. Os botões (recolher,
- * y(t)/x(t)) cuidam do próprio clique.
+ * maximizar, y(t)/x(t)) cuidam do próprio clique.
  * @param {PointerEvent} e Evento pointerup ou pointercancel.
  */
 function fim(e) {
@@ -202,7 +212,7 @@ function fim(e) {
   if (!g || e.pointerId !== g.id) return;
   gesto = null;
   if (g.ativo) { guardarGeo(); semClique = performance.now(); return; }
-  // um toque, sem arrastar; os botões (recolher, y(t)/x(t)) cuidam do próprio clique
+  // um toque, sem arrastar; os botões (recolher, maximizar, y(t)/x(t)) cuidam do próprio clique
   if (e.type === "pointercancel" || g.botao) return;
   if (g.duplo) { alternarMax(); return; }
   toqueAnterior = { t: performance.now(), x: e.clientX, y: e.clientY };

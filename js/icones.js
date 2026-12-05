@@ -27,6 +27,9 @@ export const IC = {
   ajuda: svg('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.6 2.4c-.7.3-1.1.9-1.1 1.6v.6M12 17.2v.1"/>'),
   info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.6v.1"/>'),
   telaCheia: svg('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  // maximizar e restaurar a janela do gráfico (setas para os cantos e para dentro)
+  maximizar: svg('<path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6"/>'),
+  restaurar: svg('<path d="M20 4l-6 6M14 4v6h6M4 20l6-6M10 20v-6H4"/>'),
   sairTela: svg('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
   // celular deitado com a seta do giro (aviso "Gire o celular")
   girar: svg('<rect x="3" y="11" width="18" height="10" rx="2"/><path d="M17 14v4"/><path d="M6 7a8 8 0 0 1 12 0"/><path d="M18 3v4h-4"/>'),

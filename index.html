@@ -289,9 +289,10 @@
   <!-- tela cheia: a gaveta dos objetos vem para cá (antes do botão do painel), com ⤢ e ≡ -->
   <div class="ptopo" id="pTopo"><button type="button" class="iconbtn" id="pPainelBtn" aria-label="Abrir o painel (parâmetros e tabela)" aria-expanded="false"></button></div>
   <!-- janela do gráfico na tela cheia (js/janela.js): arrasta, redimensiona pelas bordas, toque duplo maximiza -->
-  <div class="pmini" id="pMini" role="group" aria-label="Gráfico (arraste para mover; toque duplo para maximizar)">
+  <div class="pmini" id="pMini" role="group" aria-label="Gráfico (arraste para mover; toque duplo ou o botão de maximizar para maximizar)">
     <div class="pmini-cab" id="pMiniCab">
       <button type="button" class="iconbtn pmini-rec" id="pMiniRec" aria-expanded="true" aria-label="Recolher o gráfico"></button>
+      <button type="button" class="iconbtn pmini-rec" id="pMiniMax" aria-pressed="false" aria-label="Maximizar o gráfico"></button>
     </div>
     <div class="pmini-corpo" id="pMiniCorpo"></div>
   </div>
