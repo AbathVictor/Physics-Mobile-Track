@@ -310,8 +310,25 @@ $("pPainelBtn").innerHTML = IC.painel;
 function painelAberto(a) {
   document.body.classList.toggle("painel-aberto", a);
   $("pPainelBtn").setAttribute("aria-expanded", String(a));
+  botoesDoTopo();
+}
+/**
+ * Na tela cheia, com o painel aberto, põe a alça dos objetos, ⤢ e ≡ no cabeçalho dele (na linha das abas, com o ✕); com
+ * o painel fechado, devolve-os ao canto de cima, com o botão do painel (pedido do autor, 05/12/2026: o painel começava
+ * abaixo deles, e o espaço do canto de cima ficava mal aproveitado).
+ */
+function botoesDoTopo() {
+  if (atual !== "C") return;
+  if (document.body.classList.contains("painel-aberto")) {
+    mover($("pObjs"), $("pAbas"), $("pAbas").firstElementChild);
+    mover($("btnTela"), $("pAbasBtns")); mover($("menuBtn"), $("pAbasBtns"));
+  } else {
+    mover($("pObjs"), $("pTopo"), $("pPainelBtn")); mover($("btnTela"), $("pTopo")); mover($("menuBtn"), $("pTopo"));
+  }
 }
 $("pPainelBtn").addEventListener("click", () => painelAberto(!document.body.classList.contains("painel-aberto")));
+// na tela cheia, o painel termina logo acima da barra de controles: o CSS usa a altura real dela (--pbarra-h)
+new ResizeObserver(() => { if ($("pBarra").offsetHeight) document.documentElement.style.setProperty("--pbarra-h", $("pBarra").offsetHeight + "px"); }).observe($("pBarra"));
 $("pFechaPainel").addEventListener("click", () => painelAberto(false));
 // na tela cheia, um toque no vídeo fecha o painel (e vale como toque); na etapa Marcar com "marcar a massa" ligada,
 // não: ali o toque põe a mira, e Marcar ponto fica no painel (decisões do autor, 28/11/2026)

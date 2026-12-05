@@ -554,6 +554,21 @@ async def main():
         # escolher uma etapa abre o painel (28/11/2026); na Marcar com "marcar a massa", o toque no vídeo não o fecha
         await pg.click("#etapas [data-etapa=marcar]"); await pg.wait_for_timeout(260)
         R.conferir(await dentro(pg, "#pAbas") and await dentro(pg, "#bMark") and await dentro(pg, "#marcaMassa"), "tocar na etapa Marcar abre o painel, com Marcar ponto e \"marcar a massa\"")
+        # painel aberto (pedido do autor, 05/12/2026): a alça dos objetos, ⤢ e ≡ no cabeçalho dele; o painel vai do alto
+        # até acima da barra de controles, que fica livre
+        R.conferir(await pg.evaluate("""['pObjBtn', 'btnTela', 'menuBtn', 'pFechaPainel'].every((i) => document.getElementById('pAbas').contains(document.getElementById(i)))
+          && !document.getElementById('pTopo').getClientRects().length"""),
+                   "painel aberto: a alça dos objetos, ⤢, ≡ e ✕ no cabeçalho dele, e o canto de cima fica vazio")
+        geo = await pg.evaluate("""(() => { const p = document.getElementById('pPainel').getBoundingClientRect(), b = document.getElementById('pBarra').getBoundingClientRect();
+          const livre = ['lPlay', 'lInicio', 'lM1', 'lP1', 'fbarTrilho'].every((i) => { const r = document.getElementById(i).getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return !!e && (e === document.getElementById(i) || document.getElementById(i).contains(e) || document.getElementById('pBarra').contains(e)); });
+          return { topo: p.top, fim: p.bottom, barra: b.top, livre, cab: document.getElementById('pAbas').getBoundingClientRect().height }; })()""")
+        R.conferir(geo["topo"] <= 8 and geo["fim"] <= geo["barra"] - 4 and geo["livre"],
+                   f"painel aberto: do alto da tela até acima da barra de controles, que fica livre ({geo})")
+        await pg.click("#pObjBtn"); await esperar_gaveta(pg, True)
+        G = await ret(pg, "#pObjsCorpo"); Pn = await ret(pg, "#pPainel")
+        R.conferir(G[1] >= Pn[1] and G[0] >= Pn[0] - 1 and G[0] + G[2] <= Pn[0] + Pn[2] + 1, f"a gaveta dos objetos desce do cabeçalho do painel, dentro dele ({[round(v) for v in G]})")
+        await pg.click("#pObjBtn"); await esperar_gaveta(pg, False)
         c0 = await pg.evaluate("({ ...__va.cross })")
         await tocar(pg, c0["x"] + 10, c0["y"] + 6); await pg.wait_for_timeout(260)
         R.conferir(await dentro(pg, "#bMark") and await pg.evaluate("JSON.stringify(__va.cross)") != __import__("json").dumps(c0),
@@ -561,6 +576,8 @@ async def main():
         await pg.click("#marcaMassa")
         await tocar(pg, c0["x"] + 10, c0["y"] + 6); await pg.wait_for_timeout(260)
         R.conferir(not await dentro(pg, "#pAbas"), "com \"marcar a massa\" desligado, o toque no vídeo fecha o painel")
+        R.conferir(await pg.evaluate("['pObjBtn', 'btnTela', 'menuBtn'].every((i) => document.getElementById('pTopo').contains(document.getElementById(i)))") and await dentro(pg, "#btnTela"),
+                   "painel fechado: a alça dos objetos, ⤢ e ≡ voltam ao canto de cima")
         await pg.click("#etapas [data-etapa=intervalo]"); await pg.wait_for_timeout(260)
         R.conferir(await dentro(pg, "#pAbas"), "tocar noutra etapa também abre o painel")
         livre = await pg.evaluate("""(() => { const cv = document.getElementById('cv'), r = cv.getBoundingClientRect();

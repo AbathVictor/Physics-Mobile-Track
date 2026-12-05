@@ -224,11 +224,30 @@ body.pais-c .ppainel { position: fixed; top: 0; right: 0; bottom: 0; width: 40%;
   padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) 0;
   transform: translateX(105%); visibility: hidden; transition: transform 0.2s ease, visibility 0s 0.2s; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.3); }
 body.pais-c.painel-aberto .ppainel { transform: none; visibility: visible; transition: transform 0.2s ease; }
-/* o painel começa abaixo da linha de cima (alça, botão do painel, ⤢ e ≡: 8 px + 48 px + 6 px), que fica por cima
-   dele: com o painel aberto ainda dá para trocar de objeto (a gaveta desce sobre o painel), sair da tela cheia e
-   abrir o ≡ (a gaveta ≡ fica acima de tudo, z 30 e 31) */
-body.pais-c .ppainel { top: 62px; border-width: 1px 0 0 1px; border-top-left-radius: 10px; }
-body.pais-c.painel-aberto .ptopo { z-index: 21; }
+/* com o painel aberto, a alça dos objetos, ⤢ e ≡ entram no cabeçalho dele (botoesDoTopo, paisagem.js; 05/12/2026), na
+   linha das abas e do ✕, e o canto de cima fica vazio: dá para trocar de objeto (a gaveta desce sobre o painel), sair
+   da tela cheia e abrir o ≡ (a gaveta ≡ fica acima de tudo, z 30 e 31). Numa linha quando cabem; num painel estreito,
+   as abas descem para uma segunda linha */
+body.pais-c .ppainel { container: painel / inline-size; }
+/* o painel vai do alto da tela até logo acima da barra de controles, que fica sempre livre (pedido do autor,
+   05/12/2026; antes ele ia até embaixo e cobria −1 e +1); --pbarra-h é a altura real da barra (paisagem.js) */
+body.pais-c .ppainel { top: max(4px, env(safe-area-inset-top, 0px)); bottom: calc(var(--pbarra-h, 64px) + 16px); padding-top: 0; padding-bottom: 0;
+  border-width: 1px 0 1px 1px; border-radius: 10px 0 0 10px; }
+body.pais-c.painel-aberto .ptopo { display: none; }
+body.pais-c .pabas { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "alca abas btns fecha"; align-items: center; gap: 2px; padding: 4px 2px 4px 4px; border-top: 0; }
+body.pais-c .pabas > .pobjs { grid-area: alca; min-width: 0; }
+body.pais-c .pabas > .pseg { grid-area: abas; }
+body.pais-c .pabas > .pabas-btns { grid-area: btns; }
+body.pais-c .pabas > #pFechaPainel { grid-area: fecha; }
+body.pais-c .pabas .iconbtn { width: 38px; height: 40px; }
+body.pais-c .pabas .palca-btn { height: 40px; max-width: none; gap: 4px; padding: 0 6px 0 9px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); }
+body.pais-c .pabas .palca-btn svg { width: 16px; height: 16px; }
+body.pais-c .pabas .palca-btn .pre { display: none; }
+body.pais-c .pabas .pobjs-corpo { left: 4px; right: 4px; width: auto; top: calc(100% + 4px); }
+@container painel (max-width: 349px) {
+  body.pais-c .pabas { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "alca btns fecha" "abas abas abas"; }
+}
 body.pais-c #pFechaPainel { display: grid; }
 body.pais-c .toast { bottom: 128px; }
 body.pais-c #pAbas [data-aba="graf"] { display: none; }
