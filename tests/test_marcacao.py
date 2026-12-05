@@ -444,6 +444,18 @@ async def main():
         R.conferir(L[4] == "t,x,y,r,θ_{r},v_{x},v_{y},v,θ_{v},a_{x},a_{y},a,θ_{a},θ,ω,α",
                    f"todas as grandezas: colunas na ordem do Tracker ({L[4]})")
         await pg.evaluate("__va.expGr = ['x', 'y']"); await pg.check("input[name=fmt][value=excel]")
+        # gráfico como imagem (pedido do autor, 05/12/2026): PNG de 1920 × 1200, no tema claro, sem mudar o tema da tela
+        await pg.evaluate("window.__salvo = null; __va.dl = { save: async (r) => { window.__salvo = r; return { status: 'saved' }; } }")
+        tema = await pg.evaluate("document.documentElement.dataset.theme || ''")
+        await pg.evaluate("import('./js/paineis.js').then((m) => m.renderPanels())")
+        await pg.click("#exportGraf")
+        await pg.wait_for_function("window.__salvo", timeout=5000)
+        img = await pg.evaluate("""(async () => { const r = window.__salvo, b = await createImageBitmap(r.data), c = new OffscreenCanvas(b.width, b.height), g = c.getContext('2d');
+          g.drawImage(b, 0, 0); const p = g.getImageData(5, b.height - 5, 1, 1).data;
+          return { nome: r.filename, tipo: r.data.type, w: b.width, h: b.height, canto: [p[0], p[1], p[2]], tema: document.documentElement.dataset.theme || '' }; })()""")
+        R.conferir(img["tipo"] == "image/png" and img["w"] == 1920 and img["h"] == 1200 and img["nome"] == f"exemplo_grafico_{await pg.evaluate('__va.plotVar')}.png"
+                   and min(img["canto"]) > 230 and img["tema"] == tema,
+                   f"Exportar gráfico: PNG de 1920 × 1200, fundo claro, e o tema da tela não muda ({img})")
 
         print("play sincronizado com o gráfico, a tabela e a barra")
         # antes, o play só redesenhava o vídeo: o ponto do gráfico, a linha da tabela e a barra ficavam parados

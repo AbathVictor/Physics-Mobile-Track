@@ -217,8 +217,9 @@
       <div class="row">
         <button class="btn" id="copyTable" type="button">Copiar tabela</button>
         <button class="btn" id="exportCsv" type="button" disabled>Exportar CSV</button>
+        <button class="btn" id="exportGraf" type="button" disabled>Exportar gráfico</button>
       </div>
-      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos ou rotação; ao lado, a componente. O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>.</p>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos ou rotação; ao lado, a componente. O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, com a grandeza e os objetos comparados, no tema claro.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>

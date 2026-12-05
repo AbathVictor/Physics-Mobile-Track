@@ -11,7 +11,7 @@
  */
 
 import { abrirExemplo } from "./arquivos.js";
-import { copiarTabela, exportarCsv, temDados } from "./dados.js";
+import { copiarTabela, exportarCsv, exportarGrafico, temDados, temGrafico } from "./dados.js";
 import { diagPairs, copiarDiagnostico } from "./diagnostico.js";
 import { S, support } from "./estado.js";
 import { IC } from "./icones.js";
@@ -28,6 +28,7 @@ const MENU = [
   { grupo: "Dados", itens: [
     { id: "csvExcel", rotulo: "Exportar CSV para Excel e Planilhas", detalhe: "ponto e vírgula entre colunas, vírgula decimal", icone: IC.baixar, acao: () => exportarCsv("excel"), pode: () => temDados() && !!S.dl },
     { id: "csvIntl", rotulo: "Exportar CSV internacional (Python)", detalhe: "vírgula entre colunas, ponto decimal", icone: IC.baixar, acao: () => exportarCsv("intl"), pode: () => temDados() && !!S.dl },
+    { id: "grafico", rotulo: "Exportar o gráfico como imagem", detalhe: "PNG, com a grandeza e os objetos do gráfico", icone: IC.galeria, acao: exportarGrafico, pode: () => S.frames.length > 0 && temGrafico() && !!S.dl },
     { id: "copiar", rotulo: "Copiar tabela", detalhe: () => S.fmt === "intl" ? "no formato internacional" : "para colar no Excel e Planilhas", icone: IC.copiar, acao: copiarTabela, pode: temDados },
   ] },
   { grupo: "Ferramentas", itens: [

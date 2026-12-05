@@ -51,6 +51,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   active mass has no points yet; otherwise it starts off.
 - The crosshair hides while *Marcar a massa* is off.
 - The graph window in full screen has a maximize button next to collapse (the double tap still works).
+- Export the graph as an image (PNG, 1920 × 1200, light theme): *Exportar gráfico* in step 7 and in the Data group of
+  the ≡ menu, with the plotted quantity and the compared objects.
 - In full screen, the open panel takes the object picker, ⤢ and ≡ into its header (next to the tabs and ✕) and runs
   from the top of the screen to just above the video controls, which are never covered.
 - The graph shows the current point's coordinates (t and the plotted quantity): in full screen, in the free space of

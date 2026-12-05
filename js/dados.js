@@ -97,6 +97,7 @@ export function renderData() {
   const exp = S.frames.length ? exportaveis() : [];
   $("copyTable").disabled = !exp.length;
   $("exportCsv").disabled = !exp.length || !S.dl;
+  $("exportGraf").disabled = !S.dl || !S.frames.length || !temGrafico();
   const ex = nomeTracker(grandezasExp()[0]);
   $("exportNote").innerHTML = !exp.length && S.frames.length && S.objs.some((o) => rows(o).length) ? "Escolha ao menos um objeto com pontos para exportar."
     : exp.length > 1
@@ -160,7 +161,7 @@ export function drawPlot() {
   const r = c.getBoundingClientRect(), k = Math.min(3, window.devicePixelRatio || 1);
   c.width = Math.max(1, Math.round(r.width * k)); c.height = Math.max(1, Math.round(r.height * k));
   g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, r.width, r.height);
-  const o = objAtivo(), todas = curvas(), vis = todas.filter((s) => s.R.length), comp = todas.length > 1;
+  const o = objAtivo(), todas = curvas(), vis = todas.filter((s) => s.R.length);
   $("plotEmpty").hidden = vis.length >= 1;
   const sc = o && o.tipo === "cm" ? situacaoCm(o) : null;
   // há pontos, mas a grandeza não existe em nenhum (derivada primeira com menos de 3 pontos seguidos; segunda, 5)
@@ -176,6 +177,26 @@ export function drawPlot() {
   const at = vis.find((s) => s.ativo), cq = at && at.R.find((q) => q.i === S.cur);
   mostrarLeitura(at, cq);
   if (!vis.length) return;
+  const d = desenharCurvas(g, r.width, r.height, vis, todas.length > 1, S.cur, cq);
+  S.graficoEixo = d.eixo;
+  plotMap = { R: d.R, X: d.X };
+}
+/**
+ * Desenha as curvas do gráfico num contexto de canvas (o gráfico da tela e a imagem exportada): grade e números dos
+ * eixos cobrindo todas as curvas, linha e pontos de cada curva na cor do objeto, o nome de cada curva na ponta direita
+ * (com várias) e o anel âmbar no ponto do quadro atual do ativo. As cores vêm do tema em uso.
+ * @param {CanvasRenderingContext2D} g O contexto, já na escala (1 unidade = 1 px de CSS).
+ * @param {number} largura Largura da área do desenho.
+ * @param {number} altura Altura da área do desenho.
+ * @param {Array<{o: object, R: Array<object>, ativo: boolean}>} vis As curvas com pontos.
+ * @param {boolean} comp Há objetos comparados (os futuros ficam na cor do objeto, apagada, e os nomes vão às pontas).
+ * @param {number} atual Quadro tratado como o atual: os pontos depois dele são "futuros" (Infinity: nenhum).
+ * @param {object|null|undefined} cq O ponto do anel âmbar (nenhum com null).
+ * @returns {{R: Array<object>, X: function(number): number, eixo: string}} Os pontos, a escala do tempo e o rótulo do
+ * eixo vertical.
+ */
+function desenharCurvas(g, largura, altura, vis, comp, atual, cq) {
+  const r = { width: largura, height: altura };
   const cs = getComputedStyle(document.documentElement), tok = (n) => cs.getPropertyValue(n).trim();
   // pontos na cor do objeto, com contorno fino (escuro no tema claro, claro no escuro); os futuros (depois do
   // quadro atual) na cor de borda (com várias curvas, na cor do objeto, apagada); o ponto do quadro atual do ativo
@@ -199,18 +220,19 @@ export function drawPlot() {
   for (let v = Math.ceil(ymin / ys0) * ys0; v <= ymax + 1e-12; v += ys0) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + W, Y(v)); g.stroke(); g.fillText(fmt(Math.abs(v) < ys0 * 1e-6 ? 0 : v, dy), L - 5, Y(v)); }
   g.textAlign = "center"; g.textBaseline = "top";
   for (let v = Math.ceil(tmin / ts0) * ts0; v <= tmax + 1e-12; v += ts0) { g.beginPath(); g.moveTo(X(v), Tm); g.lineTo(X(v), Tm + H); g.stroke(); g.fillText(fmt(Math.abs(v) < ts0 * 1e-6 ? 0 : v, dt), X(v), Tm + H + 4); }
-  g.save(); g.translate(11, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle"; S.graficoEixo = `${nomeTexto(key)} (${unidadeDe(key, unidade(), unidadeAng())})`;
-  g.fillText(S.graficoEixo, 0, 0); g.restore();
+  const eixo = `${nomeTexto(key)} (${unidadeDe(key, unidade(), unidadeAng())})`;
+  g.save(); g.translate(11, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText(eixo, 0, 0); g.restore();
   g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText("t (s)", L + W, Tm + H - 2);
   const linha = (Q, c, a, w) => { if (Q.length < 2) return; g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); Q.forEach((q, j) => { j ? g.lineTo(X(q.t), Y(q[key])) : g.moveTo(X(q.t), Y(q[key])); }); g.stroke(); g.globalAlpha = 1; };
   // os comparados primeiro; o ativo por cima, com a linha mais grossa
   for (const s of vis) {
     const cor = s.o.cor, w = !comp ? 1.2 : s.ativo ? 1.6 : 1.1, rp = s.ativo ? 2.4 : 2;
-    const passados = s.R.filter((q) => q.i <= S.cur), futuros = s.R.filter((q) => q.i >= S.cur);
+    const passados = s.R.filter((q) => q.i <= atual), futuros = s.R.filter((q) => q.i >= atual);
     if (comp) linha(futuros, cor, 0.25, w); else linha(futuros, cinza, 1, w);
     linha(passados, cor, comp ? 0.75 : 0.6, w);
     for (const q of s.R) {
-      const futuro = q.i > S.cur;
+      const futuro = q.i > atual;
       g.globalAlpha = comp && futuro ? 0.3 : 1;
       g.fillStyle = edge; g.beginPath(); g.arc(X(q.t), Y(q[key]), rp + 1, 0, 2 * Math.PI); g.fill();
       g.fillStyle = futuro && !comp ? cinza : cor; g.beginPath(); g.arc(X(q.t), Y(q[key]), rp, 0, 2 * Math.PI); g.fill();
@@ -235,7 +257,51 @@ export function drawPlot() {
     g.lineWidth = 4.5; g.strokeStyle = edge; g.beginPath(); g.arc(X(cq.t), Y(cq[key]), 6, 0, 2 * Math.PI); g.stroke();
     g.lineWidth = 2.5; g.strokeStyle = hi; g.stroke();
   }
-  plotMap = { R, X };
+  return { R, X, eixo };
+}
+/**
+ * Diz se o gráfico tem pontos para mostrar (o objeto ativo ou um comparado, com a grandeza do gráfico).
+ * @returns {boolean} Há pontos.
+ */
+export const temGrafico = () => curvas().some((s) => s.R.length > 0);
+// imagem do gráfico (pedido do autor, 05/12/2026): 640 × 400 de desenho em escala 3 (1920 × 1200 px)
+const IMG_W = 640, IMG_H = 400, IMG_K = 3;
+/**
+ * Exporta o gráfico como imagem PNG (passo 7 e gaveta ≡): as mesmas curvas da tela (a grandeza e os objetos
+ * comparados), todos os pontos como passados e sem o anel do quadro atual, com um título (objetos e grandeza), no
+ * tema claro (para relatórios e impressão), em 1920 × 1200 px.
+ * @returns {Promise<void>}
+ */
+export async function exportarGrafico() {
+  const todas = curvas(), vis = todas.filter((s) => s.R.length);
+  if (!S.dl || !vis.length) { if (!vis.length) toast("Não há pontos no gráfico para exportar."); return; }
+  const html = document.documentElement, antes = html.dataset.theme;
+  html.dataset.theme = "light";
+  const c = document.createElement("canvas"), g = c.getContext("2d");
+  c.width = IMG_W * IMG_K; c.height = IMG_H * IMG_K;
+  try {
+    g.setTransform(IMG_K, 0, 0, IMG_K, 0, 0);
+    const cs = getComputedStyle(html), tok = (n) => cs.getPropertyValue(n).trim();
+    g.fillStyle = tok("--surface"); g.fillRect(0, 0, IMG_W, IMG_H);
+    // título: os objetos (o ativo primeiro) e a grandeza
+    const titulo = `${[...vis].sort((a, b) => b.ativo - a.ativo).map((s) => s.o.nome).join(", ")} · ${DESCRICAO[S.plotVar]}`;
+    g.font = "600 12px " + tok("--font-ui"); g.fillStyle = tok("--ink"); g.textAlign = "left"; g.textBaseline = "middle";
+    g.fillText(titulo, 12, 14);
+    g.translate(0, 26);
+    desenharCurvas(g, IMG_W, IMG_H - 26, vis, todas.length > 1, Infinity, null);
+  } finally {
+    if (antes === undefined) delete html.dataset.theme; else html.dataset.theme = antes;
+  }
+  const blob = await new Promise((ok) => c.toBlob(ok, "image/png"));
+  if (!blob) { toast("Não foi possível gerar a imagem do gráfico."); return; }
+  try {
+    await S.dl.save({ filename: `${baseName()}_grafico_${S.plotVar}.png`, data: blob });
+    toast("Imagem do gráfico salva");
+  } catch (e) {
+    const code = e && e.code;
+    if (code === "declined") return;
+    toast("Não foi possível salvar a imagem aqui.");
+  }
 }
 // coordenadas do ponto atual no cabeçalho do gráfico (pedido do autor, 05/12/2026: facilita a tomada de dados): t e a
 // grandeza do gráfico, com as casas da tabela; num quadro sem ponto, nada. A fonte tem LEIT_PX e diminui com o espaço
@@ -485,6 +551,7 @@ export async function exportarCsv(kind) {
   }
 }
 $("exportCsv").addEventListener("click", () => exportarCsv());
+$("exportGraf").addEventListener("click", () => exportarGrafico());
 document.querySelectorAll("input[name=fmt]").forEach((r) => r.addEventListener("change", () => { S.fmt = r.value; persist(); }));
 const NOME_FAMILIA = { pos: "posição", vel: "velocidade", acel: "aceleração", ang: "ângulos", rot: "rotação" };
 // rótulo curto de cada família no botão do seletor do gráfico

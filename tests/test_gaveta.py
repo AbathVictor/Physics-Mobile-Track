@@ -49,7 +49,7 @@ async def main():
                    "página inerte por baixo; o foco vai para o ✕")
         grupos = await pg.evaluate("[...document.querySelectorAll('#gavetaCorpo .grupo h3')].map((h) => h.textContent)")
         itens = await pg.evaluate("[...document.querySelectorAll('#gavetaCorpo .item')].map((b) => b.dataset.item || 'tema')")
-        R.conferir(grupos == ["Vídeo", "Dados", "Ferramentas"] and itens == ["camera", "galeria", "exemplo", "csvExcel", "csvIntl", "copiar", "diag", "tema", "ajuda", "sobre"],
+        R.conferir(grupos == ["Vídeo", "Dados", "Ferramentas"] and itens == ["camera", "galeria", "exemplo", "csvExcel", "csvIntl", "grafico", "copiar", "diag", "tema", "ajuda", "sobre"],
                    f"grupos e itens montados da lista ({grupos})")
         R.conferir(await pg.evaluate("['csvExcel', 'csvIntl', 'copiar'].every((i) => document.querySelector(`[data-item=${i}]`).disabled)"),
                    "sem pontos marcados: exportar e copiar desativados")

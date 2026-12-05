@@ -58,14 +58,15 @@ function iniciar() {
   if (window.claude && typeof window.claude.use === "function") {
     window.claude.use("downloads").then((dl) => {
       S.dl = dl || null;
-      if (!S.dl) { $("exportCsv").hidden = true; $("exportNote").textContent = "Exportar arquivo não está disponível nesta visualização. Use Copiar tabela e cole numa planilha ou num editor de texto."; }
+      if (!S.dl) { $("exportCsv").hidden = true; $("exportGraf").hidden = true; $("exportNote").textContent = "Exportar arquivo não está disponível nesta visualização. Use Copiar tabela e cole numa planilha ou num editor de texto."; }
       renderData();
-    }, () => { S.dl = null; $("exportCsv").hidden = true; });
+    }, () => { S.dl = null; $("exportCsv").hidden = true; $("exportGraf").hidden = true; });
   } else {
     // fora do claude.ai (GitHub Pages ou arquivo local) o navegador baixa o arquivo direto
     S.dl = {
       save: async ({ filename, data }) => {
-        const url = URL.createObjectURL(new Blob([data], { type: "text/csv;charset=utf-8" }));
+        // texto (CSV) ou um Blob pronto (a imagem do gráfico)
+        const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: "text/csv;charset=utf-8" }));
         const a = document.createElement("a");
         a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
