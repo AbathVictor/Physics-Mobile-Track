@@ -202,6 +202,22 @@ async def janela_do_grafico(pg, R):
                "no tamanho mínimo, o botão comparar ainda cabe no cabeçalho")
     R.conferir(await pg.evaluate("(() => { const c = document.getElementById('plot'); return Math.abs(c.width / c.getBoundingClientRect().width - Math.min(3, devicePixelRatio)) < 0.05; })()"),
                "o gráfico é redesenhado no tamanho novo")
+    # redimensionar não passa dos controles (pedido do autor, 06/12/2026): nem da coluna de etapas, nem da barra de play e quadros
+    await puxar("s", 0, 2000); await puxar("w", -2000, 0); await puxar("e", 2000, 0); await puxar("n", 0, -2000)
+    d = await pg.evaluate("""(() => { const j = document.getElementById('pMini').getBoundingClientRect(), b = document.getElementById('pBarra').getBoundingClientRect(), e = document.getElementById('etapas').getBoundingClientRect();
+      return [j.left - b.left, j.right - b.right, j.top - e.top, b.top - 8 - j.bottom]; })()""")
+    R.conferir(perto(d, [0, 0, 0, 0]), f"as bordas puxadas além param nos controles: na coluna de etapas, na borda direita, no topo e acima da barra de quadros ({[round(v, 1) for v in d]})")
+    # arrastada por cima da barra, a borda de baixo só volta
+    await puxar("e", -300, 0); await puxar("n", 0, 120)
+    x0, y0 = await cabecalho(pg)
+    await arrastar(pg, x0, y0, x0, y0 + 3000)
+    p0 = await ret(pg, "#pMini")
+    p1 = await puxar("s", 0, 100)
+    p2 = await puxar("s", 0, -30)
+    R.conferir(p0[1] + p0[3] > await pg.evaluate("document.getElementById('pBarra').getBoundingClientRect().top") and perto(p1, p0) and perto(p2, [p0[0], p0[1], p0[2], p0[3] - 30]),
+               "arrastada por cima da barra, a borda de baixo não avança mais, mas volta")
+    x0, y0 = await cabecalho(pg)
+    await arrastar(pg, x0, y0, x0, y0 - 150)
     x, y = await centro(pg, "#pMini .pj-se")
     await arrastar(pg, x, y, x + 120, y + 60)
     jr = await ret(pg, "#pMini")

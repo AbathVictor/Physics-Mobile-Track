@@ -6,7 +6,8 @@
  * cantos, e maximiza com o botão de maximizar no cabeçalho ou com um toque duplo (de novo, volta ao tamanho e ao lugar
  * de antes; o botão é de 05/12/2026, pedido do autor: só o toque duplo não era intuitivo para os usuários). Maximizada, ela ocupa
  * a área do vídeo que os controles flutuantes não cobrem: da coluna de etapas até a borda direita, do topo até a barra
- * de quadros. Play, ±1 e a barra de quadros continuam funcionando, e Marcar ponto, Rastrear e Parar continuam no painel
+ * de quadros. Redimensionada, a janela também não passa dessa área (06/12/2026); arrastada, ela pode passar por cima dos
+ * controles, mas nunca sai da tela. Play, ±1 e a barra de quadros continuam funcionando, e Marcar ponto, Rastrear e Parar continuam no painel
  * (desde 28/11/2026; antes flutuavam sobre o vídeo e sumiam com ele). Um toque sem arrastar no gráfico leva ao quadro do ponto mais perto, como fora da tela cheia, mas
  * só depois de TOQUE_DUPLO_MS: se vier um segundo toque nesse tempo, é um toque duplo e o quadro não muda. O lugar, o
  * tamanho e se está recolhida ficam guardados em localStorage ("va-grafico"), em frações da tela, fora do salvamento
@@ -164,6 +165,17 @@ $("pMiniRec").addEventListener("click", () => {
 });
 
 // ---------- arrastar, redimensionar e toque duplo ----------
+/**
+ * Até onde as bordas da janela podem ir ao redimensionar: a área da janela maximizada, que não passa da coluna de
+ * etapas nem da barra de play e quadros (pedido do autor, 06/12/2026). Uma borda que já estava além (a janela foi
+ * arrastada por cima dos controles) só pode voltar, nunca avançar mais.
+ * @param {DOMRect} r Retângulo da janela no começo do gesto.
+ * @returns {{esq: number, topo: number, dir: number, base: number}} Limites em px.
+ */
+function limites(r) {
+  const a = areaMax();
+  return { esq: Math.min(a.x, r.left), topo: Math.min(a.y, r.top), dir: Math.max(a.x + a.w, r.right), base: Math.max(a.y + a.h, r.bottom) };
+}
 let gesto = null, toqueAnterior = null, pendente = 0, semClique = 0;
 jan.addEventListener("pointerdown", (e) => {
   if (!emC() || gesto || e.button > 0) return;
@@ -176,7 +188,7 @@ jan.addEventListener("pointerdown", (e) => {
   toqueAnterior = null;
   const r = jan.getBoundingClientRect();
   gesto = { id: e.pointerId, borda, botao, duplo, ativo: !!borda, sx: e.clientX, sy: e.clientY,
-    r: { l: r.left, t: r.top, w: r.width, h: r.height }, grafico: !!e.target.closest("#plot") };
+    r: { l: r.left, t: r.top, w: r.width, h: r.height }, grafico: !!e.target.closest("#plot"), lim: borda ? limites(r) : null };
   // nas bordas o redimensionamento começa já; no resto, só depois de o dedo andar LIMIAR px (antes disso é um toque)
   if (borda) { try { jan.setPointerCapture(e.pointerId); } catch {} e.preventDefault(); }
 });
@@ -190,14 +202,14 @@ jan.addEventListener("pointermove", (e) => {
     g.ativo = true;
     try { jan.setPointerCapture(e.pointerId); } catch {}
   }
-  const W = innerWidth, H = innerHeight, r = g.r, b = g.borda;
+  const W = innerWidth, H = innerHeight, r = g.r, b = g.borda, L = g.lim;
   if (!b) { estilo(clampF(r.l + dx, MARGEM, W - r.w - MARGEM), clampF(r.t + dy, MARGEM, H - r.h - MARGEM), r.w, fechado ? null : r.h); return; }
   let l = r.l, t = r.t, w = r.w, h = r.h;
-  if (b.includes("e")) w = clampF(r.w + dx, MIN_W, W - MARGEM - r.l);
-  if (b.includes("w")) { l = clampF(r.l + dx, MARGEM, r.l + r.w - MIN_W); w = r.l + r.w - l; }
+  if (b.includes("e")) w = clampF(r.w + dx, MIN_W, L.dir - r.l);
+  if (b.includes("w")) { l = clampF(r.l + dx, L.esq, r.l + r.w - MIN_W); w = r.l + r.w - l; }
   if (!fechado) {
-    if (b.includes("s")) h = clampF(r.h + dy, MIN_H, H - MARGEM - r.t);
-    if (b.includes("n")) { t = clampF(r.t + dy, MARGEM, r.t + r.h - MIN_H); h = r.t + r.h - t; }
+    if (b.includes("s")) h = clampF(r.h + dy, MIN_H, L.base - r.t);
+    if (b.includes("n")) { t = clampF(r.t + dy, L.topo, r.t + r.h - MIN_H); h = r.t + r.h - t; }
   }
   estilo(l, t, w, fechado ? null : h);
 });
