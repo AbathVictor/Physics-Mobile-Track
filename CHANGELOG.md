@@ -74,6 +74,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   (such as g = 980) and functions of the computed quantities (such as E = K + m*g*y), with Tracker's expression rules
   and an optional unit. A row of buttons inserts quantities, operators and functions into the expression. Each
   function applies to every object and shows up in the graph, the table and the exports.
+- In full screen, the video can be dragged out from under the floating controls (the play and frame bar, the steps
+  column and the top-corner buttons), also without zoom, so whatever sits under them can be marked.
 - Long numbers are shortened: a value with more than 6 digits, counting the decimals, shows as 4,12346·10⁶ in the
   table, the graph's scale, the current point's coordinates and the *Definir* step. The scale uses one power of ten
   for all its numbers, and the graph's left margin widens so they never sit under the axis-name button. Exports keep
@@ -121,6 +123,9 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 
 ### Fixed
 
+- In landscape, the phone keyboard no longer covers the field being edited in the step panels (it hid the new field
+  of *+ parâmetro*): the panel scrolls the field to just above the keyboard. In *Definir*, the row of insert buttons
+  shrinks to one line while the keyboard is open, with a button that switches between groups.
 - During playback in the Marking step, the crosshair now follows the marked points instead of staying on the frame
   where playback started.
 - *Apagar as marcações* turns *Marcar a massa* back on, since the active mass is left with no points.

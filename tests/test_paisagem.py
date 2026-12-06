@@ -649,6 +649,26 @@ async def main():
         R.conferir(await pg.evaluate("__va.ativo") == 1 and await dentro(pg, "#tblWrap"), "troca de objeto com a tabela aberta")
         await escolher(pg, "[data-obj='0']")
         await pg.click("#pFechaPainel"); await pg.wait_for_timeout(260)
+        # o que fica sob a barra de controles (pedido do autor, 06/12/2026): sem zoom, o arrasto leva o vídeo para cima o
+        # quanto a barra cobre, e a borda de baixo do vídeo aparece acima dela
+        await pg.evaluate("import('./js/desenho.js').then((m) => { m.resetView(); m.render(); })")
+        p0 = await pg.evaluate("""(() => { const cv = document.getElementById('cv'), r = cv.getBoundingClientRect();
+          for (let fy = 0.5; fy < 0.9; fy += 0.05) for (let fx = 0.3; fx < 0.9; fx += 0.05) { const x = r.left + r.width * fx, y = r.top + r.height * fy;
+            if (document.elementFromPoint(x, y) === cv) return [x, y]; } return null; })()""")
+        await arrastar(pg, p0[0], p0[1], p0[0], p0[1] - 200)
+        await pg.wait_for_timeout(100)
+        b = await pg.evaluate("""(() => { const c = document.getElementById('cv').getBoundingClientRect(), v = __va.view, k = v.z * c.width / __va.dispW;
+          return { z: v.z, vy: v.vy, base: c.top + (__va.dispH - v.vy) * k, barra: document.getElementById('pBarra').getBoundingClientRect().top }; })()""")
+        R.conferir(b["z"] == 1 and b["vy"] > 0 and b["barra"] - 9 <= b["base"] <= b["barra"] - 7,
+                   f"tela cheia, sem zoom: o arrasto sobe o vídeo até a borda de baixo ficar logo acima da barra de controles ({b})")
+        await arrastar(pg, p0[0], p0[1] - 100, p0[0], p0[1] + 200)
+        await pg.wait_for_timeout(100)
+        t = await pg.evaluate("""(() => { const c = document.getElementById('cv').getBoundingClientRect(), v = __va.view, k = v.z * c.width / __va.dispW;
+          const to = document.getElementById('pTopo').getBoundingClientRect(), cobre = to.right > c.left && to.left < c.right;
+          return { vy: v.vy, topo: c.top - v.vy * k, limite: cobre ? Math.max(c.top, to.bottom + 8) : c.top }; })()""")
+        R.conferir(t["vy"] <= 0 and abs(t["topo"] - t["limite"]) < 1,
+                   f"e o arrasto para baixo para quando a borda de cima do vídeo passa dos botões do canto de cima ({t})")
+        await pg.evaluate("import('./js/desenho.js').then((m) => { m.resetView(); m.render(); })")
         await janela_do_grafico(pg, R)
         # na tela cheia, girar em pé e deitar de novo: o aviso cobre a página, e a tela cheia continua
         await pg.set_viewport_size(EM_PE)

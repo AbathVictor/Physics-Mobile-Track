@@ -228,6 +228,8 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .def-tb { display: flex; gap: 4px; overflow-x: auto; min-width: 0; padding-bottom: 2px; scrollbar-width: thin; }
 .def-tb button { flex: none; min-width: 34px; min-height: 34px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 0.9rem; }
 .def-tb button:active { background: var(--soft); }
+/* com o teclado aberto, uma linha só: o botão do grupo troca o grupo a cada toque */
+.def-gr { flex: none; min-height: 34px; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 6px; background: var(--soft); color: var(--soft-ink); font-size: 0.78rem; white-space: nowrap; }
 .eixo-def { margin-top: 6px; }
 .block h2 .objtag { margin-left: auto; display: inline-flex; align-items: center; font-family: var(--font-ui); letter-spacing: 0; text-transform: none; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
 input.num, select.sel { font-family: var(--font-mono); font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); width: 100%; min-width: 0; }

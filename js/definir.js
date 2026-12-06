@@ -15,6 +15,7 @@ import { FUNCOES, VARIAVEIS, atualizarDefinidas, erroNoNome, lerNumero, nomeNovo
 import { S } from "./estado.js";
 import { objAtivo } from "./objetos.js";
 import { renderPanels } from "./paineis.js";
+import { ajustarTeclado, registrarJunto } from "./teclado.js";
 import { $, esc, fmtCurto } from "./util.js";
 
 // botões que inserem: as grandezas (com o nome da tela; o texto inserido é o da expressão), operadores e funções
@@ -64,8 +65,8 @@ export function renderDefinir() {
       <div class="def-lin"><input class="def-nome" data-k="nome" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Nome da função ${esc(f.nome)}">
       <span class="def-ig">=</span><input class="def-expr" data-k="expr" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="ex.: K + m*g*y" aria-label="Expressão de ${esc(f.nome)}">
       <button type="button" class="btn ghost small del" data-del aria-label="Excluir a função ${esc(f.nome)}">✕</button></div>
-      <div class="def-lin2"><label class="def-un">unidade <input data-k="unid" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" placeholder="opcional" aria-label="Unidade de ${esc(f.nome)}"></label></div>
-      <p class="def-msg" aria-live="polite"></p></div>`).join("");
+      <p class="def-msg" aria-live="polite"></p>
+      <div class="def-lin2"><label class="def-un">unidade <input data-k="unid" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" placeholder="opcional" aria-label="Unidade de ${esc(f.nome)}"></label></div></div>`).join("");
   }
   // campos (menos o que está em edição), erros e o valor no quadro atual
   const o = objAtivo(), q = o && S.frames.length ? rows(o).find((r) => r.i === S.cur) : null;
@@ -101,7 +102,9 @@ export function renderDefinir() {
 const casas = (v) => v === 0 ? 0 : Math.max(0, Math.min(8, 3 - Math.floor(Math.log10(Math.abs(v)))));
 
 // ---------- fileira de botões que inserem na expressão ----------
-let exprAtual = null, selecao = [0, 0];
+// com o teclado do celular aberto, a fileira encolhe para uma linha, um grupo de botões por vez (compacto; grupo, que
+// começa nas grandezas, as que o teclado não tem)
+let exprAtual = null, selecao = [0, 0], compacto = false, grupo = 1;
 /**
  * Monta os botões que inserem na expressão: operadores; grandezas, parâmetros e as outras funções definidas; e as
  * funções do Tracker (com o parêntese aberto).
@@ -109,34 +112,47 @@ let exprAtual = null, selecao = [0, 0];
 function montarTeclas() {
   const fora = exprAtual?.closest("[data-f]") ? S.defs.funcs[+exprAtual.closest("[data-f]").dataset.f]?.nome : "";
   const b = (txt, rot, rotulo) => `<button type="button" data-ins="${esc(txt)}"${rotulo ? ` aria-label="${esc(rotulo)}"` : ""}>${rot}</button>`;
-  const linha = (titulo, h) => `<div class="def-tl"><span class="def-tt">${titulo}</span><span class="def-tb">${h}</span></div>`;
-  $("defTeclas").innerHTML = linha("", OPERADORES.map((o) => b(o === "−" ? "-" : o, o, o === "," ? "vírgula, separa os valores de uma função" : o === "." ? "ponto decimal" : "")).join(""))
-    + linha("grandezas", Object.keys(VARIAVEIS).map((n) => b(n, NOME_DE[n])).join(""))
-    + (S.defs.params.length || S.defs.funcs.length > 1 ? linha("definidas", [...S.defs.params.map((p) => p.nome), ...S.defs.funcs.map((f) => f.nome).filter((n) => n !== fora)]
-      .map((n) => b(n, esc(n))).join("")) : "")
-    + linha("funções", [...FUNCOES, "pi", "e"].map((f) => b(f === "pi" || f === "e" ? f : f + "(", f === "pi" ? "π" : f)).join(""));
+  const grupos = [
+    ["operadores", OPERADORES.map((o) => b(o === "−" ? "-" : o, o, o === "," ? "vírgula, separa os valores de uma função" : o === "." ? "ponto decimal" : "")).join("")],
+    ["grandezas", Object.keys(VARIAVEIS).map((n) => b(n, NOME_DE[n])).join("")],
+    ...(S.defs.params.length || S.defs.funcs.length > 1 ? [["definidas", [...S.defs.params.map((p) => p.nome), ...S.defs.funcs.map((f) => f.nome).filter((n) => n !== fora)]
+      .map((n) => b(n, esc(n))).join("")]] : []),
+    ["funções", [...FUNCOES, "pi", "e"].map((f) => b(f === "pi" || f === "e" ? f : f + "(", f === "pi" ? "π" : f)).join("")]];
+  const t = $("defTeclas");
+  t.classList.toggle("compacto", compacto);
+  if (compacto) {
+    // uma linha só: o botão do grupo (troca de grupo a cada toque) e os botões do grupo
+    grupo %= grupos.length;
+    const [titulo, h] = grupos[grupo];
+    t.innerHTML = `<div class="def-tl"><button type="button" class="def-gr" data-grupo aria-label="${titulo}; tocar para o próximo grupo">${titulo} ▸</button><span class="def-tb">${h}</span></div>`;
+    return;
+  }
+  t.innerHTML = grupos.map(([titulo, h], j) => `<div class="def-tl"><span class="def-tt">${j ? titulo : ""}</span><span class="def-tb">${h}</span></div>`).join("");
 }
 /**
- * Mostra os botões logo abaixo da função cuja expressão está em edição.
+ * Mostra os botões logo abaixo da expressão em edição.
  * @param {HTMLInputElement} inp O campo da expressão.
  */
 function mostrarTeclas(inp) {
   exprAtual = inp;
   const t = $("defTeclas");
   montarTeclas();
-  inp.closest(".def-item").append(t);
+  // logo abaixo da linha da expressão (acima do erro ou valor e da unidade): com o teclado aberto, sobra pouco espaço
+  inp.closest(".def-lin").after(t);
   t.hidden = false;
   verTeclas();
 }
 /**
- * Rola o painel para que a expressão e os botões fiquem à vista (no celular, o teclado ocupa boa parte da tela).
+ * Rola o painel para que a expressão e os botões fiquem à vista, acima do teclado do celular (teclado.js).
  */
-function verTeclas() {
-  const t = $("defTeclas");
-  if (!t.hidden) requestAnimationFrame(() => t.scrollIntoView({ block: "nearest" }));
-}
-// o teclado do celular abre e fecha depois do foco: a área visível muda de tamanho
-window.visualViewport?.addEventListener("resize", verTeclas);
+function verTeclas() { requestAnimationFrame(ajustarTeclado); }
+// com a expressão em foco, os botões que inserem aparecem junto dela, acima do teclado; com o teclado aberto, numa
+// linha só (deitado, sobram uns 120 px de painel acima do teclado: não cabem a expressão e as quatro linhas)
+registrarJunto((el, teclado) => {
+  if (el !== exprAtual || $("defTeclas").hidden) return [];
+  if (compacto !== teclado > 0) { compacto = teclado > 0; montarTeclas(); }
+  return [$("defTeclas")];
+});
 document.addEventListener("focusin", (e) => {
   const t = e.target;
   if (t.classList?.contains("def-expr")) mostrarTeclas(t);
@@ -151,6 +167,7 @@ for (const ev of ["keyup", "select", "input", "click", "blur"]) {
 // o toque num botão não tira o foco do campo (onde o navegador deixa) e insere no lugar do cursor
 $("defTeclas").addEventListener("mousedown", (e) => e.preventDefault());
 $("defTeclas").addEventListener("click", (e) => {
+  if (e.target.closest("[data-grupo]")) { grupo++; montarTeclas(); exprAtual?.focus({ preventScroll: true }); return; }
   const b = e.target.closest("[data-ins]"), inp = exprAtual;
   if (!b || !inp || !inp.isConnected) return;
   inp.focus({ preventScroll: true });

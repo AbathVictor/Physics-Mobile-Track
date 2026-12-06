@@ -60,13 +60,35 @@ export const maxZoom = () => Math.max(1, Math.min(40, 12 * S.dispW / Math.max(1,
  */
 export const viewK = () => S.view.z * cssW / S.dispW;
 /**
- * Mantém a vista dentro do vídeo: aumento entre 1 e o máximo, região visível sem passar das bordas.
+ * Na tela cheia, quanto os controles flutuantes cobrem de cada borda do vídeo, em px de tela: a coluna de etapas à
+ * esquerda, a barra de play e quadros embaixo e os botões do canto de cima (com 8 px de folga). Fora dela, nada.
+ * @returns {{esq: number, topo: number, base: number}} O quanto cada borda fica coberta.
+ */
+function cobertoNaTelaCheia() {
+  const zero = { esq: 0, topo: 0, base: 0 };
+  if (!document.body.classList.contains("pais-c") || !cv.isConnected) return zero;
+  const c = cv.getBoundingClientRect(), r = (sel) => document.querySelector(sel)?.getBoundingClientRect();
+  const et = r(".etapas"), ba = r(".pbarra"), to = r(".ptopo");
+  // só conta o controle que fica por cima do vídeo (na mesma faixa)
+  const sobre = (b, horiz) => b && b.width > 0 && (horiz ? b.right > c.left && b.left < c.right : b.bottom > c.top && b.top < c.bottom);
+  return {
+    esq: sobre(et, false) ? Math.max(0, et.right + 8 - c.left) : 0,
+    topo: sobre(to, true) ? Math.max(0, to.bottom + 8 - c.top) : 0,
+    base: sobre(ba, true) ? Math.max(0, c.bottom - (ba.top - 8)) : 0,
+  };
+}
+/**
+ * Mantém a vista dentro do vídeo: aumento entre 1 e o máximo, região visível sem passar das bordas. Na tela cheia, a
+ * vista pode passar das bordas o quanto os controles flutuantes cobrem (pedido do autor, 06/12/2026: o que fica sob a
+ * barra de play e quadros não dava para marcar); o arrasto de um dedo tira o vídeo de baixo deles, também sem zoom.
  */
 export function clampView() {
   const v = S.view;
   v.z = clampF(v.z, 1, maxZoom());
-  v.vx = clampF(v.vx, 0, Math.max(0, S.dispW - S.dispW / v.z));
-  v.vy = clampF(v.vy, 0, Math.max(0, S.dispH - S.dispH / v.z));
+  // (sem o tamanho do vídeo na tela ainda, k é 0: sem folga)
+  const k = viewK(), f = cobertoNaTelaCheia(), px = (d) => k > 0 ? d / k : 0;
+  v.vx = clampF(v.vx, -px(f.esq), Math.max(0, S.dispW - S.dispW / v.z));
+  v.vy = clampF(v.vy, -px(f.topo), Math.max(0, S.dispH - S.dispH / v.z) + px(f.base));
 }
 /**
  * Volta à vista sem zoom.
@@ -142,8 +164,12 @@ function drawMain() {
     const sc = src.width / S.dispW;
     g.imageSmoothingEnabled = !(k * dpr / sc > 2.5);
     g.imageSmoothingQuality = "high";
-    try { g.drawImage(src, v.vx * sc, v.vy * sc, (S.dispW / v.z) * sc, (S.dispH / v.z) * sc, 0, 0, cssW, cssH); }
-    catch { if (src === S.lastBmp) S.lastBmp = null; }
+    // a vista pode passar das bordas do vídeo (tela cheia, clampView): desenha só a parte que existe, no lugar dela
+    const x0 = Math.max(0, v.vx), y0 = Math.max(0, v.vy), x1 = Math.min(S.dispW, v.vx + S.dispW / v.z), y1 = Math.min(S.dispH, v.vy + S.dispH / v.z);
+    if (x1 > x0 && y1 > y0) {
+      try { g.drawImage(src, x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, (x0 - v.vx) * k, (y0 - v.vy) * k, (x1 - x0) * k, (y1 - y0) * k); }
+      catch { if (src === S.lastBmp) S.lastBmp = null; }
+    }
   }
   drawOverlays(g, { k, ox: -v.vx * k, oy: -v.vy * k });
   if (S.naPrevia) label(g, "prévia", cssW / 2, 20, "#fff");

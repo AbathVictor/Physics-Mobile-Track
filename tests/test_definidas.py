@@ -2,7 +2,8 @@
 """Grandezas definidas pelo usuário (o "Define…" do Tracker; etapa E4b): no passo 5, Definir, criar um parâmetro e uma
 função com os botões que inserem na expressão, mudar nomes (recusando os repetidos e os de grandezas), conferir os
 valores (E = K + m*g*y), o erro de uma expressão, a função no seletor do gráfico, nas listas dos eixos (com
-"Definir…"), na tabela e no CSV, o salvamento ao recarregar e a exclusão em dois toques.
+"Definir…"), na tabela e no CSV, o salvamento ao recarregar e a exclusão em dois toques. Deitado, com o teclado do
+celular simulado (a área visível, visualViewport, encolhe), o campo novo e os botões que inserem ficam acima dele.
 
 Usa o vídeo de exemplo (massa A de 250 g e escala de 30 cm já definidas).
 Uso:  python tests/test_definidas.py
@@ -23,6 +24,59 @@ async def renderizar(pg):
 async def mudar_nome(pg, sel, nome):
     await pg.fill(sel, nome)
     await pg.evaluate("s => document.querySelector(s).dispatchEvent(new Event('change', { bubbles: true }))", sel)
+
+
+# teclado do celular simulado: a área visível (visualViewport) acaba window.__kb px acima do fim da tela
+TECLADO = """(() => { const alvo = new EventTarget(); window.__kb = 0;
+  Object.defineProperty(alvo, 'height', { get: () => document.documentElement.clientHeight - window.__kb });
+  Object.defineProperty(alvo, 'offsetTop', { get: () => 0 });
+  Object.defineProperty(alvo, 'width', { get: () => document.documentElement.clientWidth });
+  Object.defineProperty(alvo, 'scale', { get: () => 1 });
+  Object.defineProperty(window, 'visualViewport', { get: () => alvo, configurable: true }); })()"""
+VISIVEL = """(sels) => { const base = document.documentElement.clientHeight - window.__kb, p = document.getElementById('pParam').getBoundingClientRect();
+  return sels.map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return r.top >= p.top - 1 && r.bottom <= base + 1; }); }"""
+
+
+async def teclado(p, R):
+    nav, ctx, pg, erros = await abrir(p, retrato=False)
+    await pg.set_viewport_size({"width": 915, "height": 412})
+    await ctx.add_init_script(TECLADO)
+    await pg.reload()
+    await pg.wait_for_function("__va.frames.length === 120 && __va.low.has(0)", timeout=30000)
+    await pg.click('#etapas [data-etapa="massas"]')
+    await pg.wait_for_timeout(300)
+
+    async def abrir_teclado():
+        await pg.evaluate("window.__kb = 230; visualViewport.dispatchEvent(new Event('resize'))")
+        await pg.wait_for_timeout(100)
+
+    await pg.click("#defParamAdd")
+    await abrir_teclado()
+    v = await pg.evaluate(VISIVEL, ["#defParams [data-p='0'] .def-nome"])
+    R.conferir(all(v), "deitado, + parâmetro com o teclado aberto: o campo do nome fica acima do teclado")
+    await pg.evaluate("window.__kb = 0; document.activeElement.blur(); visualViewport.dispatchEvent(new Event('resize'))")
+    await pg.wait_for_timeout(100)
+    R.conferir(await pg.evaluate("document.getElementById('pParam').style.paddingBottom === ''"), "teclado fechado: o painel volta ao normal")
+    await pg.click("#defFuncAdd")
+    await abrir_teclado()
+    v = await pg.evaluate(VISIVEL, ["#defFuncs [data-f='0'] .def-expr", "#defTeclas"])
+    R.conferir(all(v), f"+ função com o teclado aberto: a expressão e os botões que inserem acima dele ({v})")
+    R.conferir(await pg.evaluate("document.querySelectorAll('#defTeclas .def-tl').length === 1 && document.querySelector('#defTeclas [data-grupo]').textContent.startsWith('grandezas')"),
+               "com o teclado aberto, os botões numa linha só, começando pelas grandezas")
+    await pg.click("#defTeclas [data-grupo]")
+    R.conferir(await pg.evaluate("document.querySelector('#defTeclas [data-grupo]').textContent.startsWith('definidas') && document.activeElement.classList.contains('def-expr')"),
+               "o botão do grupo troca para o próximo (definidas: o parâmetro c) e o cursor continua na expressão")
+    for _ in range(3):   # funções, operadores e de volta às grandezas
+        await pg.click("#defTeclas [data-grupo]")
+    await pg.click("#defTeclas [data-ins='x']")
+    await pg.wait_for_timeout(100)
+    R.conferir(await pg.input_value("#defFuncs [data-f='0'] .def-expr") == "x" and all(await pg.evaluate(VISIVEL, ["#defFuncs [data-f='0'] .def-expr"])),
+               "um toque num botão insere e a expressão continua à vista")
+    await pg.evaluate("window.__kb = 0; visualViewport.dispatchEvent(new Event('resize'))")
+    await pg.wait_for_timeout(100)
+    R.conferir(await pg.evaluate("document.querySelectorAll('#defTeclas .def-tl').length >= 3"), "teclado fechado: os botões voltam às linhas de cada grupo")
+    R.conferir(not erros, "deitado, sem erros de JavaScript " + "; ".join(erros[:3]))
+    await nav.close()
 
 
 async def main():
@@ -142,6 +196,9 @@ async def main():
 
         R.conferir(not erros, "sem erros de JavaScript " + "; ".join(erros[:3]))
         await nav.close()
+
+        print("teclado do celular, deitado")
+        await teclado(p, R)
     R.encerrar()
 
 

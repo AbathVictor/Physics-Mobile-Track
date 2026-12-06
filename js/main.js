@@ -35,6 +35,7 @@ import "./ajudapasso.js";
 import "./barra.js";
 import "./janela.js";
 import "./paisagem.js";
+import "./teclado.js";
 import { sampleFile } from "./arquivos.js";
 import { drawPlot, renderData } from "./dados.js";
 import { readOV, render } from "./desenho.js";
