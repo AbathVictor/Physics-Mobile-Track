@@ -465,7 +465,7 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   gráfico, tabela, exportar e copiar; especificação nas linhas "Grandezas", "Tabela e gráfico", "Saída" e "Estrutura
   do CSV").
 - ~~Rastro curto no vídeo~~ (pedido do autor em 22/11/2026, feito em 23/11/2026; especificação na linha "Rastro").
-- **FEITO, falta o teste do autor no celular da D: vetores no vídeo** (plano aprovado pelo autor em 28/11/2026; pesquisado no `PointMass`, `VectorStep`
+- ~~Vetores no vídeo~~ (feito; a D, soma de vetores, conferido pelo autor no celular em 06/12/2026) (plano aprovado pelo autor em 28/11/2026; pesquisado no `PointMass`, `VectorStep`
   e `TToolBar` do Tracker). Etapas, um commit cada, com teste do autor no celular depois da B e da C:
   - ~~A. botão "?" nas instruções da etapa Marcar~~ (feito; linha "Instruções dos passos");
   - ~~B. vetores~~ (feito em 28/11/2026; linha "Vetores");
@@ -478,9 +478,9 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   - ~~C. arrastar~~ (feito em 29/11/2026, na própria etapa Marcar com "marcar a massa" desligado; linha "Vetores").
     Testada pelo autor no celular em 29/11/2026: aprovada, com o pedido de "marcar a massa" vir ligado só quando a
     massa ativa não tem pontos (feito junto com a D; linha "Ferramentas no painel").
-  - ~~D. soma de vetores~~ (feito em 29/11/2026, como o Vector Sum do Tracker; linha "Vetores"). **Falta o teste do
-    autor no celular**: se as parcelas finas e a resultante grossa se distinguem bem (na velocidade, todas brancas) e
-    se o toque pega a resultante quando ela cruza outra seta.
+  - ~~D. soma de vetores~~ (feito em 29/11/2026, como o Vector Sum do Tracker; linha "Vetores"). Conferida e validada pelo
+    autor no celular em 06/12/2026 (parcelas finas e resultante grossa, e o toque na resultante quando ela cruza outra
+    seta).
   - Correções depois do teste do autor (29/11/2026): a regra do "marcar a massa" não valia ao trocar a massa ativa
     dentro da Marcar (só ao entrar nela); no play, a mira ficava parada no quadro onde o play começou (só os saltos
     passavam por `show`; agora `miraNoPonto` em `navegacao.js` vale para os dois); e, a pedido do autor, o **círculo
@@ -733,7 +733,7 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
         imagem do lugar 5 % → 98 % do tempo, quadro exato depois de soltar 1,39 s → 0,03 s, play 66 de 121 quadros →
         todos em velocidade real; 4K 30 q/s com decodificação por software, arrasto 5 % → 100 %, depois de soltar
         2,89 s → 0,68 s, play 11 de 121 quadros → todos a 86 % da velocidade real.
-     2. ~~Memória~~ (feito em 21/11/2026; falta o autor testar no celular; armadilhas 6 e 23): a baixa resolução
+     2. ~~Memória~~ (feito em 21/11/2026; armadilhas 6 e 23): a baixa resolução
         só guarda a janela, num limite pela memória do aparelho; a cheia, só o quadro atual e o próximo da marcação;
         num vídeo de até 960 px, sem a segunda cópia idêntica; um decodificador só no rastreamento, lendo amostra por
         amostra; memória devolvida com o aplicativo em segundo plano. No vídeo do autor, com a leitura lenta simulada:
@@ -762,11 +762,11 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
      3, 5 e 6. ~~paisagem A, variação B e tela cheia C~~ (feitas juntas: as três dividem o mesmo módulo);
      4. ~~lupa da escala e desenho juntado num quadro de tela~~ (feito). Todas as etapas do plano estão feitas; falta
      o autor conferir no celular.
-     Depois: ~~janela do gráfico na tela cheia~~ (feita em 15/11/2026; falta conferir no celular). Em seguida, pedido
+     Depois: ~~janela do gráfico na tela cheia~~ (feita em 15/11/2026; conferida pelo autor no celular em 06/12/2026). Em seguida, pedido
      pelo autor em 15/11/2026: **limpar a poluição visual**, começando pela escolha das massas perto do gráfico:
-     ~~gaveta dos objetos deitado~~ (feita em 15/11/2026; falta conferir no celular); ~~sem ✓ nas etapas~~ (feito
+     ~~gaveta dos objetos deitado~~ (feita em 15/11/2026; conferida pelo autor no celular em 06/12/2026); ~~sem ✓ nas etapas~~ (feito
      em 16/11/2026). Outros pontos da limpeza: a combinar com o autor. Também em 16/11/2026, por hora: ~~app
-     instalável que abre deitado~~ (falta conferir a instalação no celular). Em 21/11/2026, por hora: ~~só deitado~~ (aviso "Gire o celular" em pé) e ~~abrir em tela cheia~~ (app em `display: fullscreen`); falta conferir no celular. Em aberto, para o autor decidir
+     instalável que abre deitado~~ (instalação conferida pelo autor no celular em 06/12/2026). Em 21/11/2026, por hora: ~~só deitado~~ (aviso "Gire o celular" em pé) e ~~abrir em tela cheia~~ (app em `display: fullscreen`); conferidos pelo autor no celular em 06/12/2026. Em aberto, para o autor decidir
      (debug de 16/11/2026): ~~com a janela do gráfico maximizada durante um rastreamento, o botão Parar some junto
      com o rodapé~~ (resolvido em 28/11/2026: Parar fica no painel, que abre pelo botão do canto de cima mesmo com o
      gráfico maximizado).
