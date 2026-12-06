@@ -69,7 +69,6 @@ export function renderDefinir() {
       <div class="def-lin2"><label class="def-un">unidade <input data-k="unid" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" maxlength="20" placeholder="opcional" aria-label="Unidade de ${esc(f.nome)}"></label></div></div>`).join("");
   }
   // campos (menos o que está em edição), erros e o valor no quadro atual
-  const o = objAtivo(), q = o && S.frames.length ? rows(o).find((r) => r.i === S.cur) : null;
   S.defs.params.forEach((p, i) => {
     const el = $("defParams").querySelector(`[data-p="${i}"]`);
     for (const inp of el.querySelectorAll("input[data-k]")) {
@@ -81,25 +80,45 @@ export function renderDefinir() {
     for (const inp of el.querySelectorAll("input[data-k]")) {
       if (document.activeElement !== inp && !(inp.dataset.k === "nome" && inp.classList.contains("bad"))) inp.value = f[inp.dataset.k] ?? "";
     }
-    const msg = el.querySelector(".def-msg"), erro = prep.erros.get(f.nome);
-    if (msg.dataset.nome) return;   // aviso de nome inválido, até o próximo toque
-    const v = q ? q["d_" + f.nome] : NaN;
-    msg.className = "def-msg" + (erro ? " bad" : "");
-    msg.textContent = erro ? erro
-      : !o ? "" : Number.isFinite(v) ? `${o.nome}, quadro ${S.cur}: ${(f.unid ? `${fmtCurto(v, casas(v))} ${f.unid}` : fmtCurto(v, casas(v)))}`
-      : `${o.nome}, quadro ${S.cur}: sem valor neste quadro`;
-    el.querySelector(".def-expr").classList.toggle("bad", !!erro);
   });
+  mensagens(prep);
   $("defFuncs").previousElementSibling.hidden = !S.defs.funcs.length;
   $("defParams").previousElementSibling.hidden = !S.defs.params.length;
   if (!$("defTeclas").hidden) montarTeclas();
 }
 /**
+ * Abaixo de cada função: o erro da expressão, em vermelho, ou o valor no quadro atual do objeto ativo (menos onde há
+ * um aviso de nome inválido, que fica até o próximo toque).
+ * @param {{erros: Map<string, string>}} prep O que atualizarDefinidas devolveu.
+ */
+function mensagens(prep) {
+  const o = objAtivo(), q = o && S.frames.length && S.defs.funcs.length ? rows(o).find((r) => r.i === S.cur) : null;
+  S.defs.funcs.forEach((f, i) => {
+    const el = $("defFuncs").querySelector(`[data-f="${i}"]`);
+    if (!el) return;
+    const msg = el.querySelector(".def-msg"), erro = prep.erros.get(f.nome);
+    el.querySelector(".def-expr").classList.toggle("bad", !!erro);
+    if (msg.dataset.nome) return;
+    const v = q ? q["d_" + f.nome] : NaN;
+    msg.className = "def-msg" + (erro ? " bad" : "");
+    msg.textContent = erro ? erro
+      : !o ? "" : Number.isFinite(v) ? `${o.nome}, quadro ${S.cur}: ${(f.unid ? `${fmtCurto(v, casas(v))} ${f.unid}` : fmtCurto(v, casas(v)))}`
+      : `${o.nome}, quadro ${S.cur}: sem valor neste quadro`;
+  });
+}
+/**
+ * Ao trocar de quadro (também no play): atualiza o valor abaixo de cada função, se houver funções (antes, o valor ficava
+ * no quadro em que o painel foi montado). Também com o passo Definir escondido, para ele já abrir certo.
+ */
+export function definirNoQuadro() {
+  if (S.defs.funcs.length) mensagens(atualizarDefinidas(S.defs));
+}
+/**
  * Casas decimais para mostrar um valor com 4 algarismos significativos.
  * @param {number} v O valor.
- * @returns {number} Casas decimais (de 0 a 8).
+ * @returns {number} Casas decimais (de 0 a 20; um valor muito pequeno vai para a forma curta, sem virar zero).
  */
-const casas = (v) => v === 0 ? 0 : Math.max(0, Math.min(8, 3 - Math.floor(Math.log10(Math.abs(v)))));
+const casas = (v) => v === 0 ? 0 : Math.max(0, Math.min(20, 3 - Math.floor(Math.log10(Math.abs(v)))));
 
 // ---------- fileira de botões que inserem na expressão ----------
 // com o teclado do celular aberto, a fileira encolhe para uma linha, um grupo de botões por vez (compacto; grupo, que

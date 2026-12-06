@@ -75,6 +75,16 @@ async def teclado(p, R):
     await pg.evaluate("window.__kb = 0; visualViewport.dispatchEvent(new Event('resize'))")
     await pg.wait_for_timeout(100)
     R.conferir(await pg.evaluate("document.querySelectorAll('#defTeclas .def-tl').length >= 3"), "teclado fechado: os botões voltam às linhas de cada grupo")
+    # um campo que já está à vista acima do teclado (a massa, na gaveta dos objetos) não mexe em nada
+    await pg.click("#pObjBtn")
+    await pg.wait_for_timeout(300)
+    await pg.evaluate("document.getElementById('maVal').focus()")
+    h0 = await pg.evaluate("document.getElementById('pObjsCorpo').getBoundingClientRect().height")
+    await abrir_teclado()
+    R.conferir(await pg.evaluate("document.getElementById('pObjsCorpo').style.paddingBottom === ''")
+               and abs(await pg.evaluate("document.getElementById('pObjsCorpo').getBoundingClientRect().height") - h0) < 1
+               and all(await pg.evaluate(VISIVEL.replace("'pParam'", "'pObjsCorpo'"), ["#maVal"])),
+               "a massa na gaveta dos objetos, já à vista acima do teclado: a gaveta não muda")
     R.conferir(not erros, "deitado, sem erros de JavaScript " + "; ".join(erros[:3]))
     await nav.close()
 
@@ -193,6 +203,30 @@ async def main():
         R.conferir(await pg.evaluate("__va.defs.funcs.length === 1 && __va.plotVar === 'y' && !__va.expGr.includes('d_Em')")
                    and "não conheço \"Em\"" in await pg.inner_text("#defFuncs [data-f='0'] .def-msg"),
                    "o segundo exclui: o gráfico volta a y, sai do exportar, e f, que usava Em, avisa")
+
+        print("casos-limite")
+        expr0 = "#defFuncs [data-f='0'] .def-expr"
+        await pg.fill(expr0, "frame")
+        await pg.evaluate("import('./js/navegacao.js').then((m) => m.show(7))")
+        await pg.wait_for_timeout(100)
+        R.conferir("quadro 7: 7" in await pg.inner_text("#defFuncs [data-f='0'] .def-msg"), "o valor abaixo da função acompanha o quadro atual")
+        await pg.fill(expr0, "1e-9*frame")
+        await pg.evaluate("__va.plotVar = 'd_f'")
+        await renderizar(pg)
+        cel = await pg.inner_text("#table tbody tr[data-i='5'] td[data-c=d_f]")
+        R.conferir(cel == "5,00·10⁻⁹", f"um valor muito pequeno não vira zero na tabela, com os algarismos da coluna ({cel})")
+        # valores grandes que só diferem no último algarismo: a escala não pode travar o aplicativo
+        # (com tempo limite: se travar, o teste falha em vez de ficar parado)
+        try:
+            await asyncio.wait_for(pg.fill(expr0, "1e6 + frame*2e-12"), 15)
+            await asyncio.wait_for(pg.evaluate("import('./js/dados.js').then((d) => { d.drawPlot(); return true; })"), 10)
+            ok = await pg.evaluate("document.getElementById('plotEmpty').hidden")
+        except asyncio.TimeoutError:
+            ok = False
+            await nav.close()
+            R.conferir(False, "o gráfico travou: os testes seguintes deste arquivo não rodaram")
+            R.encerrar()
+        R.conferir(ok, "valores grandes que diferem só no último algarismo: o gráfico desenha, sem travar")
 
         R.conferir(not erros, "sem erros de JavaScript " + "; ".join(erros[:3]))
         await nav.close()

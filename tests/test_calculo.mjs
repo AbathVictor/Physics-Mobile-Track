@@ -324,6 +324,13 @@ console.log("grandezas definidas pelo usuário (\"Define…\", as regras do leit
   conferir(JSON.stringify(salvas) === JSON.stringify({ funcs: [{ nome: "E", expr: "K + m*g*y", unid: "J" }, { nome: "F", expr: "x +", unid: "" }], params: [{ nome: "g", valor: 9.8 }] })
     && JSON.stringify(conferirSalvas(null)) === JSON.stringify({ funcs: [], params: [] }),
     "salvamento: ficam os nomes válidos e sem repetir; a expressão com erro também (o usuário a corrige)");
+  conferir(Number.isNaN(val("if(vx > 0, 1, -1)")) && val("if(vx > 0, 1, -1)", { vx: 2 }) === 1 && Number.isNaN(val("vx > 0 & 1"))
+    && val("0 & vx") === 0 && val("1 | vx") === 1 && Number.isNaN(val("1 & vx")) && val("1 & 2") === 1 && val("0 | 0") === 0,
+    "condição sem valor (vx no primeiro quadro): o if e o & | ficam sem valor, a não ser que o primeiro lado já decida");
+  const herdados = preparar({ params: [{ nome: "constructor", valor: 2 }, { nome: "toString", valor: 3 }], funcs: [{ nome: "valueOf", expr: "constructor*toString" }, { nome: "h", expr: "hasOwnProperty + 1" }, { nome: "__proto__", expr: "valueOf + 1" }] });
+  conferir(["constructor", "toString", "valueOf", "__proto__"].every((n) => erroNoNome(n) === "") && calcular(herdados, {}).valueOf === 6 && calcular(herdados, {}).__proto__ === 7
+    && herdados.erros.get("h") === 'não conheço "hasOwnProperty"' && (() => { try { compilar("constructor(2)"); return false; } catch (e) { return e.message.includes("não existe a função"); } })(),
+    "nomes que o JavaScript já tem nos objetos (constructor, toString…) valem como qualquer outro");
   conferir(Object.values(VARIAVEIS).filter((k) => !["t", "m", "step", "frame"].includes(k)).sort().join() === [...GRANDEZAS].sort().join(),
     "todas as grandezas podem entrar numa expressão (mais t, m, step e frame)");
 }

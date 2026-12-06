@@ -7,6 +7,7 @@
 import { clampI } from "./analise.js";
 import { atualizarBarra } from "./barra.js";
 import { renderTableCursor } from "./dados.js";
+import { definirNoQuadro } from "./definir.js";
 import { render } from "./desenho.js";
 import { S } from "./estado.js";
 import { deletePoint, markPoint } from "./ferramentas.js";
@@ -41,10 +42,10 @@ function miraNoPonto() {
 }
 /**
  * Atualiza tudo o que acompanha o quadro atual: o vídeo com as marcas, a linha da tabela (destacada e à vista), o
- * ponto do gráfico e o indicador da barra de quadros. O play passa por aqui também (antes só redesenhava o vídeo, e o
+ * ponto do gráfico, o indicador da barra de quadros e o valor das funções definidas (passo Definir). O play passa por aqui também (antes só redesenhava o vídeo, e o
  * gráfico e a tabela ficavam parados até o play parar).
  */
-function quadroMudou() { render(); renderTableCursor(); atualizarBarra(); busyUI(); }
+function quadroMudou() { render(); renderTableCursor(); atualizarBarra(); definirNoQuadro(); busyUI(); }
 /**
  * Anda n quadros (botões −10, −1, +1, +10 e setas), parando o rastreamento e o play.
  * @param {number} n Quantos quadros (negativo volta).

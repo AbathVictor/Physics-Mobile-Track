@@ -123,6 +123,15 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 
 ### Fixed
 
+- A graph whose values are large and differ only in their last digits (possible with a user-defined function) froze
+  the app while drawing its scale.
+- Very small values (such as 1·10⁻⁹) showed as zero in the table, the CSV and the *Definir* step.
+- The value under each user-defined function now follows the current frame (it stayed on the frame where the panel
+  was built).
+- In user-defined functions, a condition with no value (vx on the first frame) leaves `if`, `&` and `|` with no value
+  instead of picking a branch; names such as `constructor` or `toString` work like any other.
+- With the phone keyboard open, a field that is already visible no longer changes its panel (the objects drawer grew
+  for nothing).
 - In landscape, the phone keyboard no longer covers the field being edited in the step panels (it hid the new field
   of *+ parâmetro*): the panel scrolls the field to just above the keyboard. In *Definir*, the row of insert buttons
   shrinks to one line while the keyboard is open, with a button that switches between groups.

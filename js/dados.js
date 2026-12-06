@@ -80,7 +80,9 @@ function casasDe(g, R, extra) {
   if (familia(g) === "pos" || g === "L") return posDec(extra);
   if (familia(g) === "pix") return extra;
   const m = Math.max(0, ...R.map((q) => Math.abs(q[g])).filter(Number.isFinite));
-  return m > 0 ? Math.max(0, Math.min(4 + 2 * extra, 2 + extra - Math.floor(Math.log10(m)))) : 1 + extra;
+  // até 20 casas: um valor muito pequeno (uma grandeza definida em 1e−9) não vira zero; na tela, ele vai para a forma
+  // curta (fmtCurto), e no CSV sai com os algarismos dele (antes, o limite era 6 na tabela e 8 no CSV)
+  return m > 0 ? Math.max(0, Math.min(20, 2 + extra - Math.floor(Math.log10(m)))) : 1 + extra;
 }
 /**
  * Unidade das massas nas grandezas da massa: a escolhida (g ou kg) ou "u.a." quando nenhuma massa foi informada (cada
@@ -300,13 +302,28 @@ function margens(g, vis, comp) {
  */
 const casasPasso = (p) => Math.max(0, -Math.floor(Math.log10(p) + 1e-9));
 /**
- * Valores das marcas de uma escala, de a até b, no passo p (o zero exato, sem o resto da soma).
+ * Valores das marcas de uma escala, de a até b, no passo p (o zero exato, sem o resto da soma). Cada marca é contada
+ * pelo índice, não somando o passo: com números grandes e um passo abaixo da precisão deles, a soma não andaria e o
+ * laço não terminaria (o aplicativo travava); no máximo 100 marcas.
  * @param {number} a Início.
  * @param {number} b Fim.
  * @param {number} p O passo.
  * @returns {number[]} Os valores.
  */
-function marcas(a, b, p) { const v = []; for (let x = Math.ceil(a / p) * p; x <= b + 1e-12; x += p) v.push(Math.abs(x) < p * 1e-6 ? 0 : x); return v; }
+function marcas(a, b, p) {
+  const v = [], j0 = Math.ceil(a / p);
+  if (!Number.isFinite(j0) || !(p > 0)) return v;
+  for (let j = j0; j - j0 < 100; j++) { const x = j * p; if (x > b + 1e-12) break; v.push(Math.abs(x) < p * 1e-6 ? 0 : x); }
+  return v;
+}
+/**
+ * Diz se uma faixa de valores é estreita demais para virar escala: abaixo de 1e−12, ou abaixo da precisão dos números
+ * (1 milionésimo de bilionésimo do maior deles; por exemplo, 1 000 000 com erro só no último algarismo).
+ * @param {number} a Mínimo.
+ * @param {number} b Máximo.
+ * @returns {boolean} Se é estreita demais (a escala abre uma folga em volta).
+ */
+const faixaNula = (a, b) => b - a < Math.max(1e-12, 1e-9 * Math.max(Math.abs(a), Math.abs(b)));
 /**
  * Escala vertical de um gráfico: a faixa dos valores com 8% de folga, as marcas e os números delas (os com mais de 6
  * algarismos na forma curta, 4·10⁶: rotulosEscala).
@@ -315,7 +332,7 @@ function marcas(a, b, p) { const v = []; for (let x = Math.ceil(a / p) * p; x <=
  */
 function escalaY(ys) {
   let ymin = Math.min(...ys), ymax = Math.max(...ys);
-  if (ymax - ymin < 1e-12) { const pad = Math.abs(ymin) * 0.1 || 1; ymin -= pad; ymax += pad; }
+  if (faixaNula(ymin, ymax)) { const pad = Math.abs(ymin) * 0.1 || 1; ymin -= pad; ymax += pad; }
   const py = (ymax - ymin) * 0.08; ymin -= py; ymax += py;
   const p = niceStep((ymax - ymin) / 4), mv = marcas(ymin, ymax, p);
   return { ymin, ymax, marcas: mv, rotulos: rotulosEscala(mv, p, casasPasso(p)) };
@@ -381,7 +398,7 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq, op = {}) {
   const key = op.key || S.plotVar, xk = op.xk || S.plotX, rotulos = op.rotulos !== false;
   const R = vis.flatMap((s) => s.R), ys = R.map((q) => q[key]), ts = R.map((q) => valor(q, xk));
   let [tmin, tmax] = op.xr || [Math.min(...ts), Math.max(...ts)];
-  if (tmax - tmin < 1e-9) { const pad = Math.abs(tmin) * 0.1 || 0.5; tmin -= pad; tmax += pad; }
+  if (tmax - tmin < 1e-9 || faixaNula(tmin, tmax)) { const pad = Math.abs(tmin) * 0.1 || 0.5; tmin -= pad; tmax += pad; }
   const ey = escalaY(ys), { ymin, ymax } = ey;
   // uma grandeza (não o tempo) no eixo horizontal ganha a mesma folga do vertical; sem forçar a mesma escala nos dois
   // eixos (decisão do autor, como o Tracker)

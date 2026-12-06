@@ -23,10 +23,21 @@
  * - um nome seguido de "(" é função; sem "(", é grandeza, parâmetro ou outra função definida (por isso "max", a
  *   componente x de m·a, não se confunde com a função max).
  * Um valor que falta (NaN) faz faltar o resultado, mas só se for usado (o ramo de um if que não vale não conta), como no
- * Tracker. Divisão por zero não dá resultado (o Tracker divide por 1e−128); o que não é finito vira NaN.
+ * Tracker. Uma condição sem valor (if(vx>0, 1, −1) no primeiro quadro, sem vx) também deixa o resultado sem valor; no
+ * Tracker, a comparação com NaN dá falso e o if escolhe o segundo ramo, um valor inventado que não foi copiado. Divisão
+ * por zero não dá resultado (o Tracker divide por 1e−128); o que não é finito vira NaN.
  */
 
 import { COM_MASSA, definirGrandezas, pontosPrecisos } from "./cinematica.js";
+
+/**
+ * Diz se o objeto tem a chave como própria (não as herdadas, como toString e constructor, que um nome do usuário pode
+ * ter).
+ * @param {object} o O objeto.
+ * @param {string} k A chave.
+ * @returns {boolean} Se tem.
+ */
+const tem = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 /**
  * As grandezas que uma expressão pode usar: o nome na expressão (o do Tracker sem os índices: v_{x} → vx, θ_{r} → θr,
@@ -118,8 +129,15 @@ export function compilar(txt) {
   function logico() {
     const a = relacao();
     if (ehOp("&", "|")) {
-      const op = tk[k++].v, b = logico();
-      return op === "&" ? (f) => (a(f) !== 0 && b(f) !== 0 ? 1 : 0) : (f) => (a(f) !== 0 || b(f) !== 0 ? 1 : 0);
+      // sem valor num dos lados, sem resultado (a não ser que o primeiro já decida: 0 & … é 0, 1 | … é 1)
+      const op = tk[k++].v, b = logico(), e = op === "&";
+      return (f) => {
+        const x = a(f);
+        if (Number.isNaN(x)) return NaN;
+        if (e ? x === 0 : x !== 0) return e ? 0 : 1;
+        const y = b(f);
+        return Number.isNaN(y) ? NaN : y !== 0 ? 1 : 0;
+      };
     }
     return a;
   }
@@ -215,12 +233,12 @@ export function compilar(txt) {
       k++;
       const nome = p.v;
       if (tk[k]?.t === "(") {
-        if (nome === "if") { const [c, a, b] = argumentos(nome, 3); return (f) => (c(f) !== 0 ? a(f) : b(f)); }
-        if (F1[nome]) { const [a] = argumentos(nome, 1), fn = F1[nome]; return (f) => fn(a(f)); }
-        if (F2[nome]) { const [a, b] = argumentos(nome, 2), fn = F2[nome]; return (f) => fn(a(f), b(f)); }
+        if (nome === "if") { const [c, a, b] = argumentos(nome, 3); return (f) => { const v = c(f); return Number.isNaN(v) ? NaN : v !== 0 ? a(f) : b(f); }; }
+        if (tem(F1, nome)) { const [a] = argumentos(nome, 1), fn = F1[nome]; return (f) => fn(a(f)); }
+        if (tem(F2, nome)) { const [a, b] = argumentos(nome, 2), fn = F2[nome]; return (f) => fn(a(f), b(f)); }
         throw new ErroExpressao(`não existe a função ${nome}(`, p.pos);
       }
-      if (nome in CONSTANTES) { const v = CONSTANTES[nome]; return () => v; }
+      if (tem(CONSTANTES, nome)) { const v = CONSTANTES[nome]; return () => v; }
       nomes.add(nome);
       return (f) => f(nome);
     }
@@ -250,9 +268,9 @@ export function erroNoNome(nome, outros = []) {
   if (!nome) return "dê um nome";
   if (/^\p{N}/u.test(nome)) return "o nome não pode começar com um número";
   if (!/^[\p{L}_][\p{L}\p{N}_]*$/u.test(nome)) return "use só letras, números e _ (sem espaços nem sinais)";
-  if (nome in VARIAVEIS) return `${nome} já é uma grandeza`;
+  if (tem(VARIAVEIS, nome)) return `${nome} já é uma grandeza`;
   if (FUNCOES.includes(nome)) return `${nome} já é uma função`;
-  if (nome in CONSTANTES) return `${nome} já é uma constante`;
+  if (tem(CONSTANTES, nome)) return `${nome} já é uma constante`;
   if (outros.includes(nome)) return `já existe ${nome}`;
   return "";
 }
@@ -296,7 +314,7 @@ export function preparar(defs) {
   for (const f of funcs) {
     try {
       const c = compilar(f.expr);
-      const desconhecido = [...c.nomes].find((n) => !(n in VARIAVEIS) && !params.has(n) && !nomesF.has(n));
+      const desconhecido = [...c.nomes].find((n) => !tem(VARIAVEIS, n) && !params.has(n) && !nomesF.has(n));
       if (desconhecido) erros.set(f.nome, `não conheço "${desconhecido}"`);
       else lidas.set(f.nome, c);
     } catch (e) {
@@ -337,13 +355,14 @@ export function preparar(defs) {
  * @returns {Object<string, number>} Nome da função → valor (NaN se faltar algum valor usado ou não for finito).
  */
 export function calcular(prep, linha) {
-  const out = {};
+  // sem protótipo: uma função chamada __proto__ vira uma chave como as outras
+  const out = Object.create(null);
   /**
    * Valor de um nome: função já calculada, parâmetro ou grandeza.
    * @param {string} n O nome.
    * @returns {number} O valor.
    */
-  const valor = (n) => (n in out ? out[n] : prep.params.has(n) ? prep.params.get(n) : linha[VARIAVEIS[n]] ?? NaN);
+  const valor = (n) => (tem(out, n) ? out[n] : prep.params.has(n) ? prep.params.get(n) : tem(VARIAVEIS, n) ? linha[VARIAVEIS[n]] ?? NaN : NaN);
   for (const { nome, calc } of prep.ordem) {
     const v = calc(valor);
     out[nome] = Number.isFinite(v) ? v : NaN;
@@ -393,7 +412,7 @@ export function atualizarDefinidas(defs) {
   for (const f of prepAtual.ordem) {   // em ordem de cálculo: as usadas já têm a informação
     let precisa = 1, massa = false;
     for (const n of f.nomes) {
-      const i = info.get(n), g = VARIAVEIS[n];
+      const i = info.get(n), g = tem(VARIAVEIS, n) ? VARIAVEIS[n] : undefined;
       if (i) { precisa = Math.max(precisa, i.precisa); massa ||= i.massa; }
       else if (g) { precisa = Math.max(precisa, pontosPrecisos(g)); massa ||= n === "m" || COM_MASSA.has(g); }
     }

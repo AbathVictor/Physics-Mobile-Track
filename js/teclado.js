@@ -39,12 +39,13 @@ function rolavel(el) {
   return null;
 }
 /**
- * Altura do teclado: o quanto a área visível (visualViewport) acaba acima do fim da tela do aplicativo.
+ * Altura do teclado: o quanto a área visível (visualViewport) acaba acima do fim da tela do aplicativo. Com a página
+ * ampliada pela pinça, a área visível também encolhe, e não dá para saber se é o teclado: conta como sem teclado.
  * @returns {{teclado: number, topo: number, base: number}} A altura do teclado e a faixa visível, em px da tela.
  */
 function areaVisivel() {
   const vv = window.visualViewport, alt = document.documentElement.clientHeight;
-  if (!vv) return { teclado: 0, topo: 0, base: alt };
+  if (!vv || Math.abs((vv.scale || 1) - 1) > 0.01) return { teclado: 0, topo: 0, base: alt };
   const base = vv.offsetTop + vv.height;
   return { teclado: Math.max(0, alt - base), topo: vv.offsetTop, base };
 }
@@ -56,9 +57,11 @@ function soltar() {
   painel = null;
 }
 /**
- * Com o teclado aberto e um campo em foco dentro de um painel que rola: dá ao painel o espaço do teclado e rola até o
- * campo (e o que vai junto dele) ficar à vista, logo acima do teclado; se não cabe tudo, o campo fica no alto da
- * parte visível. Sem teclado, tira o espaço.
+ * Com o teclado aberto e um campo em foco dentro de um painel que rola: rola até o campo (e o que vai junto dele) ficar
+ * à vista, logo acima do teclado, dando ao painel, se for preciso rolar, um espaço embaixo do tamanho do teclado (sem
+ * ele, um campo perto do fim não teria para onde subir); se não cabe tudo, o campo fica no alto da parte visível. Um
+ * campo que já está à vista não mexe em nada (a gaveta dos objetos, que cresce com o conteúdo, cresceria à toa). Sem
+ * teclado, tira o espaço.
  */
 export function ajustarTeclado() {
   const el = document.activeElement, { teclado, topo, base } = areaVisivel(), aberto = teclado > MIN_TECLADO;
@@ -67,14 +70,16 @@ export function ajustarTeclado() {
   if (p !== painel) soltar();
   if (!p) return;
   painel = p;
-  const pb = parseFloat(getComputedStyle(p).paddingBottom) || 0, quer = teclado + FOLGA;
-  if (Math.abs(pb - quer) > 1) p.style.paddingBottom = quer + "px";
   const els = [el, ...extra].filter((e) => e && !e.hidden && e.isConnected);
   const rs = els.map((e) => e.getBoundingClientRect()), rp = p.getBoundingClientRect();
   const cima = Math.max(topo, rp.top) + FOLGA, baixo = Math.min(base, rp.bottom) - FOLGA;
   const t = rs[0].top, b = Math.max(...rs.map((r) => r.bottom));
   // desce o que falta para o fim aparecer, sem passar o campo para cima da parte visível
-  let d = b > baixo ? Math.min(b - baixo, t - cima) : t < cima ? t - cima : 0;
+  const d = b > baixo ? Math.min(b - baixo, t - cima) : t < cima ? t - cima : 0;
+  // o espaço do teclado entra só quando é preciso rolar, e fica até o teclado fechar (tirar e pôr de novo faria o
+  // campo pular); a altura do teclado pode mudar com ele aberto (a fileira de sugestões)
+  const quer = teclado + FOLGA + "px";
+  if ((d > 1 || p.style.paddingBottom) && p.style.paddingBottom !== quer) p.style.paddingBottom = quer;
   if (Math.abs(d) > 1) p.scrollTop += d;
 }
 /**
