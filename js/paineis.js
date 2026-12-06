@@ -12,6 +12,7 @@ import { ctx, cv } from "./desenho.js";
 import { renderTrR } from "./entradas.js";
 import { S } from "./estado.js";
 import { renderHint, setMode } from "./ferramentas.js";
+import { renderDefinir } from "./definir.js";
 import { renderMassas, renderObjs } from "./massas.js";
 import { stopPlay } from "./navegacao.js";
 import { ativoEhMassa, avisoFaltam, objAtivo, objetosIniciais } from "./objetos.js";
@@ -170,7 +171,7 @@ export function renderPanels() {
   const isDef = Math.abs(S.axes.o.x - S.dispW / 2) < 0.5 && Math.abs(S.axes.o.y - S.dispH / 2) < 0.5 && S.axes.ang === 0;
   $("stAxes").className = isDef ? "st def" : "st ok"; $("stAxes").textContent = isDef ? "padrão: origem no centro" : "definidos";
   // objetos e massas
-  renderObjs(); renderMassas(); renderComparar();
+  renderObjs(); renderMassas(); renderDefinir(); renderComparar();
   // marcação
   const cl = $("clearMarks"), o = objAtivo();
   if (!cl.classList.contains("arm")) cl.textContent = ativoEhMassa() ? `Apagar as marcações da ${o.nome}` : "Apagar as marcações";

@@ -49,6 +49,7 @@ const ARQUIVOS = [
   "js/comparar.js",
   "js/dados.js",
   "js/definidas.js",
+  "js/definir.js",
   "js/desenho.js",
   "js/diagnostico.js",
   "js/entradas.js",

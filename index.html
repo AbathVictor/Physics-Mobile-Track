@@ -139,7 +139,10 @@
     </section>
 
     <section class="block" data-etapa="massas" data-ajuda>
-      <h2><span class="n">5</span>Massas<span class="st def" id="stMass">1 u.a. cada</span></h2>
+      <!-- "Definir" (decisão do autor, 06/12/2026; antes "Massas"): as massas e as grandezas definidas pelo usuário. O id
+           da etapa continua "massas" (estado e testes) -->
+      <h2><span class="n">5</span>Definir<span class="st def" id="stMass">1 u.a. cada</span></h2>
+      <p class="exp-t">Massas</p>
       <div class="masslist" id="massList"></div>
       <div class="grid2">
         <div class="field"><label for="mUnit">Unidade das massas</label><select class="sel" id="mUnit"><option value="g">g</option><option value="kg">kg</option></select></div>
@@ -147,6 +150,17 @@
       <p class="status" id="massInfo" hidden>Sem valor, cada massa vale 1 u.a. (unidade arbitrária), como no Tracker.</p>
       <div class="cmresumo" id="cmResumo"></div>
       <p class="note">Para analisar mais de uma massa, toque em <b>+ massa</b> nos botões logo abaixo dos controles do vídeo. Com duas ou mais, <b>+ centro de massa</b> cria um centro de massa vazio: escolha as massas que o formam logo abaixo dos botões. Pode haver vários centros de massa, cada um com as suas massas. Toque na bolinha de uma massa para trocar a cor dela. As massas vão no cabeçalho da tabela copiada e do arquivo exportado.</p>
+      <!-- grandezas definidas pelo usuário (js/definir.js; etapa E4b): parâmetros e funções, como o "Define…" do Tracker -->
+      <div class="defs" id="defs">
+        <p class="exp-t">Grandezas definidas</p>
+        <p class="exp-msg">Parâmetros</p>
+        <div class="def-lista" id="defParams"></div>
+        <p class="exp-msg">Funções</p>
+        <div class="def-lista" id="defFuncs"></div>
+        <div class="row"><button class="btn ghost small" id="defFuncAdd" type="button">+ função</button><button class="btn ghost small" id="defParamAdd" type="button">+ parâmetro</button></div>
+        <div class="def-teclas" id="defTeclas" role="group" aria-label="Inserir na expressão" hidden></div>
+        <p class="note">Crie grandezas novas a partir das que o aplicativo calcula, como no <b>Define…</b> do Tracker. Por exemplo, a energia mecânica: em <b>+ parâmetro</b>, chame-o de <b>g</b> e dê o valor 980 (cm/s²); em <b>+ função</b>, chame-a de <b>E</b> e escreva <b>K + m*g*y</b>. Cada função vale para todos os objetos, com a massa <b>m</b> e as grandezas de cada um, e aparece no gráfico, na tabela e nos arquivos exportados, no grupo <b>definidas</b>. Ao editar uma expressão, os botões logo abaixo inserem grandezas, operadores e funções. Use <b>*</b> para multiplicar, <b>^</b> para potência e ponto nos decimais (9.8). Os ângulos entram sempre em radianos; <b>log</b> é o logaritmo na base 10 e <b>ln</b>, o natural. A unidade é opcional e só aparece no nome. O valor no quadro atual do objeto ativo aparece logo abaixo de cada função.</p>
+      </div>
     </section>
 
     <section class="block" data-etapa="marcar" data-ajuda>
@@ -232,7 +246,7 @@
       <div class="row">
         <button class="btn" id="exportGraf" type="button" disabled>Exportar gráfico</button>
       </div>
-      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, no tema claro: por padrão, como na tela; em <b>Imagem do gráfico</b>, escolha as grandezas (várias vão empilhadas numa imagem ou num arquivo cada), o eixo horizontal e os objetos.</p>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5; as grandezas que você criar no passo 5, Definir, ficam em <b>definidas</b>. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, no tema claro: por padrão, como na tela; em <b>Imagem do gráfico</b>, escolha as grandezas (várias vão empilhadas numa imagem ou num arquivo cada), o eixo horizontal e os objetos.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>
@@ -342,6 +356,7 @@
   <button type="button" class="fam-item" data-fam="forca">força resultante <small>ma<sub>x</sub>, ma<sub>y</sub>, ma, θ<sub>ma</sub></small></button>
   <button type="button" class="fam-item" data-fam="ener">energia e caminho <small>K, L</small></button>
   <button type="button" class="fam-item" data-fam="pix">pixels <small>pixel<sub>x</sub>, pixel<sub>y</sub></small></button>
+  <button type="button" class="fam-item" data-fam="def" hidden>definidas <small></small></button>
 </div>
 <!-- número da fita de calibração (js/fita.js): aparece ao tocar na etiqueta da fita, na ferramenta Escala -->
 <div class="fita-ed" id="fitaEd" hidden><input class="num" id="fitaIn" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="ex.: 30" aria-label="Distância real entre as pontas da fita"><span id="fitaUn">cm</span></div>

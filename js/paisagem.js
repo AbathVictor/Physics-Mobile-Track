@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
  * @file Celular deitado (paisagem, com no máximo 500 px de altura): diagramação em três colunas.
- *   esquerda: coluna das etapas (Vídeo, Escala, Eixos, Massas, Marcar, Dados);
+ *   esquerda: coluna das etapas (Vídeo, Escala, Eixos, Definir, Marcar, Dados);
  *   centro:   o vídeo na altura toda e, embaixo, a barra de controles (play, voltar ao início, barra de quadros com
  *             as duas alças do intervalo, −1, +1);
  *   direita:  painel com a gaveta dos objetos (uma linha só: a alça com o objeto ativo e y(t)/x(t); a fileira dos
@@ -69,7 +69,9 @@ const ETAPAS = [
   { id: "intervalo", rotulo: "Vídeo", icone: IC.video, modo: "nav", aba: "param" },
   { id: "escala", rotulo: "Escala", icone: IC.escala, modo: "escala", aba: "param" },
   { id: "eixos", rotulo: "Eixos", icone: IC.eixos, modo: "eixos", aba: "param" },
-  { id: "massas", rotulo: "Massas", icone: IC.massas, modo: "nav", aba: "param" },
+  // "Definir" (decisão do autor, 06/12/2026; antes "Massas"): as massas e as grandezas definidas pelo usuário. O id
+  // continua "massas" (estado e testes)
+  { id: "massas", rotulo: "Definir", icone: IC.massas, modo: "nav", aba: "param" },
   { id: "marcar", rotulo: "Marcar", icone: IC.marcar, modo: "marcar", aba: "param" },
   { id: "dados", rotulo: "Dados", icone: IC.dados, modo: "nav", aba: "graf" },
 ];
@@ -204,7 +206,7 @@ function mostrarEtapa() {
   if (atual !== "retrato") requestAnimationFrame(() => drawPlot());
 }
 /**
- * Diz se a etapa leva o selo "u.a." (neutro, nunca erro): Escala e Massas sem valores. As etapas concluídas não
+ * Diz se a etapa leva o selo "u.a." (neutro, nunca erro): Escala e Definir sem valores. As etapas concluídas não
  * ganham marca (o ✓ saiu a pedido do autor, em 16/11/2026: informação demais).
  * @param {string} id A etapa.
  * @returns {boolean} Leva o selo.
@@ -217,7 +219,7 @@ function selo(id) {
 }
 /**
  * Atualiza a coluna das etapas (ativas só com vídeo, selos "u.a.") e a alça da gaveta dos objetos: o objeto ativo e,
- * num centro de massa sem posição, um aviso curto (o texto inteiro fica no Parâmetros da etapa Massas e no gráfico
+ * num centro de massa sem posição, um aviso curto (o texto inteiro fica no Parâmetros da etapa Definir e no gráfico
  * vazio). Chamada pelo evento va:paineis.
  */
 export function atualizarEtapas() {
@@ -229,7 +231,7 @@ export function atualizarEtapas() {
     b.setAttribute("aria-label", etapa(b.dataset.etapa).rotulo + (ua ? " (u.a.)" : ""));
   }
   // alça da gaveta dos objetos: o objeto ativo e, num centro de massa sem posição, um aviso curto (o texto inteiro
-  // fica no Parâmetros da etapa Massas e no gráfico vazio)
+  // fica no Parâmetros da etapa Definir e no gráfico vazio)
   const o = objAtivo(), btn = $("pObjBtn");
   let aviso = "";
   if (o && o.tipo === "cm") { const s = sistemaCm(o, S.objs); aviso = !s.membros.length ? "escolha as massas" : s.faltam.length ? avisoFaltam(s.faltam) : ""; }

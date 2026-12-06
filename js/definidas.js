@@ -26,6 +26,8 @@
  * Tracker. Divisão por zero não dá resultado (o Tracker divide por 1e−128); o que não é finito vira NaN.
  */
 
+import { COM_MASSA, definirGrandezas, pontosPrecisos } from "./cinematica.js";
+
 /**
  * As grandezas que uma expressão pode usar: o nome na expressão (o do Tracker sem os índices: v_{x} → vx, θ_{r} → θr,
  * pixel_{x} → pixelx) → a chave da linha. Na ordem das colunas do Tracker, com a força m·a no fim.
@@ -284,8 +286,8 @@ export function nomeNovo(usados) {
  * f) ou que usam uma função com erro ficam de fora, com a mensagem.
  * @param {{funcs: {nome: string, expr: string, unid?: string}[], params: {nome: string, valor: number}[]}} defs As
  * definições do usuário.
- * @returns {{ordem: {nome: string, calc: function}[], erros: Map<string, string>, params: Map<string, number>}} As
- * funções válidas, em ordem; os erros, por nome de função; os valores dos parâmetros.
+ * @returns {{ordem: {nome: string, calc: function, nomes: Set<string>}[], erros: Map<string, string>, params: Map<string,
+ * number>}} As funções válidas, em ordem, com os nomes que usam; os erros, por nome de função; os valores dos parâmetros.
  */
 export function preparar(defs) {
   const params = new Map((defs?.params || []).map((p) => [p.nome, lerNumero(p.valor)]));
@@ -320,7 +322,7 @@ export function preparar(defs) {
       if (!visitar(u)) { ok = false; if (!erros.has(n)) erros.set(n, `depende de ${u}, que tem um problema`); }
     }
     estado.set(n, 2);
-    if (ok && !erros.has(n)) ordem.push({ nome: n, calc: lidas.get(n).calc });
+    if (ok && !erros.has(n)) ordem.push({ nome: n, calc: lidas.get(n).calc, nomes: lidas.get(n).nomes });
     return ok && !erros.has(n);
   };
   for (const f of funcs) visitar(f.nome);
@@ -370,4 +372,34 @@ export function conferirSalvas(d) {
     usados.push(f.nome);
   }
   return out;
+}
+
+let chave = null, prepAtual = preparar({ funcs: [], params: [] });
+/**
+ * Prepara as definições do vídeo (só quando mudam) e registra as funções como grandezas (definirGrandezas), com
+ * quantos pontos seguidos precisam e se usam a massa, pelo que usam, também através de outras funções. As que têm erro
+ * também entram, com a mensagem e sem valores: assim a escolha do gráfico e da tabela não se perde enquanto o usuário
+ * corrige a expressão.
+ * @param {{funcs: {nome: string, expr: string, unid?: string}[], params: {nome: string, valor: number}[]}} defs As
+ * definições (S.defs).
+ * @returns {{ordem: {nome: string, calc: function, nomes: Set<string>}[], erros: Map<string, string>, params: Map<string,
+ * number>}} O que preparar devolveu.
+ */
+export function atualizarDefinidas(defs) {
+  const k = JSON.stringify(defs);
+  if (k === chave) return prepAtual;
+  chave = k; prepAtual = preparar(defs);
+  const info = new Map();
+  for (const f of prepAtual.ordem) {   // em ordem de cálculo: as usadas já têm a informação
+    let precisa = 1, massa = false;
+    for (const n of f.nomes) {
+      const i = info.get(n), g = VARIAVEIS[n];
+      if (i) { precisa = Math.max(precisa, i.precisa); massa ||= i.massa; }
+      else if (g) { precisa = Math.max(precisa, pontosPrecisos(g)); massa ||= n === "m" || COM_MASSA.has(g); }
+    }
+    info.set(f.nome, { precisa, massa });
+  }
+  definirGrandezas((defs?.funcs || []).map((f) => ({ nome: f.nome, unid: f.unid || "", erro: prepAtual.erros.get(f.nome) || "",
+    ...(info.get(f.nome) || { precisa: 1, massa: false }) })));
+  return prepAtual;
 }

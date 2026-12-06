@@ -6,7 +6,7 @@
  */
 
 import { GRANDEZAS } from "./cinematica.js";
-import { conferirSalvas } from "./definidas.js";
+import { atualizarDefinidas, conferirSalvas } from "./definidas.js";
 import { ESTICAR } from "./vetores.js";
 import { S } from "./estado.js";
 import { desserializar, objetosIniciais, serializar } from "./objetos.js";
@@ -70,6 +70,9 @@ export function restoreOrDefaults() {
     if (saved.trR > 0) S.trR = saved.trR;
     if (typeof saved.trAuto === "boolean") S.trAuto = saved.trAuto;
     if ([0.55, 0.7, 0.85].includes(saved.trThr)) S.trThr = saved.trThr;
+    // grandezas definidas pelo usuário (campo opcional, desde 06/12/2026): antes das escolhas que podem usá-las
+    if (saved.defs) S.defs = conferirSalvas(saved.defs);
+    atualizarDefinidas(S.defs);
     if (GRANDEZAS.includes(saved.plotVar)) S.plotVar = saved.plotVar;
     // eixo horizontal do gráfico (campo opcional, desde 05/12/2026)
     if (saved.plotX === "t" || GRANDEZAS.includes(saved.plotX)) S.plotX = saved.plotX;
@@ -82,8 +85,6 @@ export function restoreOrDefaults() {
         modo: g.modo === "separados" ? "separados" : "empilhados",
       };
     }
-    // grandezas definidas pelo usuário (campo opcional, desde 06/12/2026)
-    if (saved.defs) S.defs = conferirSalvas(saved.defs);
     // objetos comparados no gráfico (campo opcional, desde 22/11/2026): só os que ainda existem
     if (Array.isArray(saved.comparar)) S.comparar = new Set(saved.comparar.filter((n) => S.objs.some((o) => o.nome === n)));
     // colunas da tabela (campo opcional, desde 23/11/2026)

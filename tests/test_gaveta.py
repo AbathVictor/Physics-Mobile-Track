@@ -101,7 +101,7 @@ async def main():
         R.conferir(await pg.evaluate(aberta), "‹ volta ao menu")
         await pg.click("[data-item=ajuda]")
         ajuda = await pg.evaluate("[...document.querySelectorAll('.ajuda h3')].map((h) => h.textContent)")
-        R.conferir(ajuda[:6] == ["Vídeo", "Intervalo de análise", "Escala", "Eixos", "Massas", "Marcação"] and "pince" in (await pg.inner_text(".ajuda")).lower(),
+        R.conferir(ajuda[:6] == ["Vídeo", "Intervalo de análise", "Escala", "Eixos", "Definir", "Marcação"] and "pince" in (await pg.inner_text(".ajuda")).lower(),
                    f"Ajuda com as dicas de cada passo ({ajuda})")
         await pg.go_back()
         await pg.wait_for_function("document.getElementById('gavetaT').textContent === 'Menu'")

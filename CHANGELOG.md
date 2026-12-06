@@ -70,6 +70,10 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - Graph image export can be customized in step 7 (*Imagem do gráfico*): the vertical-axis quantities (one or more),
   the horizontal axis and the objects, all following the on-screen graph by default. Several quantities go stacked in
   one image, sharing the horizontal axis, or one file each.
+- User-defined quantities, like Tracker's *Define…*: in step 5, now called *Definir* (it was *Massas*), parameters
+  (such as g = 980) and functions of the computed quantities (such as E = K + m*g*y), with Tracker's expression rules
+  and an optional unit. A row of buttons inserts quantities, operators and functions into the expression. Each
+  function applies to every object and shows up in the graph, the table and the exports.
 - In landscape, the quantity picker above the graph shrinks with the available space and, when there is no room, hides
   (the axis name still picks the quantity).
 - The table and the graph now update live during automatic tracking (only the ones on screen), instead of waiting

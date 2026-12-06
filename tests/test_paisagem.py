@@ -673,7 +673,7 @@ async def main():
         await pg.click("[data-item=ajuda]")
         await pg.wait_for_timeout(200)
         sec = await pg.evaluate("[...document.querySelectorAll('.ajuda h3')].map((h) => h.textContent)")
-        R.conferir(sec[:7] == ["Vídeo", "Intervalo de análise", "Escala", "Eixos", "Massas", "Marcação", "Dados"],
+        R.conferir(sec[:7] == ["Vídeo", "Intervalo de análise", "Escala", "Eixos", "Definir", "Marcação", "Dados"],
                    f"deitado, a Ajuda da gaveta ≡ mostra as instruções de cada passo ({sec})")
         await pg.go_back()
         await pg.go_back()

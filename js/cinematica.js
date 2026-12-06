@@ -35,10 +35,14 @@
 /**
  * As grandezas, na ordem das colunas do Tracker (a da tabela e a do CSV; dataVariables do PointMass): cada direção
  * logo depois do seu módulo (θr depois de r, θv depois de v, θa depois de a), a rotação (θ, ω, α), o momento, os
- * pixels, L e K; a força resultante m·a, que o Tracker não tem na tabela, no fim.
+ * pixels, L e K; a força resultante m·a, que o Tracker não tem na tabela, no fim. Depois delas, as grandezas definidas
+ * pelo usuário que estão sem erro (definirGrandezas; chave "d_" + nome), como as funções do Data Builder do Tracker, que
+ * entram depois das colunas da trilha.
  */
 export const GRANDEZAS = ["x", "y", "r", "tr", "vx", "vy", "v", "tv", "ax", "ay", "a", "ta", "th", "om", "al",
   "px", "py", "p", "tp", "pix", "piy", "L", "K", "max", "may", "ma", "tma"];
+/** As grandezas calculadas aqui (as de GRANDEZAS sem as definidas pelo usuário). */
+export const BASICAS = [...GRANDEZAS];
 /** Famílias do seletor do gráfico e as grandezas de cada uma (de 2 a 4). */
 export const FAMILIAS = {
   pos: ["x", "y", "r"], vel: ["vx", "vy", "v"], acel: ["ax", "ay", "a"],
@@ -75,12 +79,42 @@ export const DESCRICAO = {
   max: "força resultante (m·a), componente x", may: "força resultante (m·a), componente y",
   ma: "módulo da força resultante (m·a)", tma: "ângulo da força resultante (m·a)",
 };
-const FAM_DE = Object.fromEntries(Object.entries(FAMILIAS).flatMap(([f, gs]) => gs.map((g) => [g, f])));
+let FAM_DE = Object.fromEntries(Object.entries(FAMILIAS).flatMap(([f, gs]) => gs.map((g) => [g, f])));
+// grandezas definidas pelo usuário (definirGrandezas): chave → nome, unidade e o que elas usam
+const DEF = new Map();
+/**
+ * Registra as grandezas definidas pelo usuário (chamada por definidas.js a cada mudança): elas entram no fim de
+ * GRANDEZAS, na família "def" (só se houver alguma) e nos nomes, descrições e unidades.
+ * @param {{nome: string, unid: string, erro: string, precisa: number, massa: boolean}[]} lista As funções, na ordem do
+ * usuário: nome, unidade (texto livre), o erro da expressão ("" se nenhum), quantos pontos seguidos as grandezas usadas
+ * precisam e se usam a massa.
+ */
+export function definirGrandezas(lista) {
+  for (const k of DEF.keys()) delete DESCRICAO[k];
+  DEF.clear();
+  for (const f of lista) DEF.set("d_" + f.nome, f);
+  GRANDEZAS.splice(BASICAS.length, Infinity, ...DEF.keys());
+  if (DEF.size) FAMILIAS.def = [...DEF.keys()]; else delete FAMILIAS.def;
+  for (const [k, f] of DEF) DESCRICAO[k] = `${f.nome}, grandeza definida`;
+  FAM_DE = Object.fromEntries(Object.entries(FAMILIAS).flatMap(([f, gs]) => gs.map((g) => [g, f])));
+}
+/**
+ * Diz se a grandeza foi definida pelo usuário.
+ * @param {string} g A grandeza.
+ * @returns {boolean} Definida pelo usuário.
+ */
+export const ehDefinida = (g) => DEF.has(g);
+/**
+ * O erro da expressão de uma grandeza definida ("" se não tiver ou não for definida).
+ * @param {string} g A grandeza.
+ * @returns {string} A mensagem.
+ */
+export const erroDefinida = (g) => DEF.get(g)?.erro || "";
 
 /**
  * Família de uma grandeza.
  * @param {string} g A grandeza ("x", "vx", "om"…).
- * @returns {"pos"|"vel"|"acel"|"ang"|"rot"|"mom"|"forca"|"ener"|"pix"} A família.
+ * @returns {"pos"|"vel"|"acel"|"ang"|"rot"|"mom"|"forca"|"ener"|"pix"|"def"} A família.
  */
 export const familia = (g) => FAM_DE[g] || "pos";
 /**
@@ -89,11 +123,12 @@ export const familia = (g) => FAM_DE[g] || "pos";
  * @param {string} g A grandeza.
  * @returns {number} Pontos seguidos.
  */
-export const pontosPrecisos = (g) => ["vx", "vy", "v", "tv", "om", "px", "py", "p", "tp", "K"].includes(g) ? 3
+export const pontosPrecisos = (g) => DEF.has(g) ? DEF.get(g).precisa : ["vx", "vy", "v", "tv", "om", "px", "py", "p", "tp", "K"].includes(g) ? 3
   : ["ax", "ay", "a", "ta", "al", "max", "may", "ma", "tma"].includes(g) ? 5 : 1;
 /**
  * Unidade de uma grandeza: a das posições (cm, cm/s, cm/s²; u.a. sem escala), a dos ângulos (° ou rad, °/s, °/s²),
- * as compostas com a massa (g·cm/s, g·cm/s², g·cm²/s²; como o Tracker, sem trocar por N ou J) ou px.
+ * as compostas com a massa (g·cm/s, g·cm/s², g·cm²/s²; como o Tracker, sem trocar por N ou J) ou px; a de uma
+ * grandeza definida é o texto escolhido pelo usuário (pode ser vazio).
  * @param {string} g A grandeza.
  * @param {string} u Unidade das posições.
  * @param {string} [ua="°"] Unidade dos ângulos ("°" ou "rad").
@@ -101,6 +136,7 @@ export const pontosPrecisos = (g) => ["vx", "vy", "v", "tv", "om", "px", "py", "
  * @returns {string} A unidade.
  */
 export function unidadeDe(g, u, ua = "°", um = "g") {
+  if (DEF.has(g)) return DEF.get(g).unid || "";
   if (g === "om") return `${ua}/s`;
   if (g === "al") return `${ua}/s²`;
   if (ANGULARES.has(g)) return ua;
@@ -114,19 +150,31 @@ export function unidadeDe(g, u, ua = "°", um = "g") {
  * @param {string} g A grandeza.
  * @returns {string} O HTML.
  */
-export const nomeHtml = (g) => NOMES[g][0];
+export const nomeHtml = (g) => DEF.has(g) ? escHtml(DEF.get(g).nome) : NOMES[g][0];
 /**
  * Nome da grandeza no CSV, como no Tracker: v_{x}, θ_{r}, ω.
  * @param {string} g A grandeza.
  * @returns {string} O nome.
  */
-export const nomeTracker = (g) => NOMES[g][1];
+export const nomeTracker = (g) => DEF.has(g) ? DEF.get(g).nome : NOMES[g][1];
 /**
  * Nome da grandeza em texto simples, para o eixo do gráfico (canvas): vx, θr, ω.
  * @param {string} g A grandeza.
  * @returns {string} O nome.
  */
-export const nomeTexto = (g) => NOMES[g][2];
+export const nomeTexto = (g) => DEF.has(g) ? DEF.get(g).nome : NOMES[g][2];
+/**
+ * Diz se a grandeza depende da massa (as do Tracker que usam m e as definidas que usam m ou uma delas).
+ * @param {string} g A grandeza.
+ * @returns {boolean} Depende da massa.
+ */
+export const usaMassa = (g) => DEF.has(g) ? DEF.get(g).massa : COM_MASSA.has(g);
+/**
+ * Troca os caracteres especiais do HTML (o nome de uma grandeza definida é escrito pelo usuário).
+ * @param {string} s O texto.
+ * @returns {string} O texto seguro para HTML.
+ */
+const escHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /**
  * Calcula as grandezas de cada ponto de uma trilha.

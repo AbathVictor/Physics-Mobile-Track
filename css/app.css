@@ -204,6 +204,31 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .cmsel .note { margin: 0; }
 .cmsel .objs button[aria-pressed="true"] { background: color-mix(in srgb, var(--ok) 22%, var(--surface)); border-color: var(--ok); color: var(--ink); }
 .cmresumo .status { margin: 4px 0 0; }
+/* grandezas definidas pelo usuário (passo 5, Definir; js/definir.js) */
+.defs { display: grid; gap: 6px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.def-lista { display: grid; gap: 8px; }
+.def-item { display: grid; gap: 4px; }
+.def-lin { display: grid; grid-template-columns: 3.6em auto minmax(0, 1fr) auto; gap: 6px; align-items: center; }
+.def-lin input, .def-lin2 input { font-family: var(--font-mono); font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; }
+.def-lin input.bad { border-color: var(--bad); }
+.def-ig { font-family: var(--font-mono); color: var(--ink-soft); }
+.def-lin .del { padding-left: 8px; padding-right: 8px; }
+.def-lin .del.arm { background: var(--bad); border-color: var(--bad); color: var(--accent-ink); }
+.def-lin2 { display: flex; gap: 8px; align-items: center; padding-left: calc(3.6em + 6px); }
+.def-un { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ink-soft); }
+.def-un input { width: 8em; }
+.def-msg { margin: 0; padding-left: calc(3.6em + 6px); font-size: 0.8rem; font-family: var(--font-mono); color: var(--ink-soft); overflow-wrap: anywhere; }
+.def-msg:empty { display: none; }
+.def-msg.bad { color: var(--bad); font-family: var(--font-ui); }
+/* botões que inserem na expressão: uma linha rolável por grupo */
+.def-teclas { display: grid; gap: 4px; padding: 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.def-tl { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.def-tt { flex: none; width: 3.6em; font-size: 0.72rem; color: var(--ink-soft); }
+.def-tt:empty { display: none; }
+.def-tb { display: flex; gap: 4px; overflow-x: auto; min-width: 0; padding-bottom: 2px; scrollbar-width: thin; }
+.def-tb button { flex: none; min-width: 34px; min-height: 34px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); font-family: var(--font-mono); font-size: 0.9rem; }
+.def-tb button:active { background: var(--soft); }
+.eixo-def { margin-top: 6px; }
 .block h2 .objtag { margin-left: auto; display: inline-flex; align-items: center; font-family: var(--font-ui); letter-spacing: 0; text-transform: none; font-size: 0.8rem; font-weight: 600; color: var(--ink); }
 input.num, select.sel { font-family: var(--font-mono); font-size: 16px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--paper); width: 100%; min-width: 0; }
 select.sel { font-size: 14px; padding: 6px; }
