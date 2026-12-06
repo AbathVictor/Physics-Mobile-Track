@@ -613,8 +613,8 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     arquivo guarda a taxa de reprodução, não a de gravação); filtros de vídeo (brilho/contraste, deinterlace,
     estroboscópico, fantasma e fantasma escuro, tons de cinza, negativo, linha de base, soma/média, perspectiva,
     redimensionar, girar, distorção radial).
-  - **Dados** (fora do Data Tool; **plano decidido em 05/12/2026**, ver "PLANO DOS DADOS" abaixo; a E1 entrou no mesmo
-    dia): grandezas da massa pontual do Tracker que faltam na tabela, no gráfico e no CSV:
+  - **Dados** (fora do Data Tool; **plano decidido em 05/12/2026**, ver "PLANO DOS DADOS" abaixo; E1 a E3 feitas, falta só
+    a E4): grandezas da massa pontual do Tracker que faltam na tabela, no gráfico e no CSV:
     p_{x}, p_{y}, p, θ_{p} (momento linear), K (energia cinética), L (comprimento do caminho), m, a força resultante
     (ma_{x}, ma_{y}, ma, θ_{ma}), pixel_{x} e pixel_{y} e o passo (step); gráfico com qualquer grandeza no eixo
     horizontal (y × x, v × x) e vários gráficos empilhados; "Define…" (Data Builder: funções e parâmetros do usuário
@@ -623,20 +623,20 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     refazer em vários passos, exportar o vídeo com as marcas (vídeo, GIF animado ou imagens) e copiar a imagem.
   - Menos importantes no celular: World View (as trilhas sem o vídeo, em coordenadas do mundo) e Page View (notas e
     instruções por aba).
-- **PLANO DOS DADOS** (decisões do autor em 05/12/2026; vários gráficos ao mesmo tempo ficam para o futuro, a tela é
+- **PLANO DOS DADOS** (decisões do autor em 05/12/2026; E1 a E3 feitas e conferidas no celular; vários gráficos ao mesmo tempo ficam para o futuro, a tela é
   pequena demais):
-  - **E1, grandezas da massa pontual**: feita em 05/12/2026 (linha "Grandezas" da especificação). **Falta o teste do
-    autor no celular.**
-  - **E2, qualquer grandeza no eixo horizontal**: feita em 05/12/2026 (linha "Eixos do gráfico" da especificação).
-    **Falta o teste do autor no celular.** O combinado: `S.plotX`, t por padrão; a escolha vai no salvamento; o toque no
+  - **E1, grandezas da massa pontual**: feita em 05/12/2026 (linha "Grandezas" da especificação); conferida pelo autor no
+    celular em 06/12/2026.
+  - **E2, qualquer grandeza no eixo horizontal**: feita em 05/12/2026 (linha "Eixos do gráfico" da especificação);
+    conferida pelo autor no celular em 06/12/2026. O combinado: `S.plotX`, t por padrão; a escolha vai no salvamento; o toque no
     **nome de cada eixo**, dentro do gráfico, abre a lista agrupada de todas as grandezas (como o clique no rótulo do
     eixo no Tracker); o seletor família + botões continua como caminho rápido do eixo vertical. Os botões das grandezas
     e o da família **encolhem juntos** com o espaço (o texto até 1/3, a área de toque nunca abaixo de ~24 px) e, sem
     espaço, **somem juntos**; o toque no nome do eixo continua. A linha liga os pontos na ordem dos quadros (a trajetória y × x sai certa, mesmo voltando);
     **sem forçar a mesma escala** nos dois eixos (como o Tracker); o toque no gráfico vai ao ponto mais perto em 2D
     quando o eixo horizontal não é t; as coordenadas do ponto atual mostram t e as duas grandezas.
-  - **E3, exportar o gráfico personalizado**: feita em 05/12/2026 (linha "Gráfico como imagem" da especificação).
-    **Falta o teste do autor no celular** (em especial: vários arquivos seguidos no Android). O combinado: escolher as grandezas do eixo vertical (uma ou
+  - **E3, exportar o gráfico personalizado**: feita em 05/12/2026 (linha "Gráfico como imagem" da especificação);
+    conferida pelo autor no celular em 06/12/2026, também com vários arquivos seguidos no Android. O combinado: escolher as grandezas do eixo vertical (uma ou
     várias), a do horizontal e os objetos (padrão: o que está na tela). Com várias grandezas, o usuário escolhe entre
     **um arquivo por grandeza** e **todas empilhadas** numa imagem, com o mesmo eixo horizontal.
   - **E4, "Define…" (funções do usuário)**: para depois, com plano próprio.
