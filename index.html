@@ -219,7 +219,7 @@
         <button class="btn" id="exportCsv" type="button" disabled>Exportar CSV</button>
         <button class="btn" id="exportGraf" type="button" disabled>Exportar gráfico</button>
       </div>
-      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos ou rotação; ao lado, a componente. O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, com a grandeza e os objetos comparados, no tema claro.</p>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5. O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, com a grandeza e os objetos comparados, no tema claro.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>
@@ -318,6 +318,10 @@
   <button type="button" class="fam-item" data-fam="acel">aceleração <small>a<sub>x</sub>, a<sub>y</sub>, a</small></button>
   <button type="button" class="fam-item" data-fam="ang">ângulos <small>θ<sub>r</sub>, θ<sub>v</sub>, θ<sub>a</sub></small></button>
   <button type="button" class="fam-item" data-fam="rot">rotação <small>θ, ω, α</small></button>
+  <button type="button" class="fam-item" data-fam="mom">momento <small>p<sub>x</sub>, p<sub>y</sub>, p, θ<sub>p</sub></small></button>
+  <button type="button" class="fam-item" data-fam="forca">força resultante <small>ma<sub>x</sub>, ma<sub>y</sub>, ma, θ<sub>ma</sub></small></button>
+  <button type="button" class="fam-item" data-fam="ener">energia e caminho <small>K, L</small></button>
+  <button type="button" class="fam-item" data-fam="pix">pixels <small>pixel<sub>x</sub>, pixel<sub>y</sub></small></button>
 </div>
 <!-- número da fita de calibração (js/fita.js): aparece ao tocar na etiqueta da fita, na ferramenta Escala -->
 <div class="fita-ed" id="fitaEd" hidden><input class="num" id="fitaIn" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="ex.: 30" aria-label="Distância real entre as pontas da fita"><span id="fitaUn">cm</span></div>

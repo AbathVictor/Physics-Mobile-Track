@@ -181,6 +181,43 @@ async def main():
         R.conferir(await pg.evaluate("__va.plotVar") == "tv" and await pg.evaluate("__va.graficoEixo") == "θv (°)", "âng: θr, θv e θa; o gráfico passa a θv, em graus")
         await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pos]"); await pg.click("#plotComp [data-plot=y]")
 
+        print("grandezas da massa pontual (como no Tracker)")
+        botoes = "[...document.querySelectorAll('#plotComp button')].map((b) => b.textContent).join()"
+        por_massa = "(v) => { const e = document.getElementById('maVal'); e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); }"
+        m0 = await pg.evaluate("__va.objs[0].massa.val")
+        await pg.evaluate(por_massa, "")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=mom]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "py" and await pg.evaluate(botoes) == "px,py,p,θp"
+                   and await pg.evaluate("document.getElementById('famBtn').textContent") == "mom"
+                   and await pg.evaluate("__va.graficoEixo") == "py (u.a.·cm/s)",
+                   f"mom: 4 botões (px, py, p, θp); o gráfico passa a py, em u.a.·cm/s sem massa informada ({await pg.evaluate('__va.graficoEixo')})")
+        lin = "import('./js/dados.js').then((m) => m.rows(__va.objs[0]).map((q) => [q.i, q.vy, q.py, q.v, q.K, q.ay, q.may, q.L, q.pix, q.piy, q.tv, q.tp]))"
+        fin = lambda v: v is not None and isinstance(v, (int, float)) and math.isfinite(v)
+        Q = await pg.evaluate(lin)
+        marcas = await pg.evaluate("Object.fromEntries([...__va.objs[0].marks].map(([i, p]) => [i, [p.x, p.y]]))")
+        R.conferir(all(q[2] == q[1] and abs(q[4] - q[3] ** 2 / 2) < 1e-9 for q in Q if fin(q[1]))
+                   and all(q[6] == q[5] for q in Q if fin(q[5])) and all(q[11] == q[10] for q in Q if fin(q[10])),
+                   "sem massa informada, 1 u.a.: py = vy, K = v²/2, may = ay, θp = θv")
+        R.conferir(Q[0][7] == 0 and all(b[7] >= a[7] for a, b in zip(Q, Q[1:]))
+                   and all(q[8] == marcas[str(q[0])][0] and q[9] == marcas[str(q[0])][1] for q in Q),
+                   "L começa em 0 e só cresce; pixelₓ e pixel_y são os pontos marcados na imagem")
+        await pg.evaluate(por_massa, "200")
+        Q2 = await pg.evaluate(lin)
+        R.conferir(await pg.evaluate("__va.graficoEixo") == "py (g·cm/s)" and all(abs(b[2] - 200 * a[1]) < 1e-9 * max(1, abs(b[2])) for a, b in zip(Q, Q2) if fin(a[1]))
+                   and all(abs(b[4] - 200 * a[4]) < 1e-9 * max(1, abs(b[4])) for a, b in zip(Q, Q2) if fin(a[4])),
+                   "massa de 200 g: py = 200·vy, K = 200·v²/2, em g·cm/s")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=ener]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "L" and await pg.evaluate(botoes) == "K,L" and await pg.evaluate("__va.graficoEixo") == "L (cm)",
+                   "K, L: 2 botões; a componente do meio de uma família de 4 vira a última da de 2 (L, em cm)")
+        await pg.click("#plotComp [data-plot=K]")
+        R.conferir(await pg.evaluate("__va.graficoEixo") == "K (g·cm²/s²)" and await pg.evaluate("document.getElementById('plotEmpty').hidden"), "K no gráfico, em g·cm²/s²")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=forca]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "max" and await pg.evaluate("__va.graficoEixo") == "max (g·cm/s²)", "m·a: maₓ, em g·cm/s²")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pix]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "pix" and await pg.evaluate("__va.graficoEixo") == "pixel x (px)", "pixels: pixelₓ, em px")
+        await pg.evaluate(por_massa, m0)
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pos]"); await pg.click("#plotComp [data-plot=y]")
+
         print("colunas da tabela")
         cab = "[...document.querySelectorAll('#table thead th')].map((th) => th.dataset.c).join()"
         R.conferir(await pg.evaluate(cab) == "n,t,x,y" and (await pg.inner_text("#table thead th[data-c=n]")).strip() == "n",
@@ -193,8 +230,8 @@ async def main():
                    "sem vx no primeiro ponto (célula vazia, como no Tracker); com vx no segundo")
         await pg.click("#colBtn")
         R.conferir(await pg.evaluate("""!document.getElementById('colLista').hidden && document.querySelector('#colLista input[data-g=vx]').disabled && document.querySelector('#colLista input[data-g=vx]').checked
-          && [...document.querySelectorAll('#colLista .cmp-g')].map((p) => p.textContent).join() === 'Posição,Velocidade,Aceleração,Ângulos,Rotação'"""),
-                   "o botão colunas abre a lista em grupos (Posição, Velocidade, Aceleração, Ângulos, Rotação), com caixas; a do gráfico vem marcada e não se desmarca")
+          && [...document.querySelectorAll('#colLista .cmp-g')].map((p) => p.textContent).join() === 'Posição,Velocidade,Aceleração,Ângulos,Rotação,Momento,Força resultante,Energia e caminho,Pixels'"""),
+                   "o botão colunas abre a lista em grupos (Posição, Velocidade, … Momento, Força resultante, Energia e caminho, Pixels), com caixas; a do gráfico vem marcada e não se desmarca")
         await pg.click("#colLista input[data-g=v]")
         R.conferir(await pg.evaluate(cab) == "n,t,x,y,vx,v" and await pg.evaluate("document.querySelector('#colLista input[data-g=ax]').disabled")
                    and not await pg.evaluate("!!document.querySelector('#colLista [data-g=quadro], #colLista [data-g=n], #colLista [data-g=t]')"),

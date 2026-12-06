@@ -4,7 +4,7 @@
 // Uso:  node tests/test_calculo.mjs
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
-import { FAMILIAS, cinematica, familia, nomeTracker, unidadeDe } from "../js/cinematica.js";
+import { COM_MASSA, FAMILIAS, GRANDEZAS, cinematica, familia, nomeTracker, pontosPrecisos, unidadeDe } from "../js/cinematica.js";
 import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro } from "../js/vetores.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
@@ -222,6 +222,47 @@ console.log("soma de vetores (etapa D)");
   conferir(s.total.dx === 2 && s.total.dy === 5 && s.caudas[1].x === 13 && s.caudas[2].y === 24 && s.caudas[0].x === 10,
     "encadeadas ponta com cauda: cada parcela sai da ponta da anterior; a resultante vai da cauda até a última ponta");
   conferir(somar(o, []) === null && somar(o, [{ dx: 1, dy: 1 }, null]) === null, "sem parcelas, ou faltando uma, não há soma");
+}
+
+console.log("grandezas da massa pontual (momento, energia, caminho, m·a, pixels; como no Tracker)");
+{
+  // movimento uniformemente acelerado em x, a cada 1 e a cada 2: p = m·v, K = ½·m·v², m·a e L exatos
+  const m = 2.5, dt = 0.04, v0 = 3, ax = -1.5;
+  for (const h of [1, 2]) {
+    const pos = new Map();
+    for (let i = 0; i <= 40; i += h) { const t = i * dt; pos.set(i, { x: v0 * t + ax * t * t / 2, y: 1.5, ix: 100 + i, iy: 200 - 2 * i }); }
+    const g = cinematica(pos, h, dt, m), L = [...g.values()];
+    let e = 0;
+    for (const q of L) {
+      if (Number.isFinite(q.vx)) e = Math.max(e, Math.abs(q.px - m * q.vx), Math.abs(q.py - m * q.vy), Math.abs(q.p - m * q.v), Math.abs(q.K - m * q.v * q.v / 2), Math.abs(q.tp - q.tv));
+      if (Number.isFinite(q.ax)) e = Math.max(e, Math.abs(q.max - m * q.ax), Math.abs(q.may - m * q.ay), Math.abs(q.ma - m * q.a), Math.abs(q.tma - q.ta));
+    }
+    conferir(e < 1e-12, `a cada ${h}: pₓ = m·vₓ, p = m·v, θp = θv, K = ½·m·v², maₓ = m·aₓ, θma = θa`);
+    const semP = L.filter((q) => !Number.isFinite(q.p)).length, semF = L.filter((q) => !Number.isFinite(q.ma)).length;
+    conferir(semP === 2 && semF === 4, `a cada ${h}: sem p e K nas pontas (como v) e sem m·a nos dois primeiros e nos dois últimos (como a)`);
+    // o movimento só vai (v muda de sinal em t = 2 s, depois do trecho, que acaba em 1,6 s): L é a distância andada
+    const xs = [...pos.values()].map((q) => q.x), ida = Math.abs(xs[xs.length - 1] - xs[0]);
+    conferir(L[0].L === 0 && Math.abs(L[L.length - 1].L - ida) < 1e-12, `a cada ${h}: L começa em 0 e soma o caminho (${L[L.length - 1].L.toFixed(4)})`);
+    conferir(L[3].pix === 100 + 3 * h && L[3].piy === 200 - 6 * h, `a cada ${h}: pixelₓ e pixel_y são os da imagem, sem calibração`);
+  }
+  // ida e volta: L soma os trechos (não é o deslocamento)
+  const vv = new Map([[0, { x: 0, y: 0 }], [1, { x: 3, y: 0 }], [2, { x: 3, y: 4 }], [3, { x: 0, y: 0 }]]);
+  const gv = [...cinematica(vv, 1, 1).values()];
+  conferir(gv.map((q) => q.L).join() === "0,3,7,12", `L soma as distâncias de cada ponto ao anterior (3, 4 e 5): ${gv.map((q) => q.L)}`);
+  // ponto faltando: a corda entre os vizinhos marcados, como no Tracker
+  const gf = cinematica(new Map([[0, { x: 0, y: 0 }], [2, { x: 6, y: 8 }]]), 1, 1);
+  conferir(gf.get(2).L === 10, "com um ponto faltando, L soma a corda entre os vizinhos marcados");
+  // sem massa: as grandezas da massa não existem; as outras, sim
+  const sm = [...cinematica(new Map([[0, { x: 0, y: 0 }], [1, { x: 1, y: 0 }], [2, { x: 2, y: 0 }]]), 1, 1).values()][1];
+  conferir([...COM_MASSA].every((k) => Number.isNaN(sm[k])) && sm.v === 1 && sm.L === 1 && Number.isNaN(sm.pix),
+    "sem a massa (ou sem os pixels), essas grandezas não existem; v e L continuam");
+  conferir(GRANDEZAS.slice(15).map(nomeTracker).join() === "p_{x},p_{y},p,θ_{p},pixel_{x},pixel_{y},L,K,ma_{x},ma_{y},ma,θ_{ma}",
+    "nomes e ordem do Tracker: p_{x} p_{y} p θ_{p} pixel_{x} pixel_{y} L K (e m·a, que o Tracker não tem na tabela, no fim)");
+  conferir(unidadeDe("px", "cm", "°", "g") === "g·cm/s" && unidadeDe("ma", "m", "°", "kg") === "kg·m/s²" && unidadeDe("K", "cm", "°", "g") === "g·cm²/s²"
+    && unidadeDe("L", "cm") === "cm" && unidadeDe("piy", "cm") === "px" && unidadeDe("tp", "cm", "rad") === "rad",
+    "unidades: g·cm/s, kg·m/s², g·cm²/s², cm, px, rad");
+  conferir(pontosPrecisos("K") === 3 && pontosPrecisos("tma") === 5 && pontosPrecisos("L") === 1 && familia("K") === "ener" && FAMILIAS.mom.length === 4
+    && Object.values(FAMILIAS).flat().sort().join() === [...GRANDEZAS].sort().join(), "pontos precisos, famílias de 2 a 4 e todas as grandezas no seletor");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

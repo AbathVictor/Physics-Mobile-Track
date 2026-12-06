@@ -60,6 +60,10 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   line above the graph.
 - Changing frames (−1, +1, the frame bar, playback and *Marcar ponto*) no longer re-centers the zoomed view on the
   crosshair; only the user moves the view.
+- More point-mass quantities, as in Tracker, in the table, the graph and the CSV: momentum (p_{x}, p_{y}, p, θ_{p}),
+  pixel position (pixel_{x}, pixel_{y}), path length L and kinetic energy K, plus the net force m·a (ma_{x}, ma_{y},
+  ma, θ_{ma}). They use each mass's value from step 5 (1 a.u. each when none is given; the total for a center of
+  mass); the graph says when a value is missing.
 - The table and the graph now update live during automatic tracking (only the ones on screen), instead of waiting
   until it ends.
 - The dashed circle of the tracking target shows only while the region is being set (target size, automatic

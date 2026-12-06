@@ -104,6 +104,14 @@ async def main():
         aviso = await txt("#objNote")
         R.conferir("massa B faltante" in aviso and await pg.evaluate("__va.marks.size") == 0, f"massa A informada e B não: cm sem posição e aviso ({aviso})")
         R.conferir("massa B faltante" in await txt("#cmResumo"), "o aviso aparece também no passo 5")
+        # grandezas da massa (momento, energia, m·a) com só parte das massas informada: sem valor na B
+        ativo = await pg.evaluate("__va.ativo")
+        await pg.evaluate("import('./js/dados.js').then((d) => { __va.ativo = 1; __va.plotVar = 'p'; d.renderData(); })")
+        vazio = await pg.evaluate("[document.getElementById('plotEmpty').hidden, document.getElementById('plotEmpty').textContent]")
+        pa, pb = await pg.evaluate("import('./js/dados.js').then((d) => ['massa A', 'massa B'].map((n) => d.rows(__va.objs.find((o) => o.nome === n)).filter((q) => Number.isFinite(q.p)).length))")
+        R.conferir(not vazio[0] and "precisa do valor da massa B" in vazio[1] and pa == 8 and pb == 0,
+                   f"com só a massa A informada: p existe na A (8 pontos) e não na B, cujo gráfico avisa ({vazio[1]})")
+        await pg.evaluate("([a]) => import('./js/dados.js').then((d) => { __va.ativo = a; __va.plotVar = 'y'; d.renderData(); })", [ativo])
         await pg.fill("#massList [data-l=B] [data-k=val]", "750")
         e = await erro_cm(pg, 250, 750)
         R.conferir(e < 1e-6, f"com 250 g e 750 g: cm ponderado pelas massas (erro {e:.1e} px)")
@@ -148,6 +156,8 @@ async def main():
         R.conferir(await pg.inner_text("#expObjBtn") == "3 de 4 objetos", f"o botão resume a escolha ({await pg.inner_text('#expObjBtn')})")
         await pg.click("#expGrBtn")
         await pg.click("#expGrLista input[data-g=vx]"); await pg.click("#expGrLista input[data-g=v]")
+        # a lista, com todas as grandezas, cobre o Exportar: fecha antes
+        await pg.keyboard.press("Escape")
         L = await csv_excel(pg)
         R.conferir(L[:3] == ["massa A: não informada", "massa B: não informada", "cm A: massa A + massa B · massas iguais (1 u.a. cada)"]
                    and L[3] == "unidades: t em s · x e y em cm · v_{x} e v em cm/s" and L[6] == ";massa A;;;;massa B;;;;cm A;;;;"
@@ -156,12 +166,12 @@ async def main():
         dados = [l.split(";") for l in L[8:] if l]
         R.conferir(len(dados) == 10 and all(len(d) == 13 for d in dados) and dados[0][3] == "" and dados[1][3] != "",
                    "t e 4 colunas por objeto; sem v_{x} no primeiro ponto (célula vazia)")
-        # o toque no Exportar fechou a lista (toque fora): abre de novo
         await pg.wait_for_function("document.getElementById('expGrLista').hidden", timeout=3000)
         R.conferir(await pg.inner_text("#expGrBtn") == "t, x, y, vx, v", f"o botão das grandezas resume a escolha ({await pg.inner_text('#expGrBtn')})")
         await pg.click("#expGrBtn")
-        R.conferir([g for g in await pg.evaluate("[...document.querySelectorAll('#expGrLista .cmp-g')].map((p) => p.textContent)")] == ["Tempo", "Posição", "Velocidade", "Aceleração", "Ângulos", "Rotação"],
-                   "a lista das grandezas em grupos: Tempo, Posição, Velocidade, Aceleração, Ângulos, Rotação")
+        R.conferir([g for g in await pg.evaluate("[...document.querySelectorAll('#expGrLista .cmp-g')].map((p) => p.textContent)")]
+                   == ["Tempo", "Posição", "Velocidade", "Aceleração", "Ângulos", "Rotação", "Momento", "Força resultante", "Energia e caminho", "Pixels"],
+                   "a lista das grandezas em grupos: Tempo, Posição, Velocidade, Aceleração, Ângulos, Rotação, Momento, Força resultante, Energia e caminho, Pixels")
         R.conferir(await pg.evaluate("document.querySelector('#expGrLista input[data-g=t]').disabled && document.querySelector('#expGrLista input[data-g=t]').checked"),
                    "o t está sempre marcado e não se desmarca")
         await pg.click("#expGrLista input[data-g=x]"); await pg.click("#expGrLista input[data-g=y]"); await pg.click("#expGrLista input[data-g=vx]")
