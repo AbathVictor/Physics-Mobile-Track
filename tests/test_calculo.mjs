@@ -1,11 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Testes das partes de cálculo, direto no Node (sem navegador): previsão, máscara circular, correlação e
-// modelo de objetos (várias massas e centro de massa).
+// modelo de objetos (várias massas e centro de massa) e grandezas definidas pelo usuário (expressões do "Define…").
 // Uso:  node tests/test_calculo.mjs
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
 import { COM_MASSA, FAMILIAS, GRANDEZAS, cinematica, familia, nomeTracker, pontosPrecisos, unidadeDe } from "../js/cinematica.js";
 import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro } from "../js/vetores.js";
+import { ErroExpressao, VARIAVEIS, calcular, compilar, conferirSalvas, erroNoNome, lerNumero, nomeNovo, preparar } from "../js/definidas.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -263,6 +264,66 @@ console.log("grandezas da massa pontual (momento, energia, caminho, m·a, pixels
     "unidades: g·cm/s, kg·m/s², g·cm²/s², cm, px, rad");
   conferir(pontosPrecisos("K") === 3 && pontosPrecisos("tma") === 5 && pontosPrecisos("L") === 1 && familia("K") === "ener" && FAMILIAS.mom.length === 4
     && Object.values(FAMILIAS).flat().sort().join() === [...GRANDEZAS].sort().join(), "pontos precisos, famílias de 2 a 4 e todas as grandezas no seletor");
+}
+
+console.log("grandezas definidas pelo usuário (\"Define…\", as regras do leitor de expressões do Tracker)");
+{
+  const val = (txt, vars = {}) => compilar(txt).calc((n) => vars[n] ?? NaN);
+  const perto = (a, b) => Math.abs(a - b) < 1e-12;
+  conferir(val("1 + 2*3") === 7 && val("(1+2)*3") === 9 && val("2^3^2") === 512 && val("-2^2") === -4 && val("2^-1") === 0.5
+    && val("10/4") === 2.5 && val("-x", { x: 3 }) === -3 && val("1e3 + .5") === 1000.5,
+    "precedência: * antes de +, ^ à direita (2^3^2 = 512), −2^2 = −4, 2^−1 = 0,5 (o Tracker dá −2, erro não copiado)");
+  conferir(perto(val("log(1000)"), 3) && perto(val("ln(e)"), 1) && perto(val("sin(pi/2)"), 1) && perto(val("cos(π)"), -1)
+    && val("sqrt(16) + sqr(3) + abs(-2)") === 15 && perto(val("atan2(1, 1)"), Math.PI / 4) && val("min(2, 5) + max(2, 5)") === 7
+    && val("exp(0) + sign(-3)") === 0, "funções: log na base 10, ln natural, ângulos em radianos, sqr, atan2, min e max");
+  conferir(val("int(2.5)") === 2 && val("int(3.5)") === 4 && val("int(-2.5)") === -2 && val("round(2.5)") === 3 && val("round(-2.5)") === -2
+    && perto(val("frac(2.7)"), -0.3) && val("mod(7, 4)") === -1 && val("mod(7, 3)") === 1 && val("step(-1) + step(0) + step(2)") === 2
+    && val("ceil(1.2) + floor(1.8)") === 3,
+    "como o Tracker: int arredonda com o meio para o par, frac = x − int(x), mod é o resto de Java (mod(7, 4) = −1), step");
+  conferir(val("if(x > 1, 10, 20)", { x: 2 }) === 10 && val("if(x > 1, 10, 20)", { x: 0 }) === 20 && val("if(-3, 1, 2)") === 1
+    && val("x+1 > 2", { x: 1.5 }) === 1 && val("x <> 1", { x: 1 }) === 0 && val("x >= 1 & x <= 3", { x: 2 }) === 1
+    && val("x < 0 | x > 3", { x: 2 }) === 0 && val("!(x = 2)", { x: 2 }) === 0,
+    "if (verdadeiro se não for 0), comparações abaixo da aritmética, & | e !");
+  conferir(Number.isNaN(val("x + 1")) && val("if(1, 5, x)") === 5 && Number.isNaN(val("if(0, 5, x)")) && val("2 × 3 · 4 − 1") === 23
+    && compilar("K + m*g*y").nomes.size === 4 && compilar("max(vx, max)").nomes.has("vx") && compilar("max(vx, max)").nomes.has("max"),
+    "um valor que falta só faz faltar o resultado se for usado; × · − valem; \"max\" sem parênteses é a grandeza, com parênteses é a função");
+  const erro = (txt) => { try { compilar(txt); return ""; } catch (e) { return e instanceof ErroExpressao ? e.message : "?" + e; } };
+  conferir(erro("9,8 * x").startsWith("use ponto") && erro("2x").includes("2*x") && erro("(x + 1").includes("fechar")
+    && erro("x + 1)").includes("aberto") && erro("x +").includes("termina") && erro("") === "a expressão está vazia"
+    && erro("foo(x)").includes("não existe") && erro("atan2(x)").includes("2 valores") && erro("x $ 2").includes("não entendi")
+    && erro("1 < x < 3").includes("uma coisa de cada vez"),
+    `erros em português: vírgula decimal, multiplicação implícita, parênteses, função desconhecida, argumentos (${erro("9,8 * x")})`);
+  conferir(erroNoNome("E") === "" && erroNoNome("Emec_2") === "" && erroNoNome("ΔE") === "" && erroNoNome("2E") !== ""
+    && erroNoNome("E m") !== "" && erroNoNome("vx").includes("grandeza") && erroNoNome("θr").includes("grandeza") && erroNoNome("sin").includes("função")
+    && erroNoNome("pi").includes("constante") && erroNoNome("g", ["g"]).includes("já existe") && erroNoNome("") !== "",
+    "nomes: letras, números e _, sem começar com número, nem iguais a grandezas, funções, constantes ou a outro já definido");
+  conferir(lerNumero("9,8") === 9.8 && lerNumero("−9.8") === -9.8 && lerNumero("1e-3") === 0.001 && Number.isNaN(lerNumero("9,8,1")) && Number.isNaN(lerNumero(""))
+    && nomeNovo([]) === "f" && nomeNovo(["f"]) === "f1" && nomeNovo(["f", "f1"]) === "f2",
+    "valor dos parâmetros com vírgula ou ponto; nomes novos f, f1, f2…");
+  // energia mecânica de uma queda livre, com g como parâmetro e uma função que usa outra
+  const prep = preparar({ params: [{ nome: "g", valor: 980 }], funcs: [
+    { nome: "E", expr: "K + U", unid: "g·cm²/s²" }, { nome: "U", expr: "m*g*y" }, { nome: "vxy", expr: "sqrt(vx^2 + vy^2)" }] });
+  const linha = { x: 0, y: 10, vx: 3, vy: 4, v: 5, K: 0.5 * 250 * 25, m: 250 };
+  const r = calcular(prep, linha);
+  conferir(prep.erros.size === 0 && prep.ordem.map((f) => f.nome).join() === "U,E,vxy" && r.U === 250 * 980 * 10
+    && r.E === 0.5 * 250 * 25 + 250 * 980 * 10 && r.vxy === 5,
+    "E = K + U com U = m*g*y: U calculada antes de E, com o parâmetro g e a massa m do objeto");
+  conferir(Number.isNaN(calcular(prep, { ...linha, K: NaN }).E) && !Number.isNaN(calcular(prep, { ...linha, K: NaN }).U)
+    && Number.isNaN(calcular(preparar({ params: [], funcs: [{ nome: "q", expr: "1/x" }] }), { x: 0 }).q),
+    "falta K: E falta, U não; divisão por zero não dá resultado");
+  const ruim = preparar({ params: [], funcs: [{ nome: "f", expr: "g + 1" }, { nome: "h", expr: "k*2" }, { nome: "k", expr: "h+1" },
+    { nome: "w", expr: "f*2" }, { nome: "s", expr: "s+1" }, { nome: "z", expr: "x +" }, { nome: "ok", expr: "x*2" }] });
+  conferir(ruim.erros.get("f").includes("\"g\"") && ruim.erros.get("h").includes("ciclo") + ruim.erros.get("k").includes("ciclo") >= 1
+    && ruim.erros.has("h") && ruim.erros.has("k") && ruim.erros.get("w").includes("depende de f") && ruim.erros.get("s").includes("si mesma")
+    && ruim.erros.has("z") && ruim.ordem.map((f) => f.nome).join() === "ok",
+    `nome desconhecido, ciclo, dependência com problema e expressão inválida ficam de fora, com a mensagem (${[...ruim.erros].map((e) => e.join(": ")).join("; ")})`);
+  const salvas = conferirSalvas({ params: [{ nome: "g", valor: 9.8 }, { nome: "g", valor: 1 }, { nome: "vx", valor: 1 }, { nome: "h", valor: "x" }],
+    funcs: [{ nome: "E", expr: "K + m*g*y", unid: "J" }, { nome: "g", expr: "1" }, { nome: "F", expr: "x +" }, { nome: 3, expr: "1" }] });
+  conferir(JSON.stringify(salvas) === JSON.stringify({ funcs: [{ nome: "E", expr: "K + m*g*y", unid: "J" }, { nome: "F", expr: "x +", unid: "" }], params: [{ nome: "g", valor: 9.8 }] })
+    && JSON.stringify(conferirSalvas(null)) === JSON.stringify({ funcs: [], params: [] }),
+    "salvamento: ficam os nomes válidos e sem repetir; a expressão com erro também (o usuário a corrige)");
+  conferir(Object.values(VARIAVEIS).filter((k) => !["t", "m", "step", "frame"].includes(k)).sort().join() === [...GRANDEZAS].sort().join(),
+    "todas as grandezas podem entrar numa expressão (mais t, m, step e frame)");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

@@ -639,7 +639,24 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     conferida pelo autor no celular em 06/12/2026, também com vários arquivos seguidos no Android. O combinado: escolher as grandezas do eixo vertical (uma ou
     várias), a do horizontal e os objetos (padrão: o que está na tela). Com várias grandezas, o usuário escolhe entre
     **um arquivo por grandeza** e **todas empilhadas** numa imagem, com o mesmo eixo horizontal.
-  - **E4, "Define…" (funções do usuário)**: para depois, com plano próprio.
+  - **E4, "Define…" (funções do usuário)**: plano aprovado pelo autor em 06/12/2026, pesquisado no código do Tracker
+    (`DataFunction`, `FunctionPanel`, `FunctionEditor` e o leitor `SuryonoParser` do OSP). Decisões: (1) cada função vale
+    para **todos os objetos do vídeo**, cada um com as suas grandezas e a sua massa `m` (no Tracker, cada trilha tem as
+    suas; no `.trk`, quando existir, a função vai em cada trilha); (2) digitação com o **teclado do celular mais uma fileira
+    de botões que inserem** grandezas, parâmetros, operadores e funções; nomes como os do Tracker sem os índices (`vx`,
+    `θr`, `pixelx`); (3) **unidade opcional**, um texto do usuário, sem conversão (o Tracker não tem); (4) o "Definir…"
+    fica **na etapa Massas**, que muda de nome (a combinar), e as listas dos eixos terminam com "Definir…", que abre o
+    mesmo editor; (5) ângulos nas expressões **sempre em radianos**, como no Tracker; nomes iguais a grandezas, funções,
+    constantes ou a outra definição são **recusados**. Parâmetros com nome e valor (vírgula ou ponto). Definições no
+    salvamento por vídeo (campo opcional `defs`).
+    - **E4a, o cálculo**: feita em 06/12/2026 (`js/definidas.js`, testes em `tests/test_calculo.mjs`): leitor de
+      expressões com as regras do Tracker (^ à direita, −2^2 = −4, comparações abaixo da aritmética, `if` verdadeiro se
+      não for 0, `log` na base 10, `int` com o meio para o par, `mod` como o resto de Java, `random(p)`), mensagens de
+      erro em português (vírgula decimal, 2x, parênteses, função desconhecida), ordem de cálculo entre funções, ciclos e
+      nomes desconhecidos. Diferenças conscientes: 2^−1 = 0,5 (o Tracker dá −2, erro do leitor); divisão por zero não
+      dá resultado (o Tracker divide por 1e−128); (x>1)&(y>2) não precisa de parênteses. Sem tela nova ainda.
+    - **E4b, a tela**: editor de funções e parâmetros, grupo "definidas" nas listas dos eixos, no seletor, na tabela,
+      no CSV e na imagem do gráfico.
 - **Lembrete, não é tarefa** (23/11/2026, a pedido do autor: algo a explorar só se o caso voltar a aparecer, para lembrar
   que não é inédito). **Vídeo HEVC 1080p da câmera, lento no Android.** O autor mandou dois diagnósticos do mesmo
   pêndulo (855 quadros, 29,97 q/s), mas cada aparelho abriu uma versão diferente:

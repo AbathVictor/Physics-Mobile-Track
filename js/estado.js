@@ -44,6 +44,9 @@ export const S = {
   // imagem do gráfico (dados.js; vai no salvamento): grandezas do eixo vertical (vazio: a do gráfico da tela), a do
   // horizontal ("": a da tela), os objetos (null: os da tela) e, com várias grandezas, empilhadas ou um arquivo cada
   gf: { ys: [], x: "", objs: null, modo: "empilhados" },
+  // grandezas definidas pelo usuário (definidas.js; etapa E4, 06/12/2026; vai no salvamento): funções (nome, expressão
+  // e unidade, um texto livre) e parâmetros (nome e valor), os mesmos para todos os objetos do vídeo
+  defs: { funcs: [], params: [] },
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,
