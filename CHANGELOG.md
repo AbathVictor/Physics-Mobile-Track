@@ -67,6 +67,9 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - Any quantity on the graph's horizontal axis (y × x shows the trajectory, v × x, and so on): tapping an axis name
   inside the graph opens the list of quantities for that axis. Tapping the graph goes to the nearest point, and the
   current point's coordinates show both quantities.
+- Graph image export can be customized in step 7 (*Imagem do gráfico*): the vertical-axis quantities (one or more),
+  the horizontal axis and the objects, all following the on-screen graph by default. Several quantities go stacked in
+  one image, sharing the horizontal axis, or one file each.
 - In landscape, the quantity picker above the graph shrinks with the available space and, when there is no room, hides
   (the axis name still picks the quantity).
 - The table and the graph now update live during automatic tracking (only the ones on screen), instead of waiting

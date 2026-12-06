@@ -116,6 +116,7 @@ export function renderData() {
   renderColunas();
   // copiar e exportar levam os objetos e as grandezas escolhidos (renderExport), com o t sempre
   renderExport();
+  renderGf();
   const exp = S.frames.length ? exportaveis() : [];
   $("copyTable").disabled = !exp.length;
   $("exportCsv").disabled = !exp.length || !S.dl;
@@ -177,10 +178,27 @@ const rotuloEixo = (g) => g === "t" ? "t (s)" : `${nomeTexto(g)} (${unidadeGr(g)
  * grandezas dos dois eixos e quantos pontos ele tem (com ou sem elas).
  */
 function curvas() {
-  if (!S.frames.length) return [];
-  const a = objAtivo(), key = S.plotVar, xk = S.plotX;
-  const outros = S.objs.filter((o) => o !== a && S.comparar.has(o.nome));
-  return [...outros, ...(a ? [a] : [])].map((o) => {
+  return S.frames.length ? curvasDe(objsDoGrafico(), S.plotVar, S.plotX) : [];
+}
+/**
+ * Objetos do gráfico da tela: os comparados, na ordem da lista dos objetos, e o ativo por último.
+ * @returns {Array<object>} Os objetos.
+ */
+function objsDoGrafico() {
+  const a = objAtivo();
+  return [...S.objs.filter((o) => o !== a && S.comparar.has(o.nome)), ...(a ? [a] : [])];
+}
+/**
+ * Curvas de uma lista de objetos para duas grandezas (o gráfico da tela e as imagens exportadas).
+ * @param {Array<object>} objs Os objetos, na ordem de desenho.
+ * @param {string} key Grandeza do eixo vertical.
+ * @param {string} xk Grandeza do eixo horizontal ("t" ou uma de GRANDEZAS).
+ * @returns {Array<{o: object, R: Array<object>, ativo: boolean, n: number}>} Cada objeto com as linhas que têm as
+ * duas grandezas e quantos pontos ele tem.
+ */
+function curvasDe(objs, key, xk) {
+  const a = objAtivo();
+  return objs.map((o) => {
     const T = rows(o);
     return { o, R: T.filter((q) => Number.isFinite(q[key]) && Number.isFinite(valor(q, xk))), ativo: o === a, n: T.length };
   });
@@ -223,7 +241,7 @@ export function drawPlot() {
   mostrarLeitura(at, cq);
   S.graficoEixo = rotuloEixo(S.plotVar); S.graficoEixoX = rotuloEixo(S.plotX);
   if (!vis.length) { posicionarEixos(r.width, r.height, margens(g, vis, false)); return; }
-  const d = desenharCurvas(g, r.width, r.height, vis, todas.length > 1, S.cur, cq, false);
+  const d = desenharCurvas(g, r.width, r.height, vis, todas.length > 1, S.cur, cq, { rotulos: false });
   posicionarEixos(r.width, r.height, d.m);
   plotMap = d;
 }
@@ -270,11 +288,14 @@ function posicionarEixos(largura, altura, m) {
  * @param {boolean} comp Há objetos comparados (os futuros ficam na cor do objeto, apagada, e os nomes vão às pontas).
  * @param {number} atual Quadro tratado como o atual: os pontos depois dele são "futuros" (Infinity: nenhum).
  * @param {object|null|undefined} cq O ponto do anel âmbar (nenhum com null).
- * @param {boolean} [rotulos=true] Desenhar os nomes dos eixos (na tela, são botões por cima: posicionarEixos).
+ * @param {{key?: string, xk?: string, rotulos?: boolean, rotuloX?: boolean, xr?: number[], mvis?: Array<object>}} [op]
+ * Grandezas dos eixos (as do gráfico da tela, sem elas); desenhar os nomes dos eixos (rotulos; na tela, são botões
+ * por cima: posicionarEixos) e o do horizontal (rotuloX); a faixa do eixo horizontal (xr: a mesma em todos os
+ * gráficos empilhados de uma imagem) e as curvas que dão a margem da direita (mvis).
  * @returns {{R: Array<object>, X: function(number): number, Y: function(number): number, xk: string, key: string,
  * m: object}} Os pontos, as escalas dos dois eixos, as grandezas e as margens.
  */
-function desenharCurvas(g, largura, altura, vis, comp, atual, cq, rotulos = true) {
+function desenharCurvas(g, largura, altura, vis, comp, atual, cq, op = {}) {
   const r = { width: largura, height: altura };
   const cs = getComputedStyle(document.documentElement), tok = (n) => cs.getPropertyValue(n).trim();
   // pontos na cor do objeto, com contorno fino (escuro no tema claro, claro no escuro); os futuros (depois do
@@ -283,8 +304,9 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq, rotulos = true
   const ink = tok("--ink-soft"), grid = tok("--grid"), cinza = tok("--line"), edge = tok("--ov-edge"), hi = tok("--amber"), escuro = tok("--ov-dark");
   // eixo horizontal: o tempo ou outra grandeza (pedido do autor, 05/12/2026: y × x, v × x…); a linha de cada curva
   // liga os pontos na ordem dos quadros, e a trajetória sai certa mesmo quando volta
-  const key = S.plotVar, xk = S.plotX, R = vis.flatMap((s) => s.R), ys = R.map((q) => q[key]), ts = R.map((q) => valor(q, xk));
-  let tmin = Math.min(...ts), tmax = Math.max(...ts), ymin = Math.min(...ys), ymax = Math.max(...ys);
+  const key = op.key || S.plotVar, xk = op.xk || S.plotX, rotulos = op.rotulos !== false;
+  const R = vis.flatMap((s) => s.R), ys = R.map((q) => q[key]), ts = R.map((q) => valor(q, xk));
+  let [tmin, tmax] = op.xr || [Math.min(...ts), Math.max(...ts)], ymin = Math.min(...ys), ymax = Math.max(...ys);
   if (tmax - tmin < 1e-9) { const pad = Math.abs(tmin) * 0.1 || 0.5; tmin -= pad; tmax += pad; }
   if (ymax - ymin < 1e-12) { const pad = Math.abs(ymin) * 0.1 || 1; ymin -= pad; ymax += pad; }
   const py = (ymax - ymin) * 0.08; ymin -= py; ymax += py;
@@ -293,7 +315,7 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq, rotulos = true
   if (xk !== "t") { const px = (tmax - tmin) * 0.06; tmin -= px; tmax += px; }
   const nomeCurto = (x) => x.tipo === "massa" ? x.letra : x.nome;
   // com várias curvas, a margem da direita abre espaço para os nomes nas pontas
-  const m = margens(g, vis, comp), { L, Tm, Rm } = m, W = r.width - L - Rm, H = r.height - Tm - m.B;
+  const m = margens(g, op.mvis || vis, comp), { L, Tm, Rm } = m, W = r.width - L - Rm, H = r.height - Tm - m.B;
   const X = (t) => L + (t - tmin) / (tmax - tmin) * W, Y = (v) => Tm + (1 - (v - ymin) / (ymax - ymin)) * H;
   g.font = "10px " + tok("--font-mono"); g.lineWidth = 1;
   const ys0 = niceStep((ymax - ymin) / 4), ts0 = niceStep((tmax - tmin) / 5);
@@ -305,7 +327,7 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq, rotulos = true
   if (rotulos) {
     g.save(); g.translate(13, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(rotuloEixo(key), 0, 0); g.restore();
-    g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText(rotuloEixo(xk), L + W, Tm + H - 2);
+    if (op.rotuloX !== false) { g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText(rotuloEixo(xk), L + W, Tm + H - 2); }
   }
   const XQ = (q) => X(valor(q, xk));
   const linha = (Q, c, a, w) => { if (Q.length < 2) return; g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); Q.forEach((q, j) => { j ? g.lineTo(XQ(q), Y(q[key])) : g.moveTo(XQ(q), Y(q[key])); }); g.stroke(); g.globalAlpha = 1; };
@@ -343,45 +365,99 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq, rotulos = true
   }
   return { R, X, Y, xk, key, m };
 }
+// imagem do gráfico (pedido do autor, 05/12/2026; personalizada na etapa E3, decisões do autor no mesmo dia): as
+// grandezas do eixo vertical (uma ou várias, até IMG_MAX_Y), a do horizontal e os objetos; vazio é "como na tela".
+// Com várias grandezas, todas empilhadas numa imagem, com o mesmo eixo horizontal, ou um arquivo por grandeza
+const IMG_W = 640, IMG_H = 400, IMG_K = 3, IMG_TIT = 26, IMG_PAINEL = 230, IMG_MAX_Y = 6;
 /**
- * Diz se o gráfico tem pontos para mostrar (o objeto ativo ou um comparado, com a grandeza do gráfico).
+ * Grandezas do eixo vertical da imagem: as escolhidas, na ordem das colunas do Tracker, ou a do gráfico da tela.
+ * @returns {string[]} As grandezas.
+ */
+const gfYs = () => { const g = GRANDEZAS.filter((c) => S.gf.ys.includes(c)); return g.length ? g : [S.plotVar]; };
+/**
+ * Grandeza do eixo horizontal da imagem: a escolhida ou a do gráfico da tela.
+ * @returns {string} "t" ou uma grandeza.
+ */
+const gfX = () => S.gf.x || S.plotX;
+/**
+ * Objetos da imagem: os escolhidos (o ativo por último, desenhado por cima) ou os do gráfico da tela.
+ * @returns {Array<object>} Os objetos.
+ */
+function gfObjs() {
+  if (!S.gf.objs) return objsDoGrafico();
+  const a = objAtivo(), es = S.objs.filter((o) => S.gf.objs.includes(o.nome));
+  // os escolhidos foram todos excluídos: volta a seguir a tela
+  if (!es.length) return objsDoGrafico();
+  return [...es.filter((o) => o !== a), ...es.filter((o) => o === a)];
+}
+/**
+ * Os gráficos da imagem: um por grandeza do eixo vertical, com as curvas que têm pontos.
+ * @returns {Array<{key: string, vis: Array<object>}>} Os gráficos (também os sem pontos).
+ */
+const gfPaineis = () => { const objs = gfObjs(), xk = gfX(); return gfYs().map((key) => ({ key, vis: curvasDe(objs, key, xk).filter((c) => c.R.length) })); };
+/**
+ * Diz se há o que exportar como imagem (algum gráfico da escolha com pontos).
  * @returns {boolean} Há pontos.
  */
-export const temGrafico = () => curvas().some((s) => s.R.length > 0);
-// imagem do gráfico (pedido do autor, 05/12/2026): 640 × 400 de desenho em escala 3 (1920 × 1200 px)
-const IMG_W = 640, IMG_H = 400, IMG_K = 3;
+export const temGrafico = () => S.frames.length > 0 && gfPaineis().some((p) => p.vis.length);
 /**
- * Exporta o gráfico como imagem PNG (passo 7 e gaveta ≡): as mesmas curvas da tela (a grandeza e os objetos
- * comparados), todos os pontos como passados e sem o anel do quadro atual, com um título (objetos e grandeza), no
- * tema claro (para relatórios e impressão), em 1920 × 1200 px.
- * @returns {Promise<void>}
+ * Desenha uma imagem PNG com um ou mais gráficos empilhados, com o mesmo eixo horizontal (a faixa de todos os pontos
+ * e as mesmas margens), no tema claro (para relatórios e impressão; o da tela volta em seguida), todos os pontos como
+ * passados e sem o anel do quadro atual, e um título com os objetos (o ativo primeiro) e as grandezas. Um gráfico:
+ * 1920 × 1200 px; cada um a mais, 690 px de altura.
+ * @param {Array<{key: string, vis: Array<object>}>} paineis Os gráficos, de cima para baixo.
+ * @param {string} xk Grandeza do eixo horizontal.
+ * @param {boolean} comp Mais de um objeto (os nomes vão às pontas das curvas).
+ * @returns {Promise<Blob|null>} A imagem.
  */
-export async function exportarGrafico() {
-  const todas = curvas(), vis = todas.filter((s) => s.R.length);
-  if (!S.dl || !vis.length) { if (!vis.length) toast("Não há pontos no gráfico para exportar."); return; }
+async function imagemGrafico(paineis, xk, comp) {
+  const n = paineis.length, alt = n === 1 ? IMG_H : IMG_TIT + n * IMG_PAINEL, todas = paineis.flatMap((p) => p.vis);
+  const xs = todas.flatMap((c) => c.R.map((q) => valor(q, xk))), xr = [Math.min(...xs), Math.max(...xs)];
+  const mvis = [...new Map(todas.map((c) => [c.o, c])).values()];
   const html = document.documentElement, antes = html.dataset.theme;
   html.dataset.theme = "light";
   const c = document.createElement("canvas"), g = c.getContext("2d");
-  c.width = IMG_W * IMG_K; c.height = IMG_H * IMG_K;
+  c.width = IMG_W * IMG_K; c.height = alt * IMG_K;
   try {
     g.setTransform(IMG_K, 0, 0, IMG_K, 0, 0);
-    const cs = getComputedStyle(html), tok = (n) => cs.getPropertyValue(n).trim();
-    g.fillStyle = tok("--surface"); g.fillRect(0, 0, IMG_W, IMG_H);
-    // título: os objetos (o ativo primeiro) e a grandeza
-    const titulo = `${[...vis].sort((a, b) => b.ativo - a.ativo).map((s) => s.o.nome).join(", ")} · ${DESCRICAO[S.plotVar]}`
-      + (S.plotX === "t" ? "" : ` × ${DESCRICAO[S.plotX]}`);
+    const cs = getComputedStyle(html), tok = (v) => cs.getPropertyValue(v).trim();
+    g.fillStyle = tok("--surface"); g.fillRect(0, 0, IMG_W, alt);
+    const nomes = [...mvis].sort((a, b) => b.ativo - a.ativo).map((v) => v.o.nome).join(", ");
+    const grs = n === 1 ? DESCRICAO[paineis[0].key] : paineis.map((p) => nomeTexto(p.key)).join(", ");
+    const titulo = `${nomes} · ${grs}${xk === "t" ? "" : ` × ${n === 1 ? DESCRICAO[xk] : nomeTexto(xk)}`}`;
     g.font = "600 12px " + tok("--font-ui"); g.fillStyle = tok("--ink"); g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(titulo, 12, 14);
-    g.translate(0, 26);
-    desenharCurvas(g, IMG_W, IMG_H - 26, vis, todas.length > 1, Infinity, null);
+    paineis.forEach((p, j) => {
+      g.save(); g.translate(0, IMG_TIT + j * IMG_PAINEL);
+      desenharCurvas(g, IMG_W, n === 1 ? IMG_H - IMG_TIT : IMG_PAINEL, p.vis, comp, Infinity, null, { key: p.key, xk, xr, mvis, rotuloX: j === n - 1 });
+      g.restore();
+    });
   } finally {
     if (antes === undefined) delete html.dataset.theme; else html.dataset.theme = antes;
   }
-  const blob = await new Promise((ok) => c.toBlob(ok, "image/png"));
-  if (!blob) { toast("Não foi possível gerar a imagem do gráfico."); return; }
+  return new Promise((ok) => c.toBlob(ok, "image/png"));
+}
+/**
+ * Exporta o gráfico como imagem PNG (passo 7 e gaveta ≡) com a escolha do passo 7 (por padrão, o gráfico da tela):
+ * uma imagem com todas as grandezas empilhadas ou um arquivo por grandeza. As grandezas sem pontos ficam de fora, com
+ * um aviso.
+ * @returns {Promise<void>}
+ */
+export async function exportarGrafico() {
+  if (!S.dl) return;
+  const xk = gfX(), pain = gfPaineis(), com = pain.filter((p) => p.vis.length);
+  if (!com.length) { toast("Não há pontos no gráfico para exportar."); return; }
+  const sem = pain.filter((p) => !p.vis.length).map((p) => nomeTexto(p.key));
+  const grupos = S.gf.modo === "separados" ? com.map((p) => [p]) : [com];
+  const imgs = [];
+  for (const gr of grupos) {
+    const blob = await imagemGrafico(gr, xk, gfObjs().length > 1);
+    if (!blob) { toast("Não foi possível gerar a imagem do gráfico."); return; }
+    imgs.push({ blob, nome: `${baseName()}_grafico_${gr.map((p) => p.key).join("-")}${xk === "t" ? "" : "_" + xk}.png` });
+  }
   try {
-    await S.dl.save({ filename: `${baseName()}_grafico_${S.plotVar}${S.plotX === "t" ? "" : "_" + S.plotX}.png`, data: blob });
-    toast("Imagem do gráfico salva");
+    for (const im of imgs) await S.dl.save({ filename: im.nome, data: im.blob });
+    toast((imgs.length > 1 ? `${imgs.length} imagens do gráfico salvas` : "Imagem do gráfico salva") + (sem.length ? ` (sem pontos, de fora: ${sem.join(", ")})` : ""));
   } catch (e) {
     const code = e && e.code;
     if (code === "declined") return;
@@ -714,11 +790,20 @@ for (const id of ["plotSeg", "pAlca", "pMiniCab"]) if ($(id)) selObs.observe($(i
  * @param {"x"|"y"} eixo O eixo.
  */
 function montarEixo(eixo) {
-  const atual = eixo === "x" ? S.plotX : S.plotVar;
-  const linha = (rot, gs) => `<div class="eixo-grupo"><span class="eixo-fam">${rot}</span><span class="seg">${gs.map((g) =>
-    `<button type="button" data-eixo="${g}" aria-pressed="${g === atual}" aria-label="${g === "t" ? "tempo" : DESCRICAO[g]}">${g === "t" ? "t" : nomeHtml(g)}</button>`).join("")}</span></div>`;
   $(eixo === "x" ? "eixoXLista" : "eixoYLista").innerHTML = `<p class="cmp-t">${eixo === "x" ? "Eixo horizontal" : "Eixo vertical"}</p>`
-    + (eixo === "x" ? linha("tempo", ["t"]) : "") + Object.keys(FAMILIAS).map((f) => linha(NOME_FAMILIA[f], FAMILIAS[f])).join("");
+    + linhasEixo(eixo === "x" ? S.plotX : S.plotVar, eixo === "x", "data-eixo");
+}
+/**
+ * Linhas de uma lista de eixo: uma por família, com as grandezas em botões (e o tempo antes, no eixo horizontal).
+ * @param {string} atual A grandeza marcada.
+ * @param {boolean} comTempo Com a linha do tempo.
+ * @param {string} attr Atributo com a grandeza de cada botão ("data-eixo", "data-gfx").
+ * @returns {string} O HTML.
+ */
+function linhasEixo(atual, comTempo, attr) {
+  const linha = (rot, gs) => `<div class="eixo-grupo"><span class="eixo-fam">${rot}</span><span class="seg">${gs.map((g) =>
+    `<button type="button" ${attr}="${g}" aria-pressed="${g === atual}" aria-label="${g === "t" ? "tempo" : DESCRICAO[g]}">${g === "t" ? "t" : nomeHtml(g)}</button>`).join("")}</span></div>`;
+  return (comTempo ? linha("tempo", ["t"]) : "") + Object.keys(FAMILIAS).map((f) => linha(NOME_FAMILIA[f], FAMILIAS[f])).join("");
 }
 const eixoXPop = criarPopup($("eixoX"), $("eixoXLista"), "eixo-x", () => montarEixo("x"));
 const eixoYPop = criarPopup($("eixoY"), $("eixoYLista"), "eixo-y", () => montarEixo("y"));
@@ -843,6 +928,94 @@ $("expGrLista").addEventListener("change", (e) => {
   if (gs.includes(g)) { if (gs.length === 1) { renderExport(); return; } S.expGr = gs.filter((x) => x !== g); }
   else S.expGr = [...gs, g];
   persist(); renderData();
+});
+/**
+ * Botão "como na tela" no começo de uma lista da imagem do gráfico: marcado quando a escolha segue a tela.
+ * @param {boolean} segue A escolha segue o gráfico da tela.
+ * @param {string} detalhe O que a tela mostra.
+ * @returns {string} O HTML.
+ */
+const comoNaTela = (segue, detalhe) => `<button type="button" class="fam-item gf-tela" data-gf-tela aria-pressed="${segue}">como na tela <small>${detalhe}</small></button>`;
+/**
+ * Monta a escolha das grandezas do eixo vertical da imagem: "como na tela" e as grandezas em grupos, com caixas (até
+ * IMG_MAX_Y).
+ */
+function montarGfY() {
+  const gs = gfYs(), cheio = S.gf.ys.length >= IMG_MAX_Y;
+  $("gfYLista").innerHTML = `<p class="cmp-t">Uma ou mais, até ${IMG_MAX_Y}. Com várias, empilhadas numa imagem ou um arquivo cada.</p>`
+    + comoNaTela(!S.gf.ys.length, nomeHtml(S.plotVar))
+    + listaGrandezas({ marcada: (g) => gs.includes(g), travada: (g) => (!gs.includes(g) && cheio) || (gs.length === 1 && gs.includes(g)) });
+}
+/**
+ * Monta a escolha do eixo horizontal da imagem: "como na tela" e as grandezas, uma linha por família.
+ */
+function montarGfX() {
+  $("gfXLista").innerHTML = `<p class="cmp-t">Eixo horizontal da imagem</p>`
+    + comoNaTela(!S.gf.x, S.plotX === "t" ? "t" : nomeHtml(S.plotX)) + linhasEixo(S.gf.x, true, "data-gfx");
+}
+/**
+ * Monta a escolha dos objetos da imagem: "como na tela" e os objetos com pontos, com caixas (ao menos um).
+ */
+function montarGfObj() {
+  const com = new Set(comPontos()), vao = gfObjs(), so = vao.filter((o) => com.has(o)).length <= 1;
+  $("gfObjLista").innerHTML = `<p class="cmp-t">Objetos na imagem (cada um na sua cor).</p>`
+    + comoNaTela(!S.gf.objs, S.gf.objs ? "" : esc(objsDoGrafico().map((o) => o.nome).join(", ")))
+    + S.objs.map((o, i) => {
+      const tem = com.has(o), marc = vao.includes(o);
+      return itemLista(`data-gfo="${i}"`, `<i class="dot" style="background:${o.cor}"></i>${esc(o.nome)}`, tem ? "" : "sem pontos", tem && marc, !tem || (so && marc));
+    }).join("");
+}
+const gfYPop = criarPopup($("gfYBtn"), $("gfYLista"), "gf-grandezas", montarGfY);
+const gfXPop = criarPopup($("gfXBtn"), $("gfXLista"), "gf-eixo", montarGfX);
+const gfObjPop = criarPopup($("gfObjBtn"), $("gfObjLista"), "gf-objetos", montarGfObj);
+/**
+ * Atualiza a escolha da imagem do gráfico no passo 7: o resumo de cada botão, a opção empilhadas · um arquivo cada
+ * (só com várias grandezas) e, abertas, as listas.
+ */
+function renderGf() {
+  const on = S.frames.length > 0, ys = gfYs(), objs = gfObjs();
+  $("gfYBtn").innerHTML = `<span class="rs">${S.gf.ys.length ? (ys.length <= 4 ? ys.map(nomeHtml).join(", ") : `${ys.length} grandezas`) : `como na tela: ${nomeHtml(S.plotVar)}`}</span>${IC.abaixo}`;
+  const xn = (g) => g === "t" ? "t" : nomeHtml(g);
+  $("gfXBtn").innerHTML = `<span class="rs">${S.gf.x ? xn(S.gf.x) : `como na tela: ${xn(S.plotX)}`}</span>${IC.abaixo}`;
+  const nomes = objs.map((o) => esc(o.nome));
+  $("gfObjBtn").innerHTML = `<span class="rs">${S.gf.objs ? (nomes.length <= 2 ? nomes.join(", ") : `${nomes.length} objetos`) : "como na tela"}</span>${IC.abaixo}`;
+  $("gfYBtn").disabled = $("gfXBtn").disabled = $("gfObjBtn").disabled = !on;
+  $("gfModoF").hidden = ys.length < 2;
+  document.querySelectorAll("#gfModo [data-gfmodo]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.gfmodo === S.gf.modo)));
+  if (gfYPop.aberta()) montarGfY();
+  if (gfXPop.aberta()) montarGfX();
+  if (gfObjPop.aberta()) montarGfObj();
+}
+$("gfYLista").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-gf-tela]")) return;
+  S.gf = { ...S.gf, ys: [] }; persist(); renderData();
+});
+$("gfYLista").addEventListener("change", (e) => {
+  const g = e.target.dataset.g; if (!g) return;
+  const gs = gfYs();
+  const novo = gs.includes(g) ? gs.filter((x) => x !== g) : [...gs, g].slice(0, IMG_MAX_Y);
+  // ao menos uma (a última vem travada; isto é só uma garantia)
+  if (novo.length) S.gf = { ...S.gf, ys: novo };
+  persist(); renderData();
+});
+$("gfXLista").addEventListener("click", (e) => {
+  const tela = e.target.closest("[data-gf-tela]"), b = e.target.closest("[data-gfx]"); if (!tela && !b) return;
+  S.gf = { ...S.gf, x: tela ? "" : b.dataset.gfx }; gfXPop.fechar(); persist(); renderData();
+});
+$("gfObjLista").addEventListener("click", (e) => {
+  if (!e.target.closest("[data-gf-tela]")) return;
+  S.gf = { ...S.gf, objs: null }; persist(); renderData();
+});
+$("gfObjLista").addEventListener("change", (e) => {
+  const o = S.objs[Number(e.target.dataset.gfo)]; if (!o) return;
+  const vao = gfObjs().map((x) => x.nome);
+  const novo = vao.includes(o.nome) ? vao.filter((n) => n !== o.nome) : [...vao, o.nome];
+  if (novo.length) S.gf = { ...S.gf, objs: novo };
+  persist(); renderData();
+});
+$("gfModo").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-gfmodo]"); if (!b) return;
+  S.gf = { ...S.gf, modo: b.dataset.gfmodo }; persist(); renderGf();
 });
 // a componente escolhe dentro da família
 $("plotComp").addEventListener("click", (e) => {

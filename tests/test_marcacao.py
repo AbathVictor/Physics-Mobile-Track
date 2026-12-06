@@ -528,6 +528,47 @@ async def main():
         R.conferir(img["tipo"] == "image/png" and img["w"] == 1920 and img["h"] == 1200 and img["nome"] == f"exemplo_grafico_{await pg.evaluate('__va.plotVar')}.png"
                    and min(img["canto"]) > 230 and img["tema"] == tema,
                    f"Exportar gráfico: PNG de 1920 × 1200, fundo claro, e o tema da tela não muda ({img})")
+        # imagem personalizada (etapa E3): várias grandezas, empilhadas ou um arquivo cada; eixo horizontal; objetos
+        R.conferir((await pg.inner_text("#gfYBtn")).strip() == "como na tela: y" and (await pg.inner_text("#gfXBtn")).strip() == "como na tela: t"
+                   and (await pg.inner_text("#gfObjBtn")).strip() == "como na tela" and await pg.evaluate("document.getElementById('gfModoF').hidden"),
+                   "Imagem do gráfico: por padrão, tudo como na tela (y, t, os objetos do gráfico)")
+        await pg.evaluate("document.getElementById('gfYBtn').scrollIntoView({ block: 'center' })")
+        await pg.click("#gfYBtn")
+        await pg.click("#gfYLista input[data-g=vy]"); await pg.click("#gfYLista input[data-g=ay]")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_function("document.getElementById('gfYLista').hidden", timeout=3000)
+        R.conferir((await pg.inner_text("#gfYBtn")).strip() == "y, vy, ay" and await pg.evaluate("!document.getElementById('gfModoF').hidden")
+                   and await pg.evaluate("document.querySelector('#gfModo [data-gfmodo=empilhados]').getAttribute('aria-pressed')") == "true",
+                   "marcar vy e ay: o botão resume (y, vy, ay) e aparece empilhadas · um arquivo cada (empilhadas por padrão)")
+        salvos = """(async () => { const out = []; for (const r of window.__salvos) { const b = await createImageBitmap(r.data); out.push([r.filename, b.width, b.height]); } return out; })()"""
+        await pg.evaluate("window.__salvos = []; __va.dl = { save: async (r) => { window.__salvos.push(r); return { status: 'saved' }; } }")
+        await pg.click("#exportGraf")
+        await pg.wait_for_function("window.__salvos.length === 1", timeout=5000)
+        R.conferir(await pg.evaluate(salvos) == [["exemplo_grafico_y-vy-ay.png", 1920, (26 + 3 * 230) * 3]],
+                   f"empilhadas: uma imagem com os 3 gráficos, um sobre o outro ({await pg.evaluate(salvos)})")
+        await pg.click("#gfModo [data-gfmodo=separados]")
+        await pg.evaluate("window.__salvos = []")
+        await pg.click("#exportGraf")
+        await pg.wait_for_function("window.__salvos.length === 3", timeout=5000)
+        await pg.wait_for_timeout(200)
+        R.conferir(await pg.evaluate(salvos) == [[f"exemplo_grafico_{g}.png", 1920, 1200] for g in ("y", "vy", "ay")],
+                   f"um arquivo cada: 3 imagens de 1920 × 1200 ({[s[0] for s in await pg.evaluate(salvos)]})")
+        await pg.click("#gfXBtn"); await pg.click("#gfXLista [data-gfx=y]")
+        await pg.click("#gfYBtn"); await pg.click("#gfYLista input[data-g=y]"); await pg.click("#gfYLista input[data-g=ay]")
+        await pg.keyboard.press("Escape")
+        await pg.wait_for_function("document.getElementById('gfYLista').hidden", timeout=3000)
+        await pg.evaluate("window.__salvos = []")
+        await pg.click("#exportGraf")
+        await pg.wait_for_function("window.__salvos.length === 1", timeout=5000)
+        R.conferir(await pg.evaluate(salvos) == [["exemplo_grafico_vy_y.png", 1920, 1200]] and (await pg.inner_text("#gfXBtn")).strip() == "y"
+                   and await pg.evaluate("__va.plotX === 't' && __va.plotVar === 'y'"),
+                   "só vy, com y no eixo horizontal: vy × y, sem mudar o gráfico da tela")
+        await pg.click("#gfYBtn"); await pg.click("#gfYLista [data-gf-tela]"); await pg.keyboard.press("Escape")
+        await pg.click("#gfXBtn"); await pg.click("#gfXLista [data-gf-tela]")
+        R.conferir(await pg.evaluate("__va.gf.ys.length === 0 && __va.gf.x === ''") and (await pg.inner_text("#gfYBtn")).strip() == "como na tela: y",
+                   "\"como na tela\" volta a seguir o gráfico da tela")
+        await pg.click("#gfModo [data-gfmodo=empilhados]") if await pg.evaluate("!document.getElementById('gfModoF').hidden") else None
+        await pg.evaluate("__va.gf = { ys: [], x: '', objs: null, modo: 'empilhados' }")
 
         print("play sincronizado com o gráfico, a tabela e a barra")
         # antes, o play só redesenhava o vídeo: o ponto do gráfico, a linha da tabela e a barra ficavam parados

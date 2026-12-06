@@ -217,9 +217,22 @@
       <div class="row">
         <button class="btn" id="copyTable" type="button">Copiar tabela</button>
         <button class="btn" id="exportCsv" type="button" disabled>Exportar CSV</button>
+      </div>
+      <!-- imagem do gráfico (etapa E3): grandezas do eixo vertical, eixo horizontal e objetos; o padrão é o gráfico da tela -->
+      <div class="expsel" id="gfSel">
+        <p class="exp-t">Imagem do gráfico</p>
+        <p class="exp-msg" id="gfYT">Grandezas no eixo vertical</p>
+        <div><button type="button" class="cmpbtn fambtn expbtn" id="gfYBtn" aria-haspopup="true" aria-expanded="false" aria-describedby="gfYT" disabled>como na tela</button></div>
+        <p class="exp-msg" id="gfXT">Eixo horizontal</p>
+        <div><button type="button" class="cmpbtn fambtn expbtn" id="gfXBtn" aria-haspopup="true" aria-expanded="false" aria-describedby="gfXT" disabled>como na tela</button></div>
+        <p class="exp-msg" id="gfObjT">Objetos</p>
+        <div><button type="button" class="cmpbtn fambtn expbtn" id="gfObjBtn" aria-haspopup="true" aria-expanded="false" aria-describedby="gfObjT" disabled>como na tela</button></div>
+        <div class="field" id="gfModoF" hidden><span class="lbl" id="gfModoT">Com várias grandezas</span><div class="seg" id="gfModo" role="group" aria-labelledby="gfModoT"><button type="button" data-gfmodo="empilhados" aria-pressed="true">empilhadas</button><button type="button" data-gfmodo="separados" aria-pressed="false">um arquivo cada</button></div></div>
+      </div>
+      <div class="row">
         <button class="btn" id="exportGraf" type="button" disabled>Exportar gráfico</button>
       </div>
-      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, com a grandeza e os objetos comparados, no tema claro.</p>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, no tema claro: por padrão, como na tela; em <b>Imagem do gráfico</b>, escolha as grandezas (várias vão empilhadas numa imagem ou num arquivo cada), o eixo horizontal e os objetos.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>
@@ -311,6 +324,10 @@
 <!-- o que exportar e copiar (js/dados.js): listas abertas pelos botões da área "Exportar e copiar" do passo 7 -->
 <div class="cmp-lista col-lista" id="expGrLista" role="group" aria-label="Grandezas a exportar" hidden></div>
 <div class="cmp-lista col-lista" id="expObjLista" role="group" aria-label="Objetos a exportar" hidden></div>
+<!-- o que vai na imagem do gráfico (js/dados.js): listas abertas pelos botões da área "Imagem do gráfico" do passo 7 -->
+<div class="cmp-lista col-lista" id="gfYLista" role="group" aria-label="Grandezas da imagem do gráfico" hidden></div>
+<div class="cmp-lista eixo-lista" id="gfXLista" role="group" aria-label="Eixo horizontal da imagem do gráfico" hidden></div>
+<div class="cmp-lista col-lista" id="gfObjLista" role="group" aria-label="Objetos da imagem do gráfico" hidden></div>
 <!-- grandeza de cada eixo do gráfico (js/dados.js): listas abertas pelo toque no nome do eixo, dentro do gráfico -->
 <div class="cmp-lista eixo-lista" id="eixoXLista" role="group" aria-label="Grandeza do eixo horizontal" hidden></div>
 <div class="cmp-lista eixo-lista" id="eixoYLista" role="group" aria-label="Grandeza do eixo vertical" hidden></div>

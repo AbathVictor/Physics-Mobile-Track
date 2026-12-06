@@ -33,6 +33,7 @@ export function restoreOrDefaults() {
   }
   S.cross = null;
   S.comparar = new Set(); S.colunas = ["x", "y"]; S.expFora = new Set(); S.expGr = ["x", "y"];
+  S.gf = { ys: [], x: "", objs: null, modo: "empilhados" };
   const saved = LS.get(cfgKey());
   $("restoreLine").hidden = true;
   if (saved && (saved.v === 1 || saved.v === 2)) {
@@ -70,6 +71,15 @@ export function restoreOrDefaults() {
     if (GRANDEZAS.includes(saved.plotVar)) S.plotVar = saved.plotVar;
     // eixo horizontal do gráfico (campo opcional, desde 05/12/2026)
     if (saved.plotX === "t" || GRANDEZAS.includes(saved.plotX)) S.plotX = saved.plotX;
+    // imagem do gráfico (campo opcional, desde 05/12/2026)
+    if (saved.gf && typeof saved.gf === "object") {
+      const g = saved.gf, objs = Array.isArray(g.objs) ? g.objs.filter((n) => S.objs.some((o) => o.nome === n)) : null;
+      S.gf = {
+        ys: Array.isArray(g.ys) ? g.ys.filter((c) => GRANDEZAS.includes(c)).slice(0, 6) : [],
+        x: g.x === "t" || GRANDEZAS.includes(g.x) ? g.x : "", objs: objs && objs.length ? objs : null,
+        modo: g.modo === "separados" ? "separados" : "empilhados",
+      };
+    }
     // objetos comparados no gráfico (campo opcional, desde 22/11/2026): só os que ainda existem
     if (Array.isArray(saved.comparar)) S.comparar = new Set(saved.comparar.filter((n) => S.objs.some((o) => o.nome === n)));
     // colunas da tabela (campo opcional, desde 23/11/2026)
@@ -107,7 +117,7 @@ let saveTimer = null;
 function writeNow() {
   saveTimer = null;
   if (!S.frames.length) return;
-  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
+  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
 }
 /**
  * Registra uma alteração: aumenta S.ver (avisa que o centro de massa precisa ser recalculado) e salva 0,3 s depois

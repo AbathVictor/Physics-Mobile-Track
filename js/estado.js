@@ -41,6 +41,9 @@ export const S = {
   // grandeza do eixo horizontal do gráfico: "t" ou uma de GRANDEZAS (dados.js; vai no salvamento); graficoEixoX é o
   // rótulo desenhado (os testes conferem)
   plotX: "t", graficoEixoX: "",
+  // imagem do gráfico (dados.js; vai no salvamento): grandezas do eixo vertical (vazio: a do gráfico da tela), a do
+  // horizontal ("": a da tela), os objetos (null: os da tela) e, com várias grandezas, empilhadas ou um arquivo cada
+  gf: { ys: [], x: "", objs: null, modo: "empilhados" },
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,
