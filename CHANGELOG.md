@@ -74,6 +74,10 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   (such as g = 980) and functions of the computed quantities (such as E = K + m*g*y), with Tracker's expression rules
   and an optional unit. A row of buttons inserts quantities, operators and functions into the expression. Each
   function applies to every object and shows up in the graph, the table and the exports.
+- Long numbers are shortened: a value with more than 6 digits, counting the decimals, shows as 4,12346·10⁶ in the
+  table, the graph's scale, the current point's coordinates and the *Definir* step. The scale uses one power of ten
+  for all its numbers, and the graph's left margin widens so they never sit under the axis-name button. Exports keep
+  the full numbers.
 - In landscape, the quantity picker above the graph shrinks with the available space and, when there is no room, hides
   (the axis name still picks the quantity).
 - The table and the graph now update live during automatic tracking (only the ones on screen), instead of waiting

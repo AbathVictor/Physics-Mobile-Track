@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Testes das partes de cálculo, direto no Node (sem navegador): previsão, máscara circular, correlação e
-// modelo de objetos (várias massas e centro de massa) e grandezas definidas pelo usuário (expressões do "Define…").
+// modelo de objetos (várias massas e centro de massa), grandezas definidas pelo usuário (expressões do "Define…") e a
+// forma curta dos números longos (4·10⁶).
 // Uso:  node tests/test_calculo.mjs
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
 import { COM_MASSA, FAMILIAS, GRANDEZAS, cinematica, familia, nomeTracker, pontosPrecisos, unidadeDe } from "../js/cinematica.js";
 import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro } from "../js/vetores.js";
 import { ErroExpressao, VARIAVEIS, calcular, compilar, conferirSalvas, erroNoNome, lerNumero, nomeNovo, preparar } from "../js/definidas.js";
+import { fmtCurto, rotulosEscala } from "../js/util.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -324,6 +326,20 @@ console.log("grandezas definidas pelo usuário (\"Define…\", as regras do leit
     "salvamento: ficam os nomes válidos e sem repetir; a expressão com erro também (o usuário a corrige)");
   conferir(Object.values(VARIAVEIS).filter((k) => !["t", "m", "step", "frame"].includes(k)).sort().join() === [...GRANDEZAS].sort().join(),
     "todas as grandezas podem entrar numa expressão (mais t, m, step e frame)");
+}
+
+console.log("números longos: forma curta (mais de 6 algarismos, contando as casas decimais)");
+{
+  const casos = [[123456, 0, "123456"], [1234567, 0, "1,23457·10⁶"], [4000000, 0, "4,00000·10⁶"], [12345.67, 2, "1,23457·10⁴"],
+    [1234.56, 2, "1234,56"], [0.000123, 6, "1,23·10⁻⁴"], [0.00012, 5, "0,00012"], [-9999999.6, 0, "−1,00000·10⁷"],
+    [0, 8, "0,00000000"], [NaN, 2, "—"], [0.0000001, 6, "0,000000"]];
+  const r = casos.map(([v, d]) => fmtCurto(v, d));
+  conferir(r.every((x, j) => x === casos[j][2]), `valores: ${r.join(" · ")}`);
+  conferir(rotulosEscala([0, 500000, 1000000, 1500000], 500000, 0).join(" ") === "0 0,5·10⁶ 1,0·10⁶ 1,5·10⁶"
+    && rotulosEscala([-2e6, 0, 2e6, 4e6], 2e6, 0).join(" ") === "−2·10⁶ 0 2·10⁶ 4·10⁶",
+    `escala: a mesma potência de 10 em todos os números (${rotulosEscala([0, 500000, 1000000, 1500000], 500000, 0).join(" ")})`);
+  conferir(rotulosEscala([0, 0.5, 1, 1.5], 0.5, 1).join(" ") === "0,0 0,5 1,0 1,5" && rotulosEscala([0.000005, 0.00001], 0.000005, 6).join(" ") === "0,5·10⁻⁵ 1,0·10⁻⁵",
+    "escala: números curtos ficam como estão; os pequenos também encurtam");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

@@ -25,6 +25,68 @@ const nf = (d) => nfCache[d] || (nfCache[d] = new Intl.NumberFormat("pt-BR", { m
  * @returns {string} O número formatado, ou "—" se não for um número finito.
  */
 export const fmt = (v, d) => Number.isFinite(v) ? nf(d).format(Math.abs(v) < 0.5 * 10 ** -d ? 0 : v).replace("-", "−") : "—";
+
+// números longos (decisão do autor, 06/12/2026): com mais de MAX_DIGITOS algarismos, contando as casas decimais, o
+// número vai para a forma curta "4,12346·10⁶" (no máximo MAX_DIGITOS algarismos na mantissa)
+export const MAX_DIGITOS = 6;
+const SOBRE = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+/**
+ * Potência de 10 escrita com expoente sobrescrito: "·10⁶", "·10⁻⁵".
+ * @param {number} e O expoente (inteiro).
+ * @returns {string} O texto.
+ */
+export const vezes10 = (e) => "·10" + String(e).replace(/[-\d]/g, (c) => SOBRE[c]);
+/**
+ * Conta os algarismos de um número já formatado (a parte inteira e as casas decimais).
+ * @param {string} s O número formatado.
+ * @returns {number} Quantos algarismos.
+ */
+export const digitos = (s) => (s.match(/\d/g) || []).length;
+/**
+ * Expoente de 10 de um valor diferente de zero: o n de "m·10ⁿ", com 1 ≤ |m| < 10 (sem o erro de log10(1000) dar
+ * 2,999…).
+ * @param {number} v O valor.
+ * @returns {number} O expoente.
+ */
+function expoente(v) {
+  let e = Math.floor(Math.log10(Math.abs(v)));
+  if (Math.abs(v) >= 10 ** (e + 1)) e++;
+  else if (Math.abs(v) < 10 ** e) e--;
+  return e;
+}
+/**
+ * Formata como fmt, mas um número com mais de MAX_DIGITOS algarismos (contando as casas decimais) sai na forma curta,
+ * com os algarismos significativos que ele tinha, até MAX_DIGITOS: 4123456,7 → "4,12346·10⁶"; 0,0000123 →
+ * "1,23·10⁻⁵".
+ * @param {number} v Valor.
+ * @param {number} d Casas decimais da forma comum.
+ * @returns {string} O número formatado, ou "—" se não for um número finito.
+ */
+export function fmtCurto(v, d) {
+  const s = fmt(v, d);
+  if (!Number.isFinite(v) || digitos(s) <= MAX_DIGITOS) return s;
+  const r = Number(v.toFixed(Math.min(d, 100)));
+  if (r === 0) return s;
+  let e = expoente(r), md = Math.max(0, Math.min(MAX_DIGITOS - 1, e + d));
+  // a mantissa arredondada pode virar 10 (9,999996 → 10,00000): sobe o expoente
+  if (Math.abs(Number((r / 10 ** e).toFixed(md))) >= 10) { e++; md = Math.max(0, Math.min(MAX_DIGITOS - 1, e + d)); }
+  return fmt(r / 10 ** e, md) + vezes10(e);
+}
+/**
+ * Números da escala de um eixo do gráfico: na forma comum, com d casas; se algum passar de MAX_DIGITOS algarismos,
+ * todos (menos o zero) na forma curta, com a mesma potência de 10 (a do maior) e as casas que o passo pede, para o
+ * eixo ler de um jeito só: 0 · 0,5·10⁶ · 1,0·10⁶ · 1,5·10⁶.
+ * @param {number[]} vals Os valores das marcas.
+ * @param {number} passo O passo entre as marcas.
+ * @param {number} d Casas decimais da forma comum.
+ * @returns {string[]} O texto de cada marca.
+ */
+export function rotulosEscala(vals, passo, d) {
+  const comum = vals.map((v) => fmt(v, d));
+  if (!comum.some((s) => digitos(s) > MAX_DIGITOS)) return comum;
+  const e = expoente(Math.max(...vals.map(Math.abs))), md = Math.max(0, e - expoente(passo));
+  return vals.map((v) => v === 0 ? "0" : fmt(v / 10 ** e, md) + vezes10(e));
+}
 /**
  * Formata um tamanho em bytes como kB, MB ou GB (base 1000), em pt-BR.
  * @param {number} b Tamanho em bytes.

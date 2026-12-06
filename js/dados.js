@@ -16,7 +16,7 @@ import { show, stopPlay } from "./navegacao.js";
 import { situacaoCm } from "./massas.js";
 import { avisoFaltam, massasDe, objAtivo, pontosDe, sistemaCm } from "./objetos.js";
 import { renderPanels } from "./paineis.js";
-import { $, esc, fmt, parseNum, toast } from "./util.js";
+import { $, esc, fmt, fmtCurto, parseNum, rotulosEscala, toast } from "./util.js";
 import { massasVetor } from "./vetores.js";
 
 // aviso da tabela e do gráfico sem objeto nenhum (a última massa pode ser excluída desde 22/11/2026)
@@ -141,7 +141,7 @@ export function renderData() {
   const casas = Object.fromEntries(gr.map((c) => [c, casasDe(c, R, 1)]));
   const head = `<thead><tr><th data-c="n" title="quadro">n</th><th data-c="t">t (s)</th>`
     + gr.map((c) => `<th data-c="${c}">${comUnidade(nomeHtml(c), esc(unidadeGr(c)))}</th>`).join("") + "</tr></thead>";
-  const cel = (q, c) => `<td data-c="${c}">${Number.isFinite(q[c]) ? fmt(q[c], casas[c]) : ""}</td>`;
+  const cel = (q, c) => `<td data-c="${c}">${Number.isFinite(q[c]) ? fmtCurto(q[c], casas[c]) : ""}</td>`;
   const body = R.map((r) => `<tr data-i="${r.i}"${r.i === S.cur ? ' class="cur"' : ""}><td data-c="n">${r.i}</td><td data-c="t">${fmt(r.t, 4)}</td>${gr.map((c) => cel(r, c)).join("")}</tr>`).join("");
   $("table").innerHTML = head + `<tbody>${body || `<tr><td colspan="${gr.length + 2}" style="text-align:center;cursor:default">${esc(vazio)}</td></tr>`}</tbody>`;
   renderColunas();
@@ -294,6 +294,44 @@ function margens(g, vis, comp) {
   return { L: 58, Tm: 10, B: 26, Rm: comp ? 14 + Math.max(...vis.map((s) => g.measureText(nomeCurto(s.o)).width)) : 10 };
 }
 /**
+ * Casas decimais dos números de uma escala com esse passo (0 para passos de 1 ou mais).
+ * @param {number} p O passo.
+ * @returns {number} Casas decimais.
+ */
+const casasPasso = (p) => Math.max(0, -Math.floor(Math.log10(p) + 1e-9));
+/**
+ * Valores das marcas de uma escala, de a até b, no passo p (o zero exato, sem o resto da soma).
+ * @param {number} a Início.
+ * @param {number} b Fim.
+ * @param {number} p O passo.
+ * @returns {number[]} Os valores.
+ */
+function marcas(a, b, p) { const v = []; for (let x = Math.ceil(a / p) * p; x <= b + 1e-12; x += p) v.push(Math.abs(x) < p * 1e-6 ? 0 : x); return v; }
+/**
+ * Escala vertical de um gráfico: a faixa dos valores com 8% de folga, as marcas e os números delas (os com mais de 6
+ * algarismos na forma curta, 4·10⁶: rotulosEscala).
+ * @param {number[]} ys Os valores do eixo vertical.
+ * @returns {{ymin: number, ymax: number, marcas: number[], rotulos: string[]}} A escala.
+ */
+function escalaY(ys) {
+  let ymin = Math.min(...ys), ymax = Math.max(...ys);
+  if (ymax - ymin < 1e-12) { const pad = Math.abs(ymin) * 0.1 || 1; ymin -= pad; ymax += pad; }
+  const py = (ymax - ymin) * 0.08; ymin -= py; ymax += py;
+  const p = niceStep((ymax - ymin) / 4), mv = marcas(ymin, ymax, p);
+  return { ymin, ymax, marcas: mv, rotulos: rotulosEscala(mv, p, casasPasso(p)) };
+}
+/**
+ * Margem da esquerda que cabe os números da escala vertical à direita do botão do nome do eixo (24 px de altura, de
+ * pé, centrado a 13 px da borda): no mínimo os 58 px de sempre.
+ * @param {CanvasRenderingContext2D} g O contexto (mede os números).
+ * @param {string[]} rotulos Os números da escala.
+ * @returns {number} A margem, em px.
+ */
+function margemEsq(g, rotulos) {
+  g.font = "10px " + getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim();
+  return Math.max(58, Math.ceil(32 + Math.max(0, ...rotulos.map((s) => g.measureText(s).width))));
+}
+/**
  * Põe os botões dos nomes dos eixos (que escolhem a grandeza de cada eixo) onde o desenho põe os nomes: o vertical
  * de pé, no meio da margem esquerda; o horizontal no canto de baixo à direita da área das curvas.
  * @param {number} largura Largura do gráfico.
@@ -323,10 +361,11 @@ function posicionarEixos(largura, altura, m) {
  * @param {boolean} comp Há objetos comparados (os futuros ficam na cor do objeto, apagada, e os nomes vão às pontas).
  * @param {number} atual Quadro tratado como o atual: os pontos depois dele são "futuros" (Infinity: nenhum).
  * @param {object|null|undefined} cq O ponto do anel âmbar (nenhum com null).
- * @param {{key?: string, xk?: string, rotulos?: boolean, rotuloX?: boolean, xr?: number[], mvis?: Array<object>}} [op]
+ * @param {{key?: string, xk?: string, rotulos?: boolean, rotuloX?: boolean, xr?: number[], mvis?: Array<object>, L?: number}} [op]
  * Grandezas dos eixos (as do gráfico da tela, sem elas); desenhar os nomes dos eixos (rotulos; na tela, são botões
  * por cima: posicionarEixos) e o do horizontal (rotuloX); a faixa do eixo horizontal (xr: a mesma em todos os
- * gráficos empilhados de uma imagem) e as curvas que dão a margem da direita (mvis).
+ * gráficos empilhados de uma imagem), as curvas que dão a margem da direita (mvis) e a margem da esquerda (L; sem ela,
+ * a que os números da escala vertical pedem).
  * @returns {{R: Array<object>, X: function(number): number, Y: function(number): number, xk: string, key: string,
  * m: object}} Os pontos, as escalas dos dois eixos, as grandezas e as margens.
  */
@@ -341,24 +380,26 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq, op = {}) {
   // liga os pontos na ordem dos quadros, e a trajetória sai certa mesmo quando volta
   const key = op.key || S.plotVar, xk = op.xk || S.plotX, rotulos = op.rotulos !== false;
   const R = vis.flatMap((s) => s.R), ys = R.map((q) => q[key]), ts = R.map((q) => valor(q, xk));
-  let [tmin, tmax] = op.xr || [Math.min(...ts), Math.max(...ts)], ymin = Math.min(...ys), ymax = Math.max(...ys);
+  let [tmin, tmax] = op.xr || [Math.min(...ts), Math.max(...ts)];
   if (tmax - tmin < 1e-9) { const pad = Math.abs(tmin) * 0.1 || 0.5; tmin -= pad; tmax += pad; }
-  if (ymax - ymin < 1e-12) { const pad = Math.abs(ymin) * 0.1 || 1; ymin -= pad; ymax += pad; }
-  const py = (ymax - ymin) * 0.08; ymin -= py; ymax += py;
+  const ey = escalaY(ys), { ymin, ymax } = ey;
   // uma grandeza (não o tempo) no eixo horizontal ganha a mesma folga do vertical; sem forçar a mesma escala nos dois
   // eixos (decisão do autor, como o Tracker)
   if (xk !== "t") { const px = (tmax - tmin) * 0.06; tmin -= px; tmax += px; }
   const nomeCurto = (x) => x.tipo === "massa" ? x.letra : x.nome;
   // com várias curvas, a margem da direita abre espaço para os nomes nas pontas
-  const m = margens(g, op.mvis || vis, comp), { L, Tm, Rm } = m, W = r.width - L - Rm, H = r.height - Tm - m.B;
+  const m = margens(g, op.mvis || vis, comp);
+  // a margem da esquerda cresce com os números da escala vertical (não passam por baixo do botão do nome do eixo); na
+  // imagem empilhada, vem a maior de todos os gráficos (op.L), para o eixo horizontal ficar alinhado
+  m.L = op.L || margemEsq(g, ey.rotulos);
+  const { L, Tm, Rm } = m, W = r.width - L - Rm, H = r.height - Tm - m.B;
   const X = (t) => L + (t - tmin) / (tmax - tmin) * W, Y = (v) => Tm + (1 - (v - ymin) / (ymax - ymin)) * H;
   g.font = "10px " + tok("--font-mono"); g.lineWidth = 1;
-  const ys0 = niceStep((ymax - ymin) / 4), ts0 = niceStep((tmax - tmin) / 5);
   g.strokeStyle = grid; g.fillStyle = ink; g.textAlign = "right"; g.textBaseline = "middle";
-  const dy = Math.max(0, -Math.floor(Math.log10(ys0) + 1e-9)), dt = Math.max(0, -Math.floor(Math.log10(ts0) + 1e-9));
-  for (let v = Math.ceil(ymin / ys0) * ys0; v <= ymax + 1e-12; v += ys0) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + W, Y(v)); g.stroke(); g.fillText(fmt(Math.abs(v) < ys0 * 1e-6 ? 0 : v, dy), L - 5, Y(v)); }
+  ey.marcas.forEach((v, j) => { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + W, Y(v)); g.stroke(); g.fillText(ey.rotulos[j], L - 5, Y(v)); });
   g.textAlign = "center"; g.textBaseline = "top";
-  for (let v = Math.ceil(tmin / ts0) * ts0; v <= tmax + 1e-12; v += ts0) { g.beginPath(); g.moveTo(X(v), Tm); g.lineTo(X(v), Tm + H); g.stroke(); g.fillText(fmt(Math.abs(v) < ts0 * 1e-6 ? 0 : v, dt), X(v), Tm + H + 4); }
+  const ts0 = niceStep((tmax - tmin) / 5), mt = marcas(tmin, tmax, ts0), rt = rotulosEscala(mt, ts0, casasPasso(ts0));
+  mt.forEach((v, j) => { g.beginPath(); g.moveTo(X(v), Tm); g.lineTo(X(v), Tm + H); g.stroke(); g.fillText(rt[j], X(v), Tm + H + 4); });
   if (rotulos) {
     g.save(); g.translate(13, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle";
     g.fillText(rotuloEixo(key), 0, 0); g.restore();
@@ -462,9 +503,11 @@ async function imagemGrafico(paineis, xk, comp) {
     const titulo = `${nomes} · ${grs}${xk === "t" ? "" : ` × ${n === 1 ? DESCRICAO[xk] : nomeTexto(xk)}`}`;
     g.font = "600 12px " + tok("--font-ui"); g.fillStyle = tok("--ink"); g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(titulo, 12, 14);
+    // a mesma margem da esquerda em todos (a maior), para o eixo horizontal ficar alinhado
+    const L = Math.max(...paineis.map((p) => margemEsq(g, escalaY(p.vis.flatMap((c) => c.R.map((q) => q[p.key]))).rotulos)));
     paineis.forEach((p, j) => {
       g.save(); g.translate(0, IMG_TIT + j * IMG_PAINEL);
-      desenharCurvas(g, IMG_W, n === 1 ? IMG_H - IMG_TIT : IMG_PAINEL, p.vis, comp, Infinity, null, { key: p.key, xk, xr, mvis, rotuloX: j === n - 1 });
+      desenharCurvas(g, IMG_W, n === 1 ? IMG_H - IMG_TIT : IMG_PAINEL, p.vis, comp, Infinity, null, { key: p.key, xk, xr, mvis, L, rotuloX: j === n - 1 });
       g.restore();
     });
   } finally {
@@ -515,7 +558,7 @@ function mostrarLeitura(at, q) {
   let html = "";
   // as casas da tabela (nas grandezas sem escala, 4 algarismos significativos do maior valor da curva); com uma
   // grandeza no eixo horizontal, ela entra entre t e a do vertical
-  const um = (g) => `${nomeHtml(g)} = ${fmt(q[g], casasDe(g, at.R, 1))} ${esc(unidadeGr(g))}`;
+  const um = (g) => `${nomeHtml(g)} = ${fmtCurto(q[g], casasDe(g, at.R, 1))} ${esc(unidadeGr(g))}`;
   if (q) html = [`t = ${fmt(q.t, 4)} s`, ...(S.plotX === "t" ? [] : [um(S.plotX)]), um(key)].join(" · ");
   if (el.dataset.html === html) return;
   el.innerHTML = html; el.dataset.html = html;

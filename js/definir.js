@@ -15,7 +15,7 @@ import { FUNCOES, VARIAVEIS, atualizarDefinidas, erroNoNome, lerNumero, nomeNovo
 import { S } from "./estado.js";
 import { objAtivo } from "./objetos.js";
 import { renderPanels } from "./paineis.js";
-import { $, esc, fmt } from "./util.js";
+import { $, esc, fmtCurto } from "./util.js";
 
 // botões que inserem: as grandezas (com o nome da tela; o texto inserido é o da expressão), operadores e funções
 const NOME_DE = Object.fromEntries(Object.entries(VARIAVEIS).map(([n, k]) => [n, BASICAS.includes(k) ? nomeHtml(k) : esc(n)]));
@@ -85,7 +85,7 @@ export function renderDefinir() {
     const v = q ? q["d_" + f.nome] : NaN;
     msg.className = "def-msg" + (erro ? " bad" : "");
     msg.textContent = erro ? erro
-      : !o ? "" : Number.isFinite(v) ? `${o.nome}, quadro ${S.cur}: ${(f.unid ? `${fmt(v, casas(v))} ${f.unid}` : fmt(v, casas(v)))}`
+      : !o ? "" : Number.isFinite(v) ? `${o.nome}, quadro ${S.cur}: ${(f.unid ? `${fmtCurto(v, casas(v))} ${f.unid}` : fmtCurto(v, casas(v)))}`
       : `${o.nome}, quadro ${S.cur}: sem valor neste quadro`;
     el.querySelector(".def-expr").classList.toggle("bad", !!erro);
   });
