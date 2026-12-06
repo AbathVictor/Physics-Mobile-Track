@@ -589,7 +589,7 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     4. parâmetros e curva ajustada também no CSV exportado, ou só no "copiar resultado"?
     5. a ordem das fases está boa?
 - ~~Botão "?" em todos os menus~~ (pedido do autor em 29/11/2026; feito no mesmo dia, linha "Instruções dos
-  passos"). **Falta o teste do autor no celular.**
+  passos"); conferido pelo autor no celular em 06/12/2026.
 - Decididas para depois: **suporte a iOS** e **otimizar a sensibilidade do toque**.
 - **LEVANTAMENTO: ferramentas do Tracker que ainda faltam** (pedido do autor em 02/12/2026, fora o Data Tool, que é a
   etapa Análise acima; nada decidido nem planejado ainda). Conferido na documentação do Tracker espelhada em
@@ -760,8 +760,8 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
      botões de onde estão; Voltar do Android fecha; a Ajuda é montada com as notas de cada passo do aplicativo, até o
      autor escrever o texto próprio);
      3, 5 e 6. ~~paisagem A, variação B e tela cheia C~~ (feitas juntas: as três dividem o mesmo módulo);
-     4. ~~lupa da escala e desenho juntado num quadro de tela~~ (feito). Todas as etapas do plano estão feitas; falta
-     o autor conferir no celular.
+     4. ~~lupa da escala e desenho juntado num quadro de tela~~ (feito). Todas as etapas do plano estão feitas e foram
+     conferidas pelo autor no celular (06/12/2026).
      Depois: ~~janela do gráfico na tela cheia~~ (feita em 15/11/2026; conferida pelo autor no celular em 06/12/2026). Em seguida, pedido
      pelo autor em 15/11/2026: **limpar a poluição visual**, começando pela escolha das massas perto do gráfico:
      ~~gaveta dos objetos deitado~~ (feita em 15/11/2026; conferida pelo autor no celular em 06/12/2026); ~~sem ✓ nas etapas~~ (feito
