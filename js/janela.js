@@ -217,8 +217,8 @@ function fim(e) {
   if (g.duplo) { alternarMax(); return; }
   toqueAnterior = { t: performance.now(), x: e.clientX, y: e.clientY };
   if (g.grafico) {
-    const x = e.clientX;
-    pendente = setTimeout(() => { pendente = 0; irAoPontoDoGrafico(x); }, TOQUE_DUPLO_MS);
+    const x = e.clientX, y = e.clientY;
+    pendente = setTimeout(() => { pendente = 0; irAoPontoDoGrafico(x, y); }, TOQUE_DUPLO_MS);
   }
 }
 jan.addEventListener("pointerup", fim);

@@ -38,6 +38,9 @@ export const S = {
   // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
   // S.vetN conta as setas desenhadas (os testes conferem)
   vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, plotVar: "y", fmt: "excel",
+  // grandeza do eixo horizontal do gráfico: "t" ou uma de GRANDEZAS (dados.js; vai no salvamento); graficoEixoX é o
+  // rótulo desenhado (os testes conferem)
+  plotX: "t", graficoEixoX: "",
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,

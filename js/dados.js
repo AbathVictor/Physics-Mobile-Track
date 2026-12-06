@@ -158,16 +158,32 @@ $("table").addEventListener("click", (e) => { const tr = e.target.closest("tr[da
 function niceStep(raw) { const p = 10 ** Math.floor(Math.log10(raw)), r = raw / p; return (r < 1.5 ? 1 : r < 3.5 ? 2 : r < 7.5 ? 5 : 10) * p; }
 let plotMap = null;
 /**
+ * Valor de uma grandeza numa linha, com o tempo ("t") entre elas (o eixo horizontal pode ser t ou uma grandeza).
+ * @param {object} q A linha (rows).
+ * @param {string} g "t" ou uma grandeza de GRANDEZAS.
+ * @returns {number} O valor.
+ */
+export const valor = (q, g) => g === "t" ? q.t : q[g];
+/**
+ * Nome e unidade de um eixo do gráfico em texto simples: "t (s)", "vx (cm/s)".
+ * @param {string} g "t" ou uma grandeza.
+ * @returns {string} O rótulo.
+ */
+const rotuloEixo = (g) => g === "t" ? "t (s)" : `${nomeTexto(g)} (${unidadeGr(g)})`;
+/**
  * Curvas do gráfico: o objeto ativo e os objetos comparados com ele (S.comparar, comparar.js), na ordem da lista
  * dos objetos, com o ativo por último (desenhado por cima).
- * @returns {Array<{o: object, R: Array<object>, ativo: boolean, n: number}>} Cada objeto com as linhas que têm a
- * grandeza do gráfico e quantos pontos ele tem (com ou sem a grandeza).
+ * @returns {Array<{o: object, R: Array<object>, ativo: boolean, n: number}>} Cada objeto com as linhas que têm as
+ * grandezas dos dois eixos e quantos pontos ele tem (com ou sem elas).
  */
 function curvas() {
   if (!S.frames.length) return [];
-  const a = objAtivo(), key = S.plotVar;
+  const a = objAtivo(), key = S.plotVar, xk = S.plotX;
   const outros = S.objs.filter((o) => o !== a && S.comparar.has(o.nome));
-  return [...outros, ...(a ? [a] : [])].map((o) => { const T = rows(o); return { o, R: T.filter((q) => Number.isFinite(q[key])), ativo: o === a, n: T.length }; });
+  return [...outros, ...(a ? [a] : [])].map((o) => {
+    const T = rows(o);
+    return { o, R: T.filter((q) => Number.isFinite(q[key]) && Number.isFinite(valor(q, xk))), ativo: o === a, n: T.length };
+  });
 }
 /**
  * Desenha o gráfico y(t) ou x(t) do objeto ativo e dos objetos comparados com ele (como o "Comparar com" do
@@ -186,11 +202,15 @@ export function drawPlot() {
   const o = objAtivo(), todas = curvas(), vis = todas.filter((s) => s.R.length);
   $("plotEmpty").hidden = vis.length >= 1;
   const sc = o && o.tipo === "cm" ? situacaoCm(o) : null;
-  // há pontos, mas a grandeza não existe em nenhum (derivada primeira com menos de 3 pontos seguidos; segunda, 5)
-  const precisa = pontosPrecisos(S.plotVar), semVizinhos = todas.some((s) => s.n) && precisa > 1;
-  const desc = DESCRICAO[S.plotVar];
+  // há pontos, mas a grandeza de um dos eixos não existe em nenhum (derivada primeira com menos de 3 pontos seguidos;
+  // segunda, 5); a mais exigente dos dois eixos dá o aviso
+  const eixos = S.plotX === "t" ? [S.plotVar] : [S.plotVar, S.plotX];
+  const gp = eixos.reduce((a, b) => pontosPrecisos(b) > pontosPrecisos(a) ? b : a);
+  const precisa = pontosPrecisos(gp), semVizinhos = todas.some((s) => s.n) && precisa > 1;
   // sem a massa do objeto ativo (só parte das massas informada), as grandezas da massa não existem
-  const semMassa = o && COM_MASSA.has(S.plotVar) && !(massasVetor(S.objs).get(o) > 0);
+  const gm = eixos.find((x) => COM_MASSA.has(x));
+  const semMassa = o && gm && !(massasVetor(S.objs).get(o) > 0);
+  const desc = DESCRICAO[semMassa ? gm : gp];
   $("plotEmpty").textContent = !o ? SEM_OBJETOS : sc && sc.bad ? "O centro de massa ainda não tem posições."
     : semMassa ? `${cap(desc)}: precisa do valor ${o.tipo === "cm" ? "de todas as massas do sistema" : `da ${o.nome}`} (passo 5).`
     : semVizinhos ? `${cap(desc)}: precisa de ${precisa} pontos seguidos (a cada ${S.every} quadro${S.every > 1 ? "s" : ""}, como na marcação).`
@@ -201,10 +221,43 @@ export function drawPlot() {
   S.graficoCurvas = vis.map((s) => s.o.nome);
   const at = vis.find((s) => s.ativo), cq = at && at.R.find((q) => q.i === S.cur);
   mostrarLeitura(at, cq);
-  if (!vis.length) return;
-  const d = desenharCurvas(g, r.width, r.height, vis, todas.length > 1, S.cur, cq);
-  S.graficoEixo = d.eixo;
-  plotMap = { R: d.R, X: d.X };
+  S.graficoEixo = rotuloEixo(S.plotVar); S.graficoEixoX = rotuloEixo(S.plotX);
+  if (!vis.length) { posicionarEixos(r.width, r.height, margens(g, vis, false)); return; }
+  const d = desenharCurvas(g, r.width, r.height, vis, todas.length > 1, S.cur, cq, false);
+  posicionarEixos(r.width, r.height, d.m);
+  plotMap = d;
+}
+/**
+ * Margens da área das curvas: à esquerda, os números e o nome do eixo vertical; embaixo, os números do horizontal;
+ * à direita, com várias curvas, os nomes nas pontas.
+ * @param {CanvasRenderingContext2D} g O contexto (mede os nomes).
+ * @param {Array<{o: object}>} vis As curvas com pontos.
+ * @param {boolean} comp Há objetos comparados.
+ * @returns {{L: number, Tm: number, B: number, Rm: number}} As margens.
+ */
+function margens(g, vis, comp) {
+  const nomeCurto = (x) => x.tipo === "massa" ? x.letra : x.nome;
+  g.font = "500 10px " + getComputedStyle(document.documentElement).getPropertyValue("--font-mono").trim();
+  return { L: 58, Tm: 10, B: 26, Rm: comp ? 14 + Math.max(...vis.map((s) => g.measureText(nomeCurto(s.o)).width)) : 10 };
+}
+/**
+ * Põe os botões dos nomes dos eixos (que escolhem a grandeza de cada eixo) onde o desenho põe os nomes: o vertical
+ * de pé, no meio da margem esquerda; o horizontal no canto de baixo à direita da área das curvas.
+ * @param {number} largura Largura do gráfico.
+ * @param {number} altura Altura do gráfico.
+ * @param {{L: number, Tm: number, B: number, Rm: number}} m As margens.
+ */
+function posicionarEixos(largura, altura, m) {
+  const ex = $("eixoX"), ey = $("eixoY"), on = S.frames.length > 0;
+  ex.hidden = ey.hidden = !on;
+  if (!on) return;
+  const H = altura - m.Tm - m.B;
+  ex.innerHTML = `<span>${S.plotX === "t" ? "t" : nomeHtml(S.plotX)} (${esc(S.plotX === "t" ? "s" : unidadeGr(S.plotX))})</span>${IC.abaixo}`;
+  ey.innerHTML = `<span>${nomeHtml(S.plotVar)} (${esc(unidadeGr(S.plotVar))})</span>${IC.abaixo}`;
+  ex.setAttribute("aria-label", `Eixo horizontal: ${S.plotX === "t" ? "tempo" : DESCRICAO[S.plotX]}. Tocar para trocar`);
+  ey.setAttribute("aria-label", `Eixo vertical: ${DESCRICAO[S.plotVar]}. Tocar para trocar`);
+  ex.style.left = (largura - m.Rm) + "px"; ex.style.top = (m.Tm + H - 2) + "px";
+  ey.style.left = "13px"; ey.style.top = (m.Tm + H / 2) + "px";
 }
 /**
  * Desenha as curvas do gráfico num contexto de canvas (o gráfico da tela e a imagem exportada): grade e números dos
@@ -217,26 +270,30 @@ export function drawPlot() {
  * @param {boolean} comp Há objetos comparados (os futuros ficam na cor do objeto, apagada, e os nomes vão às pontas).
  * @param {number} atual Quadro tratado como o atual: os pontos depois dele são "futuros" (Infinity: nenhum).
  * @param {object|null|undefined} cq O ponto do anel âmbar (nenhum com null).
- * @returns {{R: Array<object>, X: function(number): number, eixo: string}} Os pontos, a escala do tempo e o rótulo do
- * eixo vertical.
+ * @param {boolean} [rotulos=true] Desenhar os nomes dos eixos (na tela, são botões por cima: posicionarEixos).
+ * @returns {{R: Array<object>, X: function(number): number, Y: function(number): number, xk: string, key: string,
+ * m: object}} Os pontos, as escalas dos dois eixos, as grandezas e as margens.
  */
-function desenharCurvas(g, largura, altura, vis, comp, atual, cq) {
+function desenharCurvas(g, largura, altura, vis, comp, atual, cq, rotulos = true) {
   const r = { width: largura, height: altura };
   const cs = getComputedStyle(document.documentElement), tok = (n) => cs.getPropertyValue(n).trim();
   // pontos na cor do objeto, com contorno fino (escuro no tema claro, claro no escuro); os futuros (depois do
   // quadro atual) na cor de borda (com várias curvas, na cor do objeto, apagada); o ponto do quadro atual do ativo
   // com um anel âmbar (o indicador do quadro atual)
   const ink = tok("--ink-soft"), grid = tok("--grid"), cinza = tok("--line"), edge = tok("--ov-edge"), hi = tok("--amber"), escuro = tok("--ov-dark");
-  const key = S.plotVar, R = vis.flatMap((s) => s.R), ys = R.map((q) => q[key]), ts = R.map((q) => q.t);
+  // eixo horizontal: o tempo ou outra grandeza (pedido do autor, 05/12/2026: y × x, v × x…); a linha de cada curva
+  // liga os pontos na ordem dos quadros, e a trajetória sai certa mesmo quando volta
+  const key = S.plotVar, xk = S.plotX, R = vis.flatMap((s) => s.R), ys = R.map((q) => q[key]), ts = R.map((q) => valor(q, xk));
   let tmin = Math.min(...ts), tmax = Math.max(...ts), ymin = Math.min(...ys), ymax = Math.max(...ys);
-  if (tmax - tmin < 1e-9) { tmin -= 0.5; tmax += 0.5; }
+  if (tmax - tmin < 1e-9) { const pad = Math.abs(tmin) * 0.1 || 0.5; tmin -= pad; tmax += pad; }
   if (ymax - ymin < 1e-12) { const pad = Math.abs(ymin) * 0.1 || 1; ymin -= pad; ymax += pad; }
   const py = (ymax - ymin) * 0.08; ymin -= py; ymax += py;
-  // com várias curvas, a margem da direita abre espaço para os nomes nas pontas
+  // uma grandeza (não o tempo) no eixo horizontal ganha a mesma folga do vertical; sem forçar a mesma escala nos dois
+  // eixos (decisão do autor, como o Tracker)
+  if (xk !== "t") { const px = (tmax - tmin) * 0.06; tmin -= px; tmax += px; }
   const nomeCurto = (x) => x.tipo === "massa" ? x.letra : x.nome;
-  g.font = "500 10px " + tok("--font-mono");
-  const Rm = comp ? 14 + Math.max(...vis.map((s) => g.measureText(nomeCurto(s.o)).width)) : 10;
-  const L = 52, Tm = 10, B = 26, W = r.width - L - Rm, H = r.height - Tm - B;
+  // com várias curvas, a margem da direita abre espaço para os nomes nas pontas
+  const m = margens(g, vis, comp), { L, Tm, Rm } = m, W = r.width - L - Rm, H = r.height - Tm - m.B;
   const X = (t) => L + (t - tmin) / (tmax - tmin) * W, Y = (v) => Tm + (1 - (v - ymin) / (ymax - ymin)) * H;
   g.font = "10px " + tok("--font-mono"); g.lineWidth = 1;
   const ys0 = niceStep((ymax - ymin) / 4), ts0 = niceStep((tmax - tmin) / 5);
@@ -245,11 +302,13 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq) {
   for (let v = Math.ceil(ymin / ys0) * ys0; v <= ymax + 1e-12; v += ys0) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(L + W, Y(v)); g.stroke(); g.fillText(fmt(Math.abs(v) < ys0 * 1e-6 ? 0 : v, dy), L - 5, Y(v)); }
   g.textAlign = "center"; g.textBaseline = "top";
   for (let v = Math.ceil(tmin / ts0) * ts0; v <= tmax + 1e-12; v += ts0) { g.beginPath(); g.moveTo(X(v), Tm); g.lineTo(X(v), Tm + H); g.stroke(); g.fillText(fmt(Math.abs(v) < ts0 * 1e-6 ? 0 : v, dt), X(v), Tm + H + 4); }
-  const eixo = `${nomeTexto(key)} (${unidadeGr(key)})`;
-  g.save(); g.translate(11, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText(eixo, 0, 0); g.restore();
-  g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText("t (s)", L + W, Tm + H - 2);
-  const linha = (Q, c, a, w) => { if (Q.length < 2) return; g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); Q.forEach((q, j) => { j ? g.lineTo(X(q.t), Y(q[key])) : g.moveTo(X(q.t), Y(q[key])); }); g.stroke(); g.globalAlpha = 1; };
+  if (rotulos) {
+    g.save(); g.translate(13, Tm + H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(rotuloEixo(key), 0, 0); g.restore();
+    g.textAlign = "right"; g.textBaseline = "bottom"; g.fillText(rotuloEixo(xk), L + W, Tm + H - 2);
+  }
+  const XQ = (q) => X(valor(q, xk));
+  const linha = (Q, c, a, w) => { if (Q.length < 2) return; g.strokeStyle = c; g.lineWidth = w; g.globalAlpha = a; g.beginPath(); Q.forEach((q, j) => { j ? g.lineTo(XQ(q), Y(q[key])) : g.moveTo(XQ(q), Y(q[key])); }); g.stroke(); g.globalAlpha = 1; };
   // os comparados primeiro; o ativo por cima, com a linha mais grossa
   for (const s of vis) {
     const cor = s.o.cor, w = !comp ? 1.2 : s.ativo ? 1.6 : 1.1, rp = s.ativo ? 2.4 : 2;
@@ -259,14 +318,14 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq) {
     for (const q of s.R) {
       const futuro = q.i > atual;
       g.globalAlpha = comp && futuro ? 0.3 : 1;
-      g.fillStyle = edge; g.beginPath(); g.arc(X(q.t), Y(q[key]), rp + 1, 0, 2 * Math.PI); g.fill();
-      g.fillStyle = futuro && !comp ? cinza : cor; g.beginPath(); g.arc(X(q.t), Y(q[key]), rp, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = edge; g.beginPath(); g.arc(XQ(q), Y(q[key]), rp + 1, 0, 2 * Math.PI); g.fill();
+      g.fillStyle = futuro && !comp ? cinza : cor; g.beginPath(); g.arc(XQ(q), Y(q[key]), rp, 0, 2 * Math.PI); g.fill();
     }
     g.globalAlpha = 1;
   }
   // nome de cada curva na ponta direita, numa etiqueta escura (como as do vídeo), sem sobrepor as outras
   if (comp) {
-    const et = vis.map((s) => { const q = s.R[s.R.length - 1]; return { s, x: X(q.t) + 6, y: Y(q[key]) }; }).sort((a, b) => a.y - b.y);
+    const et = vis.map((s) => { const q = s.R[s.R.length - 1]; return { s, x: XQ(q) + 6, y: Y(q[key]) }; }).sort((a, b) => a.y - b.y);
     for (let j = 1; j < et.length; j++) if (et[j].y - et[j - 1].y < 14) et[j].y = et[j - 1].y + 14;
     const sobra = et.length ? et[et.length - 1].y - (Tm + H) : 0;
     if (sobra > 0) et.forEach((e) => { e.y -= sobra; });
@@ -279,10 +338,10 @@ function desenharCurvas(g, largura, altura, vis, comp, atual, cq) {
     }
   }
   if (cq) {
-    g.lineWidth = 4.5; g.strokeStyle = edge; g.beginPath(); g.arc(X(cq.t), Y(cq[key]), 6, 0, 2 * Math.PI); g.stroke();
+    g.lineWidth = 4.5; g.strokeStyle = edge; g.beginPath(); g.arc(XQ(cq), Y(cq[key]), 6, 0, 2 * Math.PI); g.stroke();
     g.lineWidth = 2.5; g.strokeStyle = hi; g.stroke();
   }
-  return { R, X, eixo };
+  return { R, X, Y, xk, key, m };
 }
 /**
  * Diz se o gráfico tem pontos para mostrar (o objeto ativo ou um comparado, com a grandeza do gráfico).
@@ -309,7 +368,8 @@ export async function exportarGrafico() {
     const cs = getComputedStyle(html), tok = (n) => cs.getPropertyValue(n).trim();
     g.fillStyle = tok("--surface"); g.fillRect(0, 0, IMG_W, IMG_H);
     // título: os objetos (o ativo primeiro) e a grandeza
-    const titulo = `${[...vis].sort((a, b) => b.ativo - a.ativo).map((s) => s.o.nome).join(", ")} · ${DESCRICAO[S.plotVar]}`;
+    const titulo = `${[...vis].sort((a, b) => b.ativo - a.ativo).map((s) => s.o.nome).join(", ")} · ${DESCRICAO[S.plotVar]}`
+      + (S.plotX === "t" ? "" : ` × ${DESCRICAO[S.plotX]}`);
     g.font = "600 12px " + tok("--font-ui"); g.fillStyle = tok("--ink"); g.textAlign = "left"; g.textBaseline = "middle";
     g.fillText(titulo, 12, 14);
     g.translate(0, 26);
@@ -320,7 +380,7 @@ export async function exportarGrafico() {
   const blob = await new Promise((ok) => c.toBlob(ok, "image/png"));
   if (!blob) { toast("Não foi possível gerar a imagem do gráfico."); return; }
   try {
-    await S.dl.save({ filename: `${baseName()}_grafico_${S.plotVar}.png`, data: blob });
+    await S.dl.save({ filename: `${baseName()}_grafico_${S.plotVar}${S.plotX === "t" ? "" : "_" + S.plotX}.png`, data: blob });
     toast("Imagem do gráfico salva");
   } catch (e) {
     const code = e && e.code;
@@ -342,8 +402,10 @@ let leitW = -1;
 function mostrarLeitura(at, q) {
   const el = $("plotLeit"), key = S.plotVar;
   let html = "";
-  // as casas da tabela (nas grandezas sem escala, 4 algarismos significativos do maior valor da curva)
-  if (q) html = `t = ${fmt(q.t, 4)} s · ${nomeHtml(key)} = ${fmt(q[key], casasDe(key, at.R, 1))} ${esc(unidadeGr(key))}`;
+  // as casas da tabela (nas grandezas sem escala, 4 algarismos significativos do maior valor da curva); com uma
+  // grandeza no eixo horizontal, ela entra entre t e a do vertical
+  const um = (g) => `${nomeHtml(g)} = ${fmt(q[g], casasDe(g, at.R, 1))} ${esc(unidadeGr(g))}`;
+  if (q) html = [`t = ${fmt(q.t, 4)} s`, ...(S.plotX === "t" ? [] : [um(S.plotX)]), um(key)].join(" · ");
   if (el.dataset.html === html) return;
   el.innerHTML = html; el.dataset.html = html;
   ajustarLeitura();
@@ -368,18 +430,31 @@ function ajustarLeitura() {
 // o espaço livre muda com a janela do gráfico, o painel e a diagramação: só a largura importa
 new ResizeObserver((es) => { const w = Math.round(es[0].contentRect.width); if (w !== leitW) { leitW = w; ajustarLeitura(); } }).observe($("plotLeit"));
 /**
- * Vai ao quadro do ponto do gráfico mais perto (na horizontal) de um toque.
+ * Vai ao quadro do ponto do gráfico mais perto de um toque: na horizontal com o tempo no eixo horizontal; com outra
+ * grandeza, no plano (a curva pode passar duas vezes pelo mesmo valor do eixo horizontal).
  * @param {number} clientX x do toque na tela.
+ * @param {number} clientY y do toque na tela.
  */
-export function irAoPontoDoGrafico(clientX) {
+export function irAoPontoDoGrafico(clientX, clientY) {
   if (!plotMap) return;
-  const r = $("plot").getBoundingClientRect(), x = clientX - r.left;
+  const { R, X, Y, xk, key } = plotMap, r = $("plot").getBoundingClientRect(), x = clientX - r.left, y = clientY - r.top;
+  const dist = xk === "t" ? (q) => Math.abs(X(q.t) - x) : (q) => Math.hypot(X(valor(q, xk)) - x, Y(q[key]) - y);
   let best = null, bd = Infinity;
-  plotMap.R.forEach((q) => { const d = Math.abs(plotMap.X(q.t) - x); if (d < bd) { bd = d; best = q; } });
+  R.forEach((q) => { const d = dist(q); if (d < bd) { bd = d; best = q; } });
   if (best) { stopPlay(); show(best.i); }
 }
+/**
+ * Onde está na tela o ponto de um quadro no gráfico (para os testes tocarem nele).
+ * @param {number} i O quadro.
+ * @returns {{x: number, y: number}|null} Coordenadas de tela, ou null se o ponto não está no gráfico.
+ */
+export function pontoDoGrafico(i) {
+  const q = plotMap && plotMap.R.find((p) => p.i === i); if (!q) return null;
+  const r = $("plot").getBoundingClientRect();
+  return { x: r.left + plotMap.X(valor(q, plotMap.xk)), y: r.top + plotMap.Y(q[plotMap.key]) };
+}
 // na tela cheia, o toque no gráfico é tratado pela janela (janela.js), que espera para distinguir o toque duplo
-$("plot").addEventListener("click", (e) => { if (!document.body.classList.contains("pais-c")) irAoPontoDoGrafico(e.clientX); });
+$("plot").addEventListener("click", (e) => { if (!document.body.classList.contains("pais-c")) irAoPontoDoGrafico(e.clientX, e.clientY); });
 
 /**
  * Objetos escolhidos para copiar e exportar que têm pontos no intervalo, com as linhas de cada um.
@@ -602,6 +677,56 @@ export function renderSeletor() {
     b.setAttribute("aria-pressed", String(b.dataset.plot === S.plotVar));
     b.setAttribute("aria-label", DESCRICAO[b.dataset.plot]);
   }
+  ajustarSeletor();
+  if (eixoXPop.aberta()) montarEixo("x");
+  if (eixoYPop.aberta()) montarEixo("y");
+}
+// o seletor encolhe com o espaço (decisão do autor, 05/12/2026, como as coordenadas): o texto até 1/3, a área de
+// toque nunca abaixo de 24 px (CSS); sem espaço, a família e os botões somem juntos, e o nome do eixo vertical, dentro
+// do gráfico, continua escolhendo a grandeza
+const SEL_MIN = 1 / 3;
+/**
+ * Ajusta o tamanho do seletor da grandeza (família e botões) ao espaço da linha em que está (a alça do painel ou o
+ * cabeçalho da janela do gráfico, deitado): inteiro quando cabe; senão, menor na proporção, até SEL_MIN; abaixo
+ * disso, some (o comparar fica).
+ */
+function ajustarSeletor() {
+  const seg = $("plotSeg"), pai = seg.parentElement;
+  seg.style.removeProperty("--sel-k"); seg.classList.remove("sem-espaco");
+  if (!document.body.classList.contains("paisagem") || !seg.offsetWidth || !pai) return;
+  // quanto falta na linha: o seletor passa da borda de dentro (sem o padding) do contêiner
+  const falta = () => seg.getBoundingClientRect().right - (pai.getBoundingClientRect().right - parseFloat(getComputedStyle(pai).paddingRight));
+  let k = 1;
+  for (let i = 0; i < 4 && falta() > 0.5; i++) {
+    const enc = $("famBtn").getBoundingClientRect().width + $("plotComp").getBoundingClientRect().width;
+    k *= Math.max(0, (enc - falta()) / enc) * 0.98;
+    if (k < SEL_MIN) { seg.style.removeProperty("--sel-k"); seg.classList.add("sem-espaco"); return; }
+    seg.style.setProperty("--sel-k", k.toFixed(3));
+  }
+}
+// a linha muda com a janela do gráfico, o painel, a alça e a diagramação: as linhas em que o seletor pode estar e o
+// próprio seletor (que aparece com a aba Gráfico e muda de lugar com a diagramação)
+const selObs = new ResizeObserver(() => ajustarSeletor());
+for (const id of ["plotSeg", "pAlca", "pMiniCab"]) if ($(id)) selObs.observe($(id));
+/**
+ * Monta a lista de um eixo: todas as grandezas, uma linha por família, com o tempo no começo do eixo horizontal; a
+ * do eixo vem marcada.
+ * @param {"x"|"y"} eixo O eixo.
+ */
+function montarEixo(eixo) {
+  const atual = eixo === "x" ? S.plotX : S.plotVar;
+  const linha = (rot, gs) => `<div class="eixo-grupo"><span class="eixo-fam">${rot}</span><span class="seg">${gs.map((g) =>
+    `<button type="button" data-eixo="${g}" aria-pressed="${g === atual}" aria-label="${g === "t" ? "tempo" : DESCRICAO[g]}">${g === "t" ? "t" : nomeHtml(g)}</button>`).join("")}</span></div>`;
+  $(eixo === "x" ? "eixoXLista" : "eixoYLista").innerHTML = `<p class="cmp-t">${eixo === "x" ? "Eixo horizontal" : "Eixo vertical"}</p>`
+    + (eixo === "x" ? linha("tempo", ["t"]) : "") + Object.keys(FAMILIAS).map((f) => linha(NOME_FAMILIA[f], FAMILIAS[f])).join("");
+}
+const eixoXPop = criarPopup($("eixoX"), $("eixoXLista"), "eixo-x", () => montarEixo("x"));
+const eixoYPop = criarPopup($("eixoY"), $("eixoYLista"), "eixo-y", () => montarEixo("y"));
+for (const [id, pop, campo] of [["eixoXLista", eixoXPop, "plotX"], ["eixoYLista", eixoYPop, "plotVar"]]) {
+  $(id).addEventListener("click", (e) => {
+    const b = e.target.closest("[data-eixo]"); if (!b) return;
+    S[campo] = b.dataset.eixo; pop.fechar(); persist(); renderPanels();
+  });
 }
 // listas com grupos e caixas de marcar (decisão do autor, 28/11/2026: botões em grade deixariam de caber à medida
 // que entrarem grandezas novas, como as angulares): colunas da tabela, grandezas e objetos a exportar

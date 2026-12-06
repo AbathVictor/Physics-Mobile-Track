@@ -198,7 +198,7 @@
         </div>
         <button type="button" class="cmpbtn" id="cmpBtn" aria-haspopup="true" aria-expanded="false" aria-label="Comparar com outros objetos" title="Comparar com outros objetos" disabled></button>
       </div>
-      <div class="plotbox" id="plotBox"><canvas id="plot" aria-label="Gráfico da posição em função do tempo"></canvas><div class="plotempty" id="plotEmpty">Os pontos marcados aparecem aqui.</div></div>
+      <div class="plotbox" id="plotBox"><canvas id="plot" aria-label="Gráfico da posição em função do tempo"></canvas><div class="plotempty" id="plotEmpty">Os pontos marcados aparecem aqui.</div><!-- nomes dos eixos: tocar escolhe a grandeza de cada eixo (dados.js) --><button type="button" class="eixo-btn" id="eixoY" aria-haspopup="true" aria-expanded="false" hidden></button><button type="button" class="eixo-btn" id="eixoX" aria-haspopup="true" aria-expanded="false" hidden></button></div>
       <div class="tabcols" id="tabCols"><button type="button" class="cmpbtn fambtn" id="colBtn" aria-haspopup="true" aria-expanded="false" aria-label="Colunas da tabela" disabled>colunas</button></div>
       <div class="tbl-wrap" id="tblWrap"><table class="data" id="table"></table></div>
       <p class="note" id="outsideNote" hidden></p>
@@ -219,7 +219,7 @@
         <button class="btn" id="exportCsv" type="button" disabled>Exportar CSV</button>
         <button class="btn" id="exportGraf" type="button" disabled>Exportar gráfico</button>
       </div>
-      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5. O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, com a grandeza e os objetos comparados, no tema claro.</p>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, com a grandeza e os objetos comparados, no tema claro.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>
@@ -311,6 +311,9 @@
 <!-- o que exportar e copiar (js/dados.js): listas abertas pelos botões da área "Exportar e copiar" do passo 7 -->
 <div class="cmp-lista col-lista" id="expGrLista" role="group" aria-label="Grandezas a exportar" hidden></div>
 <div class="cmp-lista col-lista" id="expObjLista" role="group" aria-label="Objetos a exportar" hidden></div>
+<!-- grandeza de cada eixo do gráfico (js/dados.js): listas abertas pelo toque no nome do eixo, dentro do gráfico -->
+<div class="cmp-lista eixo-lista" id="eixoXLista" role="group" aria-label="Grandeza do eixo horizontal" hidden></div>
+<div class="cmp-lista eixo-lista" id="eixoYLista" role="group" aria-label="Grandeza do eixo vertical" hidden></div>
 <!-- família da grandeza do gráfico (js/dados.js): lista aberta pelo botão "pos ▾" ao lado da componente -->
 <div class="cmp-lista fam-lista" id="famLista" role="group" aria-label="Grandeza no gráfico" hidden>
   <button type="button" class="fam-item" data-fam="pos">posição <small>x, y, r</small></button>

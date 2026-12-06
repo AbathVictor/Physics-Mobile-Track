@@ -90,6 +90,15 @@ body.paisagem > header.top, body.paisagem > main.app, body.paisagem > footer.cre
 body.paisagem:not(.pais-c) .palca { container-type: inline-size; }
 @container (max-width: 280px) { .palca-btn .pre { display: none; } }
 .palca .seg button { min-height: 32px; padding: 4px 8px; }
+/* o seletor encolhe com o espaço (dados.js, ajustarSeletor: --sel-k de 1 a 1/3): o texto e o espaçamento na proporção,
+   a área de toque nunca abaixo de 24 px; sem espaço, a família e os botões somem (o nome do eixo vertical, no gráfico,
+   continua escolhendo) */
+body.paisagem #plotSeg .seg button { font-size: calc(0.82rem * var(--sel-k, 1)); padding: 4px calc(6px * var(--sel-k, 1));
+  min-height: max(24px, calc(32px * var(--sel-k, 1))); }
+body.paisagem #plotSeg #famBtn { font-size: calc(0.78rem * var(--sel-k, 1)); padding: 0 calc(4px * var(--sel-k, 1)) 0 calc(8px * var(--sel-k, 1));
+  height: max(24px, calc(32px * var(--sel-k, 1))); }
+body.paisagem #plotSeg #famBtn svg { width: calc(16px * var(--sel-k, 1)); height: calc(16px * var(--sel-k, 1)); }
+body.paisagem #plotSeg.sem-espaco #famBtn, body.paisagem #plotSeg.sem-espaco #plotComp { display: none; }
 /* deitado (A), y(t)/x(t) só com o gráfico à vista */
 body.paisagem:not(.pais-b) #pais:not([data-aba="graf"]) .palca #plotSeg { display: none; }
 /* fora da tela cheia, as coordenadas do ponto atual numa linha acima do gráfico, na largura toda */

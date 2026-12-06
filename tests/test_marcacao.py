@@ -218,6 +218,41 @@ async def main():
         await pg.evaluate(por_massa, m0)
         await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pos]"); await pg.click("#plotComp [data-plot=y]")
 
+        DIAG_EIXO = "[__va.plotX, __va.graficoEixoX, document.getElementById('eixoXLista').hidden, document.getElementById('plotEmpty').hidden]"
+        print("eixo horizontal com qualquer grandeza (y × vy)")
+        R.conferir(await pg.evaluate("__va.plotX") == "t" and await pg.evaluate("__va.graficoEixoX") == "t (s)"
+                   and await pg.evaluate("!document.getElementById('eixoX').hidden && !document.getElementById('eixoY').hidden"),
+                   "por padrão, o tempo no eixo horizontal; os nomes dos dois eixos são botões, dentro do gráfico")
+        await pg.evaluate("document.getElementById('plotBox').scrollIntoView({ block: 'center' })")
+        await pg.click("#eixoX")
+        R.conferir(await pg.evaluate("!document.getElementById('eixoXLista').hidden && document.querySelector('#eixoXLista [data-eixo=t]').getAttribute('aria-pressed') === 'true'"
+                                     " && document.querySelectorAll('#eixoXLista .eixo-grupo').length === 10"),
+                   "o nome do eixo horizontal abre a lista: o tempo (marcado) e as 9 famílias, uma linha cada")
+        await pg.click("#eixoXLista [data-eixo=vy]")
+        R.conferir(await pg.evaluate("__va.plotX") == "vy" and await pg.evaluate("__va.graficoEixoX") == "vy (cm/s)"
+                   and await pg.evaluate("document.getElementById('eixoXLista').hidden && document.getElementById('plotEmpty').hidden")
+                   and "vy (cm/s)" in (await pg.inner_text("#eixoX")).replace("\n", ""),
+                   f"escolher vy: a lista fecha, o eixo horizontal passa a vy (cm/s) e o gráfico y × vy aparece ({await pg.evaluate(DIAG_EIXO)} {await pg.inner_text('#eixoX')!r})")
+        await ir_para(pg, 5)
+        leit = await pg.inner_text("#plotLeit")
+        R.conferir(leit.startswith("t = ") and " · vy = " in leit and leit.index("vy =") < leit.index(" y ="), f"as coordenadas mostram t, vy e y ({leit})")
+        alvo = await pg.evaluate("import('./js/dados.js').then((d) => d.pontoDoGrafico(17))")
+        await pg.mouse.click(alvo["x"], alvo["y"])
+        await pg.wait_for_function("__va.cur === 17", timeout=5000)
+        R.conferir(await pg.evaluate("__va.cur") == 17, "tocar num ponto do gráfico y × vy vai ao quadro dele (o mais perto no plano)")
+        await pg.wait_for_timeout(400)
+        salvo = await pg.evaluate("Object.keys(localStorage).some((k) => { try { return JSON.parse(localStorage[k]).plotX === 'vy'; } catch (e) { return false; } })")
+        R.conferir(salvo, "o eixo horizontal vai no salvamento do vídeo")
+        await pg.click("#eixoY")
+        await pg.click("#eixoYLista [data-eixo=ax]")
+        R.conferir(await pg.evaluate("__va.plotVar") == "ax" and await pg.evaluate("document.getElementById('famBtn').textContent") == "acel"
+                   and await pg.evaluate("[...document.querySelectorAll('#plotComp button')].map((b) => b.textContent).join()") == "ax,ay,a"
+                   and await pg.evaluate("!document.querySelector('#eixoYLista [data-eixo=t]')"),
+                   "o nome do eixo vertical escolhe entre todas as grandezas (sem o tempo); o seletor acompanha (acel: ax ay a)")
+        await pg.click("#eixoX"); await pg.click("#eixoXLista [data-eixo=t]")
+        await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pos]"); await pg.click("#plotComp [data-plot=y]")
+        R.conferir(await pg.evaluate("__va.plotX === 't' && __va.plotVar === 'y'"), "de volta a y(t)")
+
         print("colunas da tabela")
         cab = "[...document.querySelectorAll('#table thead th')].map((th) => th.dataset.c).join()"
         R.conferir(await pg.evaluate(cab) == "n,t,x,y" and (await pg.inner_text("#table thead th[data-c=n]")).strip() == "n",

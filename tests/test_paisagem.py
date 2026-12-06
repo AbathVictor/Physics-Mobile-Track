@@ -126,6 +126,27 @@ async def janela_do_grafico(pg, R):
     R.conferir(F[0] >= 0 and F[1] >= 0 and F[0] + F[2] <= W and F[1] + F[3] <= H, "o menu da família abre inteiro na tela")
     await pg.click("#famLista [data-fam=vel]")
     R.conferir(await pg.evaluate("__va.plotVar === 'vy' && document.getElementById('famLista').hidden"), "escolher velocidade no menu: vy no gráfico")
+    # seletor que encolhe (decisão do autor, 05/12/2026): uma família de 4 botões na janela mais estreita
+    await pg.click("#famBtn"); await pg.click("#famLista [data-fam=forca]")
+    await pg.evaluate("(() => { const j = document.getElementById('pMini'); j.style.width = '220px'; })()")
+    await pg.wait_for_timeout(150)
+    k = await pg.evaluate("""(() => { const s = document.getElementById('plotSeg'), c = document.getElementById('pMiniCab'), b = s.querySelector('.seg button');
+        return [parseFloat(s.style.getPropertyValue('--sel-k') || '1'), s.getBoundingClientRect().right <= c.getBoundingClientRect().right + 0.5,
+                b.getBoundingClientRect().height, s.classList.contains('sem-espaco')]; })()""")
+    R.conferir(1 / 3 <= k[0] < 1 and k[1] and k[2] >= 24 and not k[3],
+               f"m·a (4 botões) na janela de 220 px: o seletor encolhe ({k[0]:.2f}), cabe na linha e os botões ficam com {k[2]:.0f} px de altura")
+    await pg.evaluate("(() => { const j = document.getElementById('pMini'); j.style.width = '120px'; })()")
+    await pg.wait_for_timeout(150)
+    R.conferir(await pg.evaluate("document.getElementById('plotSeg').classList.contains('sem-espaco') && !document.getElementById('famBtn').offsetWidth && !!document.getElementById('cmpBtn').offsetWidth"),
+               "sem espaço nem para 1/3, a família e os botões somem juntos (o comparar fica)")
+    await pg.click("#eixoY")
+    R.conferir(await pg.evaluate("!document.getElementById('eixoYLista').hidden"), "o nome do eixo vertical, dentro do gráfico, continua escolhendo a grandeza")
+    await pg.click("#eixoYLista [data-eixo=vy]")
+    await pg.evaluate("(() => { const j = document.getElementById('pMini'); j.style.width = ''; })()")
+    await pg.click("#pMiniRec"); await pg.click("#pMiniRec")
+    await pg.wait_for_timeout(150)
+    R.conferir(await pg.evaluate("__va.plotVar === 'vy' && !document.getElementById('plotSeg').classList.contains('sem-espaco') && !document.getElementById('plotSeg').style.getPropertyValue('--sel-k')"),
+               "com a janela de volta ao tamanho, o seletor volta inteiro")
     await pg.click("#famBtn"); await pg.click("#famLista [data-fam=pos]")
 
     # recolher e abrir

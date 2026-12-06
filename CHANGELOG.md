@@ -64,6 +64,11 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   pixel position (pixel_{x}, pixel_{y}), path length L and kinetic energy K, plus the net force m·a (ma_{x}, ma_{y},
   ma, θ_{ma}). They use each mass's value from step 5 (1 a.u. each when none is given; the total for a center of
   mass); the graph says when a value is missing.
+- Any quantity on the graph's horizontal axis (y × x shows the trajectory, v × x, and so on): tapping an axis name
+  inside the graph opens the list of quantities for that axis. Tapping the graph goes to the nearest point, and the
+  current point's coordinates show both quantities.
+- In landscape, the quantity picker above the graph shrinks with the available space and, when there is no room, hides
+  (the axis name still picks the quantity).
 - The table and the graph now update live during automatic tracking (only the ones on screen), instead of waiting
   until it ends.
 - The dashed circle of the tracking target shows only while the region is being set (target size, automatic
