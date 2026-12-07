@@ -135,6 +135,8 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - In landscape, the phone keyboard no longer covers the field being edited in the step panels (it hid the new field
   of *+ parâmetro*): the panel scrolls the field to just above the keyboard. In *Definir*, the row of insert buttons
   shrinks to one line while the keyboard is open, with a button that switches between groups.
+- Negative numbers can now be typed where the phone's number keypad has no minus sign: a *±* button next to a
+  parameter's value (*Definir*) and next to the x-axis angle flips the sign, and the keyboard stays open.
 - During playback in the Marking step, the crosshair now follows the marked points instead of staying on the frame
   where playback started.
 - *Apagar as marcações* turns *Marcar a massa* back on, since the active mass is left with no points.

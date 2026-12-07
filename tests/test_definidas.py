@@ -111,7 +111,32 @@ async def main():
         await pg.fill("#defParams [data-p='0'] .def-val", "98x")
         R.conferir(await pg.evaluate("__va.defs.params[0].valor === 980.5") and "escreva um número" in await pg.inner_text("#defParams [data-p='0'] .def-msg"),
                    "valor que não é número: avisa e não muda")
-        await pg.fill("#defParams [data-p='0'] .def-val", "980")
+        # o botão ± (o teclado numérico de muitos celulares não tem o menos): troca o sinal sem tirar o foco do campo
+        val, sinal = "#defParams [data-p='0'] .def-val", "#defParams [data-p='0'] [data-sinal]"
+        await pg.fill(val, "980")
+        await pg.click(sinal)
+        R.conferir(await pg.input_value(val) == "-980" and await pg.evaluate("__va.defs.params[0].valor") == -980
+                   and await pg.evaluate(f"document.activeElement === document.querySelector(\"{val}\")"),
+                   "± troca o sinal (980 → −980) e o foco (com o teclado) fica no campo")
+        await pg.click(sinal)
+        R.conferir(await pg.input_value(val) == "980" and await pg.evaluate("__va.defs.params[0].valor") == 980, "± de novo: volta a 980")
+        await pg.fill(val, "0")
+        await pg.click(sinal)
+        R.conferir(await pg.input_value(val) == "-" and await pg.evaluate("__va.defs.params[0].valor") == 0
+                   and not await pg.inner_text("#defParams [data-p='0'] .def-msg")
+                   and await pg.evaluate(f"!document.querySelector(\"{val}\").classList.contains('bad')"),
+                   "± num campo com zero: só o \"-\", sem aviso, à espera do número")
+        await pg.keyboard.type("9,8")
+        R.conferir(await pg.input_value(val) == "-9,8" and await pg.evaluate("__va.defs.params[0].valor") == -9.8, "escrito depois do ±: −9,8")
+        await pg.fill(val, "")
+        await pg.click(sinal)
+        await pg.evaluate("document.activeElement.blur()")
+        R.conferir(await pg.input_value(val) == "-9,8", "sair do campo com só o \"-\": volta o valor guardado")
+        ang = await pg.evaluate("""(() => { const a = document.getElementById('axAng'); a.value = '30'; a.dispatchEvent(new Event('change'));
+          a.nextElementSibling.click(); return [a.value, __va.axes.ang * 180 / Math.PI]; })()""")
+        R.conferir(ang[0] == "−30,0" and abs(ang[1] + 30) < 1e-9, f"± no ângulo do eixo x: 30° → −30° ({ang})")
+        await pg.evaluate("document.getElementById('axZero').click()")
+        await pg.fill(val, "980")
 
         await pg.click("#defFuncAdd")
         expr = "#defFuncs [data-f='0'] .def-expr"

@@ -57,8 +57,9 @@ export function renderDefinir() {
     estrutura = sig;
     const teclas = $("defTeclas"); teclas.hidden = true; $("defs").append(teclas);
     $("defParams").innerHTML = S.defs.params.map((p, i) => `<div class="def-item" data-p="${i}">
-      <div class="def-lin"><input class="def-nome" data-k="nome" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Nome do parâmetro ${esc(p.nome)}">
+      <div class="def-lin def-linp"><input class="def-nome" data-k="nome" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Nome do parâmetro ${esc(p.nome)}">
       <span class="def-ig">=</span><input class="num def-val" data-k="valor" inputmode="decimal" autocomplete="off" enterkeyhint="done" aria-label="Valor de ${esc(p.nome)}">
+      <button type="button" class="btn ghost small sinal" data-sinal aria-label="Trocar o sinal de ${esc(p.nome)}">±</button>
       <button type="button" class="btn ghost small del" data-del aria-label="Excluir o parâmetro ${esc(p.nome)}">✕</button></div>
       <p class="def-msg" aria-live="polite"></p></div>`).join("");
     $("defFuncs").innerHTML = S.defs.funcs.map((f, i) => `<div class="def-item" data-f="${i}">
@@ -244,6 +245,12 @@ for (const id of ["defParams", "defFuncs"]) {
       return;
     }
     if (k === "valor") {
+      // só o sinal (do botão ±): o número ainda vem, sem aviso e sem guardar
+      if (/^\s*[-−]\s*$/.test(inp.value)) {
+        inp.classList.remove("bad"); avisoNome(r.item, "");
+        const msg = r.item.querySelector(".def-msg"); msg.className = "def-msg"; msg.textContent = "";
+        return;
+      }
       const v = lerNumero(inp.value), bad = !Number.isFinite(v);
       inp.classList.toggle("bad", bad);
       avisoNome(r.item, bad ? "escreva um número (9,8 ou 9.8)" : "");
@@ -262,6 +269,11 @@ for (const id of ["defParams", "defFuncs"]) {
     inp.classList.remove("bad"); avisoNome(r.item, "");
     inp.value = r.d.nome;
     mudou();
+  });
+  // ao sair do valor com só o sinal (do botão ±), volta o valor guardado
+  box.addEventListener("focusout", (e) => {
+    const inp = e.target, r = defDe(inp);
+    if (r && inp.dataset.k === "valor" && /^\s*[-−]\s*$/.test(inp.value)) inp.value = String(r.d.valor).replace(".", ",");
   });
   // excluir: dois toques (o primeiro arma o botão por 3 s)
   box.addEventListener("click", (e) => {

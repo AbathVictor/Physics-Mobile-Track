@@ -86,6 +86,29 @@ export function ajustarTeclado() {
  * Ajusta depois que o navegador termina de mudar a tela (o teclado abre um pouco depois do foco).
  */
 const depois = () => requestAnimationFrame(ajustarTeclado);
+/**
+ * Troca o sinal de um número escrito: tira o "-" do começo ou põe um; um campo vazio ou com zero vira só "-", para
+ * o usuário seguir escrevendo.
+ * @param {string} s O texto do campo.
+ * @returns {string} O texto com o sinal trocado.
+ */
+export const trocarSinal = (s) => {
+  const t = s.trim();
+  if (/^[-−]/.test(t)) return t.slice(1);
+  return /^(0([.,]0*)?)?$/.test(t) ? "-" : "-" + t;
+};
+// o botão ± ao lado dos campos que aceitam número negativo (valor do parâmetro no Definir, ângulo do eixo x): o
+// teclado numérico de muitos celulares não tem o sinal de menos (relatado pelo autor em 06/12/2026). O toque no botão
+// não tira o foco do campo, e o teclado fica aberto.
+document.addEventListener("mousedown", (e) => { if (e.target.closest?.("[data-sinal]")) e.preventDefault(); });
+document.addEventListener("click", (e) => {
+  const inp = e.target.closest?.("[data-sinal]")?.previousElementSibling;
+  if (!inp?.matches("input")) return;
+  inp.value = trocarSinal(inp.value);
+  if (document.activeElement === inp) inp.setSelectionRange(inp.value.length, inp.value.length);
+  inp.dispatchEvent(new Event("input", { bubbles: true }));
+  inp.dispatchEvent(new Event("change", { bubbles: true }));
+});
 window.visualViewport?.addEventListener("resize", depois);
 window.visualViewport?.addEventListener("scroll", depois);
 document.addEventListener("focusin", depois);

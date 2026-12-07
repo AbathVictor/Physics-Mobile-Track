@@ -213,6 +213,11 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .def-lin input.bad { border-color: var(--bad); }
 .def-ig { font-family: var(--font-mono); color: var(--ink-soft); }
 .def-lin .del { padding-left: 8px; padding-right: 8px; }
+.def-linp { grid-template-columns: 3.6em auto minmax(0, 1fr) auto auto; }
+/* o botão ± dos campos que aceitam número negativo (o teclado numérico de muitos celulares não tem o menos) */
+.btn.sinal { min-width: 38px; min-height: 34px; padding-left: 8px; padding-right: 8px; font-size: 1rem; line-height: 1; }
+.com-sinal { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.com-sinal input { flex: 1; min-width: 0; }
 .def-lin .del.arm { background: var(--bad); border-color: var(--bad); color: var(--accent-ink); }
 .def-lin2 { display: flex; gap: 8px; align-items: center; padding-left: calc(3.6em + 6px); }
 .def-un { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--ink-soft); }
