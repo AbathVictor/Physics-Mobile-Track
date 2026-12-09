@@ -630,6 +630,15 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     refazer em vários passos, exportar o vídeo com as marcas (vídeo, GIF animado ou imagens) e copiar a imagem.
   - Menos importantes no celular: World View (as trilhas sem o vídeo, em coordenadas do mundo) e Page View (notas e
     instruções por aba).
+  - **ORDEM APROVADA pelo autor em 08/12/2026** (cada fase com plano detalhado antes do código e teste do autor no
+    celular entre elas): (1) taxa de quadros verdadeira e tempo inicial; (2) desfazer e refazer; **(2½) salvar e abrir
+    `.trk`** (decisão do autor: depois da fase 2, para cada ferramenta seguinte já nascer no formato do Tracker); (3) fita
+    métrica e transferidor; (4) origem por um ponto conhecido e pontos de calibração; (5) círculo pelos pontos; (6)
+    modelos: 6a cinemático, 6b dinâmico (cartesiano e polar), 6c dois corpos; (7) vetor livre e copiar trilha; (8)
+    referencial de uma massa ou do centro de massa; (9) filtros de vídeo: 9a brilho, contraste, cinza e negativo, 9b
+    estroboscópico e fantasma; (10) câmera em movimento (origem, ângulo e escala por quadro); (11) saída: formato dos
+    números por grandeza, copiar a imagem do vídeo, exportar o vídeo com as marcas. **Fora por ora** (proposto junto
+    com a ordem): perfil de brilho, região RGB, perspectiva, distorção radial, modelo externo, World View e Page View.
 - **PLANO DOS DADOS** (decisões do autor em 05/12/2026; E1 a E3 feitas e conferidas no celular; vários gráficos ao mesmo tempo ficam para o futuro, a tela é
   pequena demais):
   - **E1, grandezas da massa pontual**: feita em 05/12/2026 (linha "Grandezas" da especificação); conferida pelo autor no
