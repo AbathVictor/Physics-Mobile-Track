@@ -91,6 +91,8 @@ def main():
     remux("vfr2.mp4", "-i", str(PASTA / "base30.mp4"), "-c", "copy", "-bsf:v", "setts=ts=round((N/30+0.008*sin(N))/TB)", "-video_track_timescale", "90000")
     # carimbo errado como o do de_money.mp4 do autor: a partir do quadro 100, 33 ms a mais, sem quadro perdido
     remux("salto_carimbo.mp4", "-i", str(PASTA / "base30.mp4"), "-c", "copy", "-bsf:v", "setts=ts=round((N/30+trunc(N/100)/30)/TB)", "-video_track_timescale", "90000")
+    # câmera lenta como a do Android: a taxa de captura (240) nos metadados mdta, com as marcas de tempo de 30 q/s
+    remux("camlenta.mp4", "-i", str(PASTA / "base30.mp4"), "-c", "copy", "-movflags", "use_metadata_tags", "-metadata", "com.android.capture.fps=240.000000")
     # rotação guardada nos metadados, como nos vídeos gravados em pé
     remux("rot90.mp4", "-display_rotation", "90", "-i", str(PASTA / "norot.mp4"), "-c", "copy")
     remux("rot270.mp4", "-display_rotation", "270", "-i", str(PASTA / "norot.mp4"), "-c", "copy")

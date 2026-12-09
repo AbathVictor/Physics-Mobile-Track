@@ -9,6 +9,7 @@ import { COM_MASSA, FAMILIAS, GRANDEZAS, cinematica, familia, nomeTracker, ponto
 import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro } from "../js/vetores.js";
 import { ErroExpressao, VARIAVEIS, calcular, compilar, conferirSalvas, erroNoNome, lerNumero, nomeNovo, preparar } from "../js/definidas.js";
 import { fmtCurto, rotulosEscala } from "../js/util.js";
+import { metadados, taxaDeCaptura } from "../js/video/metadados.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -347,6 +348,34 @@ console.log("números longos: forma curta (mais de 6 algarismos, contando as cas
     `escala: a mesma potência de 10 em todos os números (${rotulosEscala([0, 500000, 1000000, 1500000], 500000, 0).join(" ")})`);
   conferir(rotulosEscala([0, 0.5, 1, 1.5], 0.5, 1).join(" ") === "0,0 0,5 1,0 1,5" && rotulosEscala([0.000005, 0.00001], 0.000005, 6).join(" ") === "0,5·10⁻⁵ 1,0·10⁻⁵",
     "escala: números curtos ficam como estão; os pequenos também encurtam");
+}
+
+{
+  console.log("metadados do vídeo (câmera lenta)");
+  // caixas montadas à mão: tamanho, tipo e conteúdo
+  const caixa = (t, ...partes) => { const c = Buffer.concat(partes.map((p) => Buffer.from(p))); const h = Buffer.alloc(8); h.writeUInt32BE(8 + c.length); h.write(t, 4, "latin1"); return Buffer.concat([h, c]); };
+  const u32 = (...v) => { const b = Buffer.alloc(4 * v.length); v.forEach((x, i) => b.writeUInt32BE(x, 4 * i)); return b; };
+  const chave = (s) => { const n = Buffer.from(s); return Buffer.concat([u32(8 + n.length), Buffer.from("mdta"), n]); };
+  const f32 = (v) => { const b = Buffer.alloc(4); b.writeFloatBE(v); return b; };
+  const item = (k, tipo, v) => { const h = Buffer.alloc(8); h.writeUInt32BE(8 + 16 + v.length); h.writeUInt32BE(k, 4); return Buffer.concat([h, caixa("data", u32(tipo, 0), v)]); };
+  const hdlr = caixa("hdlr", u32(0, 0), Buffer.from("mdta"), u32(0, 0, 0), Buffer.from([0]));
+  const keys = caixa("keys", u32(0, 2), chave("com.android.version"), chave("com.android.capture.fps"));
+  const ilst = caixa("ilst", item(1, 1, Buffer.from("14")), item(2, 23, f32(240)));
+  const mvhd = caixa("mvhd", Buffer.alloc(100));
+  const u8 = (b) => new Uint8Array(b.buffer, b.byteOffset, b.length);
+  // como o MPEG4Writer do Android: meta sem versão, logo na moov, a taxa em ponto flutuante de 32 bits
+  const android = caixa("moov", mvhd, caixa("meta", hdlr, keys, ilst));
+  conferir(taxaDeCaptura(u8(android)) === 240 && metadados(u8(android)).get("com.android.version") === "14", "Android: meta sem versão, taxa em float32 (240)");
+  // como o ffmpeg: meta com versão e flags, dentro da udta, a taxa em texto
+  const ff = caixa("moov", mvhd, caixa("udta", caixa("meta", u32(0), hdlr, caixa("keys", u32(0, 1), chave("com.android.capture.fps")), caixa("ilst", item(1, 1, Buffer.from("120.000000"))))));
+  conferir(taxaDeCaptura(u8(ff)) === 120, "ffmpeg: meta com versão, na udta, taxa em texto (120)");
+  // bytes que começam no meio de outro buffer (byteOffset ≠ 0), como os lidos do arquivo
+  const meio = Buffer.concat([Buffer.alloc(13), android]);
+  conferir(taxaDeCaptura(new Uint8Array(meio.buffer, meio.byteOffset + 13, android.length)) === 240, "bytes com deslocamento: lidos do lugar certo");
+  conferir(taxaDeCaptura(u8(caixa("moov", mvhd))) === 0, "sem metadados: 0");
+  conferir(taxaDeCaptura(u8(android.subarray(0, android.length - 7))) === 0 && taxaDeCaptura(new Uint8Array([0, 0, 0, 1, 109, 111])) === 0, "truncado ou estranho: 0, sem erro");
+  const neg = caixa("moov", caixa("meta", hdlr, caixa("keys", u32(0, 1), chave("com.android.capture.fps")), caixa("ilst", item(1, 23, f32(-5)))));
+  conferir(taxaDeCaptura(u8(neg)) === 0, "taxa negativa: ignorada");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

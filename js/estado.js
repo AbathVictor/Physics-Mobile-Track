@@ -47,6 +47,10 @@ export const S = {
   // grandezas definidas pelo usuário (definidas.js; etapa E4, 06/12/2026; vai no salvamento): funções (nome, expressão
   // e unidade, um texto livre) e parâmetros (nome e valor), os mesmos para todos os objetos do vídeo
   defs: { funcs: [], params: [] },
+  // tempo da análise (fase 1 de 08/12/2026, como o Clip Settings do Tracker; vai no salvamento): fps, a taxa de gravação
+  // informada pelo usuário (0: o tempo do arquivo); t0, o tempo no quadro q0 (null: o padrão, t = 0 no quadro de
+  // início). capFps é a taxa de captura que o Android grava no arquivo (câmera lenta; 0 se não houver)
+  tempo: { fps: 0, t0: null, q0: 0 }, capFps: 0,
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,

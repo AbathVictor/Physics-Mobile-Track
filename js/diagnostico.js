@@ -23,6 +23,8 @@ export function diagPairs() {
     ["formato", vt ? `${friendlyCodec(vt.codec)} · ${vt.codec}` : "—"],
     ["resolução", vt ? `${S.dispW} × ${S.dispH} px${S.rot ? ` · rotação ${S.rot}°` : ""}` : "—"],
     ["quadros", vt ? `${S.frames.length} · ${fmt(T.fps, 2)} quadros/s · ${T.variable ? "taxa variável" : "taxa constante"}` : "—"],
+    // taxa de captura que o Android grava no arquivo (câmera lenta), e a taxa de gravação informada pelo usuário
+    ["gravação", !vt ? "—" : (S.capFps > 0 ? `${fmt(S.capFps, 2)} quadros/s no arquivo (câmera do Android)` : "o arquivo não informa") + (S.tempo.fps > 0 ? ` · em uso: ${fmt(S.tempo.fps, 2)} quadros/s` : "")],
     ["Δt mín · máx", vt ? `${fmt(T.minDt * 1000, 3)} · ${fmt(T.maxDt * 1000, 3)} ms` : "—"],
     ["hardware", S.hw == null ? "—" : S.hw ? "sim" : "não (software)"],
     ["tempo por grupo", Number.isFinite(avg(S.gopMs)) ? fmt(avg(S.gopMs), 0) + " ms" : "—"],

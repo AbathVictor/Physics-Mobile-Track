@@ -147,6 +147,30 @@ function renderSoma() {
  */
 const sigDec = (v) => Math.max(0, Math.min(8, 2 - Math.floor(Math.log10(Math.abs(v)))));
 /**
+ * Uma taxa em quadros por segundo, curta: até 3 casas, sem zeros à direita (240, 29,97).
+ * @param {number} v A taxa.
+ * @returns {string} O texto.
+ */
+export const fmtTaxa = (v) => String(+v.toFixed(3)).replace(".", ",");
+/**
+ * Bloco do tempo no passo Vídeo: os campos da taxa de gravação e do tempo inicial (menos o que está em edição ou
+ * com texto inválido), o aviso de câmera lenta e o botão de voltar ao tempo do arquivo.
+ */
+function renderTempo() {
+  const T = S.tempo, fps = $("fpsIn"), t0 = $("t0In");
+  fps.placeholder = `arquivo: ${fmtTaxa(S.timing.fps)}`;
+  if (document.activeElement !== fps && !fps.classList.contains("bad")) fps.value = T.fps > 0 ? fmtTaxa(T.fps) : "";
+  if (document.activeElement !== t0 && !t0.classList.contains("bad")) t0.value = T.t0 === null ? "" : String(+tempo(S.start).toFixed(9)).replace(".", ",");
+  $("tempoArq").disabled = T.fps === 0 && T.t0 === null;
+  // câmera lenta: a taxa de captura do arquivo bem acima da taxa das marcas de tempo, e ainda não em uso
+  const lenta = S.capFps > 1.5 * S.timing.fps && Math.abs(T.fps - S.capFps) > 1e-6 * S.capFps;
+  $("camLenta").hidden = !lenta;
+  if (lenta) {
+    $("camLentaTxt").textContent = `Este vídeo parece gravado em câmera lenta a ${fmtTaxa(S.capFps)} quadros/s e salvo para tocar a ${fmtTaxa(S.timing.fps)}.`;
+    $("camLentaUsar").textContent = `Usar ${fmtTaxa(S.capFps)} quadros/s`;
+  }
+}
+/**
  * Atualiza os painéis dos passos a partir do estado: intervalo (com o tempo por quadro), escala, eixos, objetos e
  * massas, marcação, rastreamento, gráfico e formato da tabela; por fim os dados (renderData).
  */
@@ -157,11 +181,13 @@ export function renderPanels() {
   kv($("kvInt"), [
     ["início", `quadro ${S.start} · ${fmt(f0.t, 3)} s do vídeo`],
     ["fim", `quadro ${S.end} · ${fmt(f1.t, 3)} s do vídeo`],
-    ["duração", `${fmt(f1.t - f0.t, 3)} s · ${S.end - S.start + 1} quadros`],
+    // a duração da análise (com a taxa de gravação, a do evento gravado, não a do arquivo)
+    ["duração", `${fmt((S.end - S.start) * dtMedio(), 3)} s · ${S.end - S.start + 1} quadros`],
     // como no Tracker: o mesmo Δt para todos os quadros do intervalo (analise.js)
-    ["tempo por quadro", `${fmt(dtMedio() * 1000, 3)} ms (média do intervalo, como no Tracker)`],
+    ["tempo por quadro", S.tempo.fps > 0 ? `${fmt(dtMedio() * 1000, 3)} ms (taxa de gravação informada)` : `${fmt(dtMedio() * 1000, 3)} ms (média do intervalo, como no Tracker)`],
   ]);
-  $("stInt").textContent = S.start === 0 && S.end === S.frames.length - 1 ? "vídeo inteiro" : "definido";
+  $("stInt").textContent = (S.start === 0 && S.end === S.frames.length - 1 ? "vídeo inteiro" : "definido") + (S.tempo.fps > 0 ? ` · ${fmtTaxa(S.tempo.fps)} quadros/s` : "");
+  renderTempo();
   // escala
   if (document.activeElement !== $("scaleLen")) $("scaleLen").value = S.scale.len;
   $("scaleUnit").value = S.scale.unit;

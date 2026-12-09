@@ -105,6 +105,13 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
 - License files: AGPL-3.0-or-later for the code, CC BY-SA 4.0 for the documentation, and a NOTICE for third-party
   components; an SPDX license line in every source file; citation metadata (CITATION.cff).
 
+- Recording frame rate and start time, as in Tracker's Clip Settings: in the *Vídeo* step, the user can give the
+  frame rate the video was recorded at (slow motion: phones often record at 120 or 240 frames/s and save the file
+  to play at 30). Every frame then gets Δt = 1/rate, and time, velocity and acceleration follow; playback does not
+  change. The time at the start frame can be set too (0 by default). When an Android video records its capture rate
+  in the file's metadata and it is well above the file's rate, a notice offers to use it. The CSV format does not
+  change.
+
 ### Changed
 
 - The app moved from the `Tracker-mobile/` folder of

@@ -12,6 +12,7 @@ import { show } from "../navegacao.js";
 import { renderPanels, resetVideo, setControls, setSrc } from "../paineis.js";
 import { $, esc, fmt, fmtBytes } from "../util.js";
 import { lerBytes } from "./leitor.js";
+import { taxaDeCaptura } from "./metadados.js";
 
 /**
  * Lista as caixas de primeiro nível do arquivo (tipo, início e tamanho), lendo o cabeçalho de cada uma pelo leitor
@@ -91,6 +92,7 @@ export async function openFile(file, isSample) {
     const joined = new Uint8Array(head.length + moovBytes.length);
     joined.set(head, 0); joined.set(moovBytes, head.length);
     const ab = joined.buffer;
+    S.capFps = taxaDeCaptura(moovBytes);
     const mp4 = MP4Box.createFile(false);
     let info = null, perr = null;
     mp4.onReady = (i) => { info = i; };

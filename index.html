@@ -113,7 +113,15 @@
         <button class="btn small" id="setEnd" type="button">Fim no quadro atual</button>
         <button class="btn ghost small" id="allRange" type="button">Vídeo inteiro</button>
       </div>
-      <p class="note">O tempo t = 0 fica no quadro de início. Use o play para achar o instante em que a massa é solta e marque ali o início.</p>
+      <p class="note">Por padrão, t = 0 no quadro de início. Use o play para achar o instante em que a massa é solta e marque ali o início.</p>
+      <p class="status" id="camLenta" hidden><span id="camLentaTxt"></span> <button class="btn small" id="camLentaUsar" type="button"></button></p>
+      <div class="grid2">
+        <div class="field"><label for="fpsIn">Taxa de gravação (quadros/s)</label><input class="num" id="fpsIn" inputmode="decimal" enterkeyhint="done" autocomplete="off"></div>
+        <div class="field"><label for="t0In">Tempo no quadro de início (s)</label><span class="com-sinal"><input class="num" id="t0In" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0"><button type="button" class="btn ghost small sinal" data-sinal aria-label="Trocar o sinal do tempo inicial">±</button></span></div>
+      </div>
+      <p class="status" id="tempoMsg"></p>
+      <div class="row"><button class="btn ghost small" id="tempoArq" type="button">Usar o tempo do arquivo</button></div>
+      <p class="note">Câmera lenta: muitos celulares gravam a 120 ou 240 quadros/s e salvam o vídeo para tocar a 30. Informe a taxa da gravação para o tempo, a velocidade e a aceleração saírem certos. Vazio, vale o tempo do arquivo. O play não muda.</p>
     </section>
 
     <section class="block" data-etapa="escala" data-ajuda>

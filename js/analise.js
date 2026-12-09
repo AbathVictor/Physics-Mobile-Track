@@ -36,6 +36,7 @@ export function restoreOrDefaults() {
   S.comparar = new Set(); S.colunas = ["x", "y"]; S.expFora = new Set(); S.expGr = ["x", "y"];
   S.gf = { ys: [], x: "", objs: null, modo: "empilhados" };
   S.defs = { funcs: [], params: [] };
+  S.tempo = { fps: 0, t0: null, q0: 0 };
   const saved = LS.get(cfgKey());
   $("restoreLine").hidden = true;
   if (saved && (saved.v === 1 || saved.v === 2)) {
@@ -70,6 +71,8 @@ export function restoreOrDefaults() {
     if (saved.trR > 0) S.trR = saved.trR;
     if (typeof saved.trAuto === "boolean") S.trAuto = saved.trAuto;
     if ([0.55, 0.7, 0.85].includes(saved.trThr)) S.trThr = saved.trThr;
+    // taxa de gravação e tempo inicial (campo opcional, desde 08/12/2026)
+    if (saved.tempo && typeof saved.tempo === "object") S.tempo = conferirTempo(saved.tempo, N);
     // grandezas definidas pelo usuário (campo opcional, desde 06/12/2026): antes das escolhas que podem usá-las
     if (saved.defs) S.defs = conferirSalvas(saved.defs);
     atualizarDefinidas(S.defs);
@@ -100,6 +103,17 @@ export function restoreOrDefaults() {
   }
 }
 /**
+ * Confere o tempo salvo (taxa de gravação e tempo inicial): o que não vale volta ao padrão.
+ * @param {{fps: *, t0: *, q0: *}} t O que veio do salvamento.
+ * @param {number} N Número de quadros do vídeo.
+ * @returns {{fps: number, t0: number|null, q0: number}} O tempo conferido.
+ */
+export function conferirTempo(t, N) {
+  const fps = Number.isFinite(t.fps) && t.fps > 0 && t.fps < 1e7 ? t.fps : 0;
+  const t0 = Number.isFinite(t.t0) ? t.t0 : null;
+  return { fps, t0, q0: t0 === null ? 0 : clampI(t.q0, 0, N - 1) };
+}
+/**
  * Arredonda e limita um índice ao intervalo [a, b]; um valor que não é número vira a.
  * @param {number} v Valor.
  * @param {number} a Mínimo.
@@ -122,7 +136,7 @@ let saveTimer = null;
 function writeNow() {
   saveTimer = null;
   if (!S.frames.length) return;
-  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
+  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
 }
 /**
  * Registra uma alteração: aumenta S.ver (avisa que o centro de massa precisa ser recalculado) e salva 0,3 s depois
@@ -190,8 +204,9 @@ export const axisHandle = () => ({ x: S.axes.o.x + handleLen() * Math.cos(S.axes
  */
 export const inInterval = (i) => i >= S.start && i <= S.end;
 /**
- * Δt usado para todos os quadros na análise, como no Tracker (decisão do autor, 21/11/2026): a média do
- * intervalo de análise (tempo do arquivo no quadro de fim − no de início, ÷ número de passos).
+ * Δt usado para todos os quadros na análise, como no Tracker (decisão do autor, 21/11/2026): com a taxa de gravação
+ * informada pelo usuário (câmera lenta; fase 1 de 08/12/2026), 1/taxa; sem ela, a média do intervalo de análise
+ * (tempo do arquivo no quadro de fim − no de início, ÷ número de passos).
  *
  * Conferido com o Tracker de computador: no de_money.mp4 ele dá 33,38338 ms = 22,2333 s ÷ 666, a média do intervalo
  * analisado (a do vídeo inteiro seria 33,3505 ms). Um carimbo errado no arquivo (o de_money.mp4 tem um intervalo de
@@ -200,16 +215,19 @@ export const inInterval = (i) => i >= S.start && i <= S.end;
  * @returns {number} Δt em segundos (com início igual ao fim, o intervalo mediano do vídeo).
  */
 export function dtMedio() {
+  if (S.tempo.fps > 0) return 1 / S.tempo.fps;
   const F = S.frames, a = S.start, b = S.end;
   if (F[a] && F[b] && b > a && F[b].t > F[a].t) return (F[b].t - F[a].t) / (b - a);
   return S.timing && S.timing.med > 0 ? S.timing.med : 1 / 30;
 }
 /**
- * Tempo do quadro i na análise, como no Tracker: (i − início) × Δt médio, com t = 0 no quadro de início.
+ * Tempo do quadro i na análise, como no Tracker: por padrão, (i − início) × Δt, com t = 0 no quadro de início; com o
+ * tempo inicial do usuário, t0 + (i − q0) × Δt, onde q0 é o quadro de início quando ele deu t0 (mudar o início depois
+ * não muda o tempo de nenhum quadro, como no Tracker, que desloca o tempo inicial junto).
  * @param {number} i Índice do quadro.
  * @returns {number} Tempo em segundos.
  */
-export const tempo = (i) => (i - S.start) * dtMedio();
+export const tempo = (i) => S.tempo.t0 === null ? (i - S.start) * dtMedio() : S.tempo.t0 + (i - S.tempo.q0) * dtMedio();
 /**
  * Quadros com ponto do objeto ativo, em ordem.
  * @returns {number[]} Índices dos quadros.
