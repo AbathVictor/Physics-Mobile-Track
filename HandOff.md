@@ -67,8 +67,9 @@ Decidido pelo autor em 22/11/2026, ao tornar o aplicativo público (antes, era s
   Toda mudança notável entra no `CHANGELOG.md` (seção Unreleased).
 - **Zenodo e DOI** (decisão do autor em 09/12/2026, antes era só na v1.0): primeira release **v0.1.0**, com DOI, como
   registro datado de autoria. O `.zenodo.json` manda no Zenodo (ele ignora o `CITATION.cff` quando os dois existem):
-  mudou um, mude o outro. Depois da release, trocar o XXXXXXX do selo no README e o `doi` no `CITATION.cff` pelo DOI
-  conceitual (o de todas as versões).
+  mudou um, mude o outro. v0.1.0 publicada em 09/12/2026: DOI da versão 10.5281/zenodo.25021218, DOI conceitual (todas
+  as versões, no selo do README e no `doi` do `CITATION.cff`) 10.5281/zenodo.25021217. A cada release: `version`,
+  `date-released` e o DOI da versão no `CITATION.cff`, e a seção nova no CHANGELOG.
 - **Fora por ora**: manual, CONTRIBUTING e código de conduta. Divulgação só para usuários próximos e colegas,
   sem artigo.
 
