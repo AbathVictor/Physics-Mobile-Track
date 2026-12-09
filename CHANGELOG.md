@@ -6,8 +6,12 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 
 ## [Unreleased]
 
-There are no releases yet. Version 0.1.0 will be the first one, archived on Zenodo with a DOI as a dated record of
-authorship; version 1.0.0 will follow once the app is stable for classroom use.
+## [0.1.0] - 2026-12-09
+
+First release, archived on Zenodo with a DOI as a dated record of authorship
+([10.5281/zenodo.25021218](https://doi.org/10.5281/zenodo.25021218); all versions:
+[10.5281/zenodo.25021217](https://doi.org/10.5281/zenodo.25021217)). Version 1.0.0 will follow once the app is stable for
+classroom use.
 
 ### Added
 
@@ -165,3 +169,6 @@ authorship; version 1.0.0 will follow once the app is stable for classroom use.
 - In the CSV with several objects, centers of mass left out of the export no longer get a header line.
 - Deleting the active mass now applies the same rules as choosing an object (*Marcar a massa* and the crosshair).
 - With no masses left, step 5 says "nenhuma massa" instead of "informada".
+
+[Unreleased]: https://github.com/AbathVictor/Physics-Mobile-Track/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/AbathVictor/Physics-Mobile-Track/releases/tag/v0.1.0
