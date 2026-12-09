@@ -663,8 +663,8 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
       nomes desconhecidos. Diferenças conscientes: 2^−1 = 0,5 (o Tracker dá −2, erro do leitor); divisão por zero não
       dá resultado (o Tracker divide por 1e−128); (x>1)&(y>2) não precisa de parênteses. Sem tela nova ainda.
     - **E4b, a tela**: feita em 06/12/2026 (linha "Grandezas definidas" da especificação; teste `tests/test_definidas.py`).
-      A etapa Massas passou a se chamar **Definir** (sugestão aceita pelo autor). **Falta o teste do autor no celular**
-      (em especial: com o teclado aberto, deitado, o campo do + parâmetro e a expressão com a fileira de botões numa linha ficam acima do teclado; o teste simula o teclado encolhendo a área visível, mas a altura do teclado de verdade só se vê no celular).
+      A etapa Massas passou a se chamar **Definir** (sugestão aceita pelo autor). **Conferida pelo autor no celular em
+      08/12/2026**: o teclado deitado com o + parâmetro e a fileira de botões numa linha, e o botão ± (o teclado fica aberto).
 - **Lembrete, não é tarefa** (23/11/2026, a pedido do autor: algo a explorar só se o caso voltar a aparecer, para lembrar
   que não é inédito). **Vídeo HEVC 1080p da câmera, lento no Android.** O autor mandou dois diagnósticos do mesmo
   pêndulo (855 quadros, 29,97 q/s), mas cada aparelho abriu uma versão diferente:
