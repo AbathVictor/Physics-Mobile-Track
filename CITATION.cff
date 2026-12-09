@@ -12,9 +12,15 @@ abstract: >-
 authors:
   - given-names: "Victor Abath"
     family-names: "Silva"
+    orcid: "https://orcid.org/0000-0001-9818-0748"
 repository-code: "https://github.com/AbathVictor/Physics-Mobile-Track"
 url: "https://abathvictor.github.io/Physics-Mobile-Track/"
 license: AGPL-3.0-or-later
+version: "0.1.0"
+# At each release, set the date of the GitHub release (YYYY-MM-DD):
+# date-released: "2026-12-XX"
+# After the first Zenodo release, add the concept DOI (it covers all versions):
+# doi: "10.5281/zenodo.XXXXXXX"
 keywords:
   - physics education
   - video analysis

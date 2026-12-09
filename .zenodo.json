@@ -1,0 +1,30 @@
+{
+  "upload_type": "software",
+  "title": "Videoanálise Móvel: mobile video analysis for physics labs",
+  "creators": [
+    {
+      "name": "Silva, Victor Abath",
+      "orcid": "0000-0001-9818-0748"
+    }
+  ],
+  "description": "<p>Videoanálise Móvel is a web application (progressive web app) for frame-by-frame video analysis on Android phones, for introductory physics labs. Users record an experiment (a mass-spring system, a pendulum) with the phone's camera, calibrate the scale and the axes, mark the position of each object by hand or with automatic tracking, and export t, x, y and derived quantities as CSV in the format of Tracker. Everything runs in the browser, and the video never leaves the device. The interface is in Brazilian Portuguese.</p><p>Web app: <a href=\"https://abathvictor.github.io/Physics-Mobile-Track/\">https://abathvictor.github.io/Physics-Mobile-Track/</a></p>",
+  "notes": "AI-assisted development: the code was written with the assistance of Claude Code (Anthropic). The concept, the physical modeling, the equations, the decisions and the validation are the author's, who directs the development. Inspired by Tracker (https://physlets.org/tracker/), by Douglas Brown, Wolfgang Christian and Robert M. Hanson (Open Source Physics); this is an independent implementation, not affiliated with or endorsed by the Tracker or Open Source Physics projects. Code: AGPL-3.0-or-later. Documentation: CC BY-SA 4.0. Third-party components (mp4box.js, IBM Plex) keep their own licenses, listed in NOTICE.",
+  "access_right": "open",
+  "license": "agpl-3.0-or-later",
+  "keywords": [
+    "physics education",
+    "video analysis",
+    "motion tracking",
+    "kinematics",
+    "experimental physics",
+    "mobile learning",
+    "progressive web app"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/AbathVictor/Physics-Mobile-Track",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}

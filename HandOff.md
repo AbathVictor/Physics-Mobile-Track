@@ -60,13 +60,16 @@ Decidido pelo autor em 22/11/2026, ao tornar o aplicativo público (antes, era s
   Plex (OFL, `fonts/OFL.txt`). Um componente de terceiros novo entra no `NOTICE`, com o aviso de licença junto do
   arquivo, e na tela Sobre.
 - **Autoria**: Victor Abath da Silva, único autor e titular, sem afiliação institucional (as cores da UFRRJ, quando
-  vierem, são homenagem, não vínculo). Citação "Silva, V. A." (`CITATION.cff`; falta o ORCID). O Claude não entra
+  vierem, são homenagem, não vínculo). Citação "Silva, V. A." (`CITATION.cff` e `.zenodo.json`; ORCID 0000-0001-9818-0748). O Claude não entra
   nos metadados; o README tem a seção "AI-assisted development": concepção, modelagem física, equações, decisões e
   validação são do autor, que dirige o desenvolvimento.
 - **Idiomas**: README, CHANGELOG, NOTICE e CITATION em inglês; interface, comentários e este HandOff em português.
   Toda mudança notável entra no `CHANGELOG.md` (seção Unreleased).
-- **Zenodo e DOI**: só na v1.0, sem releases antes; a integração com o Zenodo é ativada logo antes da v1.0.
-- **Fora por ora**: manual, `.zenodo.json`, CONTRIBUTING e código de conduta. Divulgação só para usuários próximos e colegas,
+- **Zenodo e DOI** (decisão do autor em 09/12/2026, antes era só na v1.0): primeira release **v0.1.0**, com DOI, como
+  registro datado de autoria. O `.zenodo.json` manda no Zenodo (ele ignora o `CITATION.cff` quando os dois existem):
+  mudou um, mude o outro. Depois da release, trocar o XXXXXXX do selo no README e o `doi` no `CITATION.cff` pelo DOI
+  conceitual (o de todas as versões).
+- **Fora por ora**: manual, CONTRIBUTING e código de conduta. Divulgação só para usuários próximos e colegas,
   sem artigo.
 
 ## Especificação decidida (não mude sem combinar)
@@ -164,6 +167,7 @@ vendor/mp4box.LICENSE.txt  aviso da licença do mp4box.js, junto do arquivo (a t
 LICENSE, LICENSE-docs.md   AGPL-3.0-or-later (código) e CC BY-SA 4.0 (documentação)
 NOTICE                     componentes de terceiros (mp4box.js, IBM Plex) e o crédito ao Tracker
 README.md, CHANGELOG.md    em inglês, para o público; CITATION.cff: metadados de citação
+.zenodo.json               metadados do Zenodo (DOI de cada release; tem precedência sobre o CITATION.cff)
 js/main.js                 entrada: importa todos os módulos (vários só registram eventos), registra o sw.js e inicia
 js/util.js                 $, fmt, parseNum, LS, toast, clampF, dist (sem estado)
 js/estado.js               estado S, exposto em globalThis.__va (os testes dependem disso; não remova); orçamento de memória
