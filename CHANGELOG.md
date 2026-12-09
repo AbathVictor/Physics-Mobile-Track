@@ -111,6 +111,10 @@ There are no releases yet. Version 1.0.0 will be the first one, archived on Zeno
   change. The time at the start frame can be set too (0 by default). When an Android video records its capture rate
   in the file's metadata and it is well above the file's rate, a notice offers to use it. The CSV format does not
   change.
+- Undo and redo (↶ ↷ in the frame bar, up to 50 steps): points (a whole automatic tracking run is one step),
+  masses and centers of mass, scale, axes, interval and step, recording rate and start time, and user-defined
+  quantities. Typing in a field is one step. Display choices (graph, table, export, trail, vectors) are not undone.
+  Undoing a single point goes to its frame. The history starts over when another video is opened.
 
 ### Changed
 

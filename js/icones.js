@@ -45,6 +45,9 @@ export const IC = {
   dados: svg('<path d="M4 20V4M4 20h16"/><path d="M7 15l4-5 3 3 5-7"/>'),
   // duas curvas no mesmo gráfico (comparar objetos, ao lado de y(t)/x(t))
   comparar: svg('<path d="M3 16c3-8 6-8 9 0s6 8 9 0"/><path d="M3 9c3 4 6 4 9 0s6-4 9 0" stroke-dasharray="2 3"/>'),
+  // desfazer e refazer (barra de quadros, deitado): seta curva para trás e para a frente
+  desfazer: svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  refazer: svg('<path d="M15 14l5-5-5-5"/><path d="M20 9H9a5 5 0 0 0 0 10h3"/>'),
   play: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M5 3l12 7-12 7z"/></svg>',
   pausa: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg>',
   inicio: '<svg viewBox="0 0 20 20" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><path d="M3 3h3v14H3zM17 3L7 10l10 7z"/></svg>',

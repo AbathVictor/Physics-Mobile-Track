@@ -26,7 +26,7 @@ export const registrarJunto = (fn) => { juntos.push(fn); };
  * @param {Element|null} el O elemento.
  * @returns {boolean} Se abre o teclado.
  */
-const editavel = (el) => !!el?.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]):not([type=color]), textarea, [contenteditable=true]");
+export const editavel = (el) => !!el?.matches?.("input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]):not([type=color]), textarea, [contenteditable=true]");
 /**
  * O primeiro ancestral que rola na vertical.
  * @param {HTMLElement} el O elemento.

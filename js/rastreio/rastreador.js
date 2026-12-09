@@ -21,6 +21,7 @@ import { show, stopPlay } from "../navegacao.js";
 import { renderPanels, updateReadout } from "../paineis.js";
 import { cropRGBA, evolve, nccSearch, subpixel, templateFrom } from "./modelo.js";
 import { predictNext } from "./previsao.js";
+import { atualizarBotoes } from "../historico.js";
 import { $, clampF, fmt } from "../util.js";
 import { copyFrame, lerAmostra, pump, putCache } from "../video/decodificador.js";
 
@@ -184,6 +185,7 @@ function setTrackUI(on) {
   $("bTrack").hidden = on; $("bTrackStop").hidden = !on;
   ["bMark", "bDel"].forEach((id) => { $(id).disabled = on || $(id).disabled; });
   if (!on) updateReadout();
+  atualizarBotoes();
 }
 /**
  * Mostra a mensagem do rastreamento abaixo dos controles (vazia esconde).

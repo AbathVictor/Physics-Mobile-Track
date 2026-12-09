@@ -8,6 +8,7 @@
 import { restoreOrDefaults } from "../analise.js";
 import { layout, resetView } from "../desenho.js";
 import { BAIXA, S, support } from "../estado.js";
+import { iniciarHistorico } from "../historico.js";
 import { show } from "../navegacao.js";
 import { renderPanels, resetVideo, setControls, setSrc } from "../paineis.js";
 import { $, esc, fmt, fmtBytes } from "../util.js";
@@ -76,7 +77,7 @@ export const friendlyCodec = (c) => /^(avc1|avc3)/.test(c) ? "H.264" : /^(hvc1|h
  */
 export async function openFile(file, isSample) {
   const gen = ++S.gen;
-  resetVideo();
+  resetVideo(); iniciarHistorico();
   S.file = file; S.isSample = isSample;
   setSrc(isSample ? "Vídeo de exemplo (sintético): massa oscilando presa a um fio, com régua de 30 cm à esquerda." : `Abrindo ${file.name}…`);
   try {
@@ -130,6 +131,7 @@ export async function openFile(file, isSample) {
     if (!isSample) setSrc(`${file.name} · ${fmtBytes(file.size)} · ${S.frames.length} quadros · ${fmt(S.timing.fps, 2)} quadros/s`);
     layout(); renderPanels();
     await show(S.start);
+    if (gen === S.gen) iniciarHistorico();
   } catch (e) {
     if (gen !== S.gen) return;
     setSrc(e.message || String(e), true);

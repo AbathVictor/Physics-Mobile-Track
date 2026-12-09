@@ -126,6 +126,13 @@ export const clampI = (v, a, b) => Math.max(a, Math.min(b, Number.isFinite(v) ? 
  * @returns {string} A chave.
  */
 function cfgKey() { return "videoanalise:" + (S.isSample ? "exemplo" : S.file.name + ":" + S.file.size) + ":" + S.frames.length; }
+// quem quer saber de cada alteração (historico.js: um passo do desfazer quando os dados mudam)
+const aoSalvar = [];
+/**
+ * Registra uma função chamada a cada persist(), logo depois da alteração.
+ * @param {function(): void} fn A função.
+ */
+export const aoPersistir = (fn) => { aoSalvar.push(fn); };
 // salva 0,3 s depois da última mudança; se a aba for escondida ou fechada antes disso (no Android, ao trocar de
 // aplicativo), salva na hora para não perder a última marcação
 let saveTimer = null;
@@ -144,6 +151,7 @@ function writeNow() {
  */
 export function persist() {
   S.ver++;
+  for (const fn of aoSalvar) fn();
   clearTimeout(saveTimer);
   saveTimer = setTimeout(writeNow, 300);
 }
