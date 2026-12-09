@@ -5,7 +5,7 @@
 **Mobile video analysis for physics labs.** Videoanálise Móvel is a web application for frame-by-frame video
 analysis on an Android phone. Users record an experiment (a mass-spring system, a pendulum) with the phone's
 camera, calibrate the scale and the axes, mark the position of each object by hand or with automatic tracking, and
-export t, x, y for analysis in a spreadsheet.
+export physics quantitites (position, velocity, acceleration etc) for analysis in a spreadsheet.
 
 **Open it:** [abathvictor.github.io/Physics-Mobile-Track](https://abathvictor.github.io/Physics-Mobile-Track/)
 (Android, Chrome). The interface is in Brazilian Portuguese.
@@ -21,7 +21,7 @@ Source Physics, adapted to a phone screen, so that each user can work on their o
   that evolves slowly while anchored to the original one, and position prediction by constant acceleration or
   velocity.
 - **Several objects:** up to 10 masses in the same video, plus centers of mass made of the masses the user
-  chooses. Without a scale, positions are in pixels (1 px = 1 arbitrary unit, as in Tracker).
+  chooses. Without a scale, positions are in pixels (1 px = 1 arbitrary unit).
 - **Graph and table:** y(t) or x(t) and a t, x, y table for the active object, kept in sync with playback and with
   the frame bar.
 - **Export:** copy the table, or export CSV in Tracker's format (one or several tracks), as Excel and Google Sheets
