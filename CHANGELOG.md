@@ -6,7 +6,13 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 
 ## [Unreleased]
 
-There are no releases yet. Version 1.0.0 will be the first one, archived on Zenodo with a DOI.
+There are no releases yet. Version 0.1.0 will be the first one, archived on Zenodo with a DOI as a dated record of
+authorship; version 1.0.0 will follow once the app is stable for classroom use.
+
+### Added
+
+- Zenodo metadata (`.zenodo.json`) and the author's ORCID in `CITATION.cff`, for the first release (0.1.0) and its
+  DOI; DOI badge (placeholder until the release) in the README.
 
 ### Added (development until November 2026)
 

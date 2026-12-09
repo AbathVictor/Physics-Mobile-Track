@@ -1,5 +1,8 @@
 # Videoanálise Móvel
 
+<!-- After the first Zenodo release, replace XXXXXXX (twice) with the concept record number (DOI for all versions). -->
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.XXXXXXX.svg)](https://doi.org/10.5281/zenodo.XXXXXXX)
+
 **Mobile video analysis for physics labs.** Videoanálise Móvel is a web application for frame-by-frame video
 analysis on an Android phone. Users record an experiment (a mass-spring system, a pendulum) with the phone's
 camera, calibrate the scale and the axes, mark the position of each object by hand or with automatic tracking, and
@@ -103,7 +106,9 @@ fonts) are listed in [NOTICE](NOTICE) with their licenses.
 
 ## Citation
 
-Citation metadata is in [CITATION.cff](CITATION.cff) (GitHub shows it under "Cite this repository"). A DOI will be
-issued through Zenodo with version 1.0, the first release. Changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+Citation metadata is in [CITATION.cff](CITATION.cff) (GitHub shows it under "Cite this repository"). Each release is
+archived on [Zenodo](https://zenodo.org/) with a DOI, from version 0.1.0 on (metadata in [.zenodo.json](.zenodo.json)).
+The DOI in the badge above covers all versions and always resolves to the latest one. Changes are recorded in
+[CHANGELOG.md](CHANGELOG.md).
 
 Copyright © 2026 Victor Abath da Silva.
