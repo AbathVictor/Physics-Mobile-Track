@@ -376,7 +376,7 @@ async def main():
             await pg.click(f"#etapas [data-etapa={et}]")
             st = await pg.evaluate("[__va.mode, __va.etapa, document.getElementById('pais').dataset.aba, document.querySelector('#etapas [aria-pressed=true]').dataset.etapa]")
             vis = await pg.evaluate("[...document.querySelectorAll('#pParam > .block')].filter((b) => getComputedStyle(b).display !== 'none').map((b) => b.dataset.etapa)")
-            esperado = ["intervalo", "intervalo"] if et == "intervalo" else [et if et != "marcar" else "marcar"]
+            esperado = ["intervalo", "intervalo"] if et == "intervalo" else ["escala", "escala"] if et == "escala" else [et]
             R.conferir(st == [modo, et, aba, et] and (aba != "param" or vis == esperado), f"{et}: ferramenta {modo}, aba {aba}, Parâmetros só com o passo dela ({st}, {vis})")
         R.conferir(await pg.evaluate("document.getElementById('blocoInt').contains(document.getElementById('introw'))"), "Reproduzir do início ao fim e Repetir no Parâmetros do Intervalo")
         await pg.click("#etapas [data-etapa=escala]")
@@ -562,7 +562,7 @@ async def main():
           document.querySelector('header.top').contains(document.getElementById('menuBtn')),
           document.getElementById('blocoDados') === null, document.querySelector('section[data-etapa=dados]').contains(document.getElementById('plotBox')),
           document.getElementById('pais').hidden]""")
-        R.conferir(lugar[0] and lugar[1] == "intervalo,intervalo,escala,eixos,massas,marcar,dados,nenhuma" and lugar[2] and lugar[4] and lugar[5],
+        R.conferir(lugar[0] and lugar[1] == "intervalo,intervalo,escala,escala,eixos,massas,marcar,dados,nenhuma" and lugar[2] and lugar[4] and lugar[5],
                    f"em pé: cada elemento volta ao lugar de origem ({lugar})")
         R.conferir(await pg.evaluate("document.querySelector('.modes [aria-pressed=true]').dataset.mode") == "marcar", "em pé, a ferramenta Marcar continua escolhida")
         R.conferir(await pg.evaluate("(() => { const o = document.getElementById('objs'); return document.querySelector('main').contains(o) && o.getBoundingClientRect().height > 0 && !!o.querySelector('[data-obj=\"11\"]'); })()"),
@@ -693,7 +693,7 @@ async def main():
         await pg.click("[data-item=ajuda]")
         await pg.wait_for_timeout(200)
         sec = await pg.evaluate("[...document.querySelectorAll('.ajuda h3')].map((h) => h.textContent)")
-        R.conferir(sec[:7] == ["Vídeo", "Intervalo de análise", "Escala", "Eixos", "Definir", "Marcação", "Dados"],
+        R.conferir(sec[:8] == ["Vídeo", "Intervalo de análise", "Escala", "Fita métrica e transferidor", "Eixos", "Definir", "Marcação", "Dados"],
                    f"deitado, a Ajuda da gaveta ≡ mostra as instruções de cada passo ({sec})")
         await pg.go_back()
         await pg.go_back()

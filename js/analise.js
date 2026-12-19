@@ -37,6 +37,7 @@ export function restoreOrDefaults() {
   S.gf = { ys: [], x: "", objs: null, modo: "empilhados" };
   S.defs = { funcs: [], params: [] };
   S.tempo = { fps: 0, t0: null, q0: 0 };
+  S.medidas = medidasIniciais();
   const saved = LS.get(cfgKey());
   $("restoreLine").hidden = true;
   if (saved && (saved.v === 1 || saved.v === 2)) {
@@ -73,6 +74,8 @@ export function restoreOrDefaults() {
     if ([0.55, 0.7, 0.85].includes(saved.trThr)) S.trThr = saved.trThr;
     // taxa de gravação e tempo inicial (campo opcional, desde 08/12/2026)
     if (saved.tempo && typeof saved.tempo === "object") S.tempo = conferirTempo(saved.tempo, N);
+    // fitas métricas e transferidores (campo opcional, desde 19/12/2026)
+    if (saved.medidas && typeof saved.medidas === "object") S.medidas = conferirMedidas(saved.medidas, W, H);
     // grandezas definidas pelo usuário (campo opcional, desde 06/12/2026): antes das escolhas que podem usá-las
     if (saved.defs) S.defs = conferirSalvas(saved.defs);
     atualizarDefinidas(S.defs);
@@ -113,6 +116,42 @@ export function conferirTempo(t, N) {
   const t0 = Number.isFinite(t.t0) ? t.t0 : null;
   return { fps, t0, q0: t0 === null ? 0 : clampI(t.q0, 0, N - 1) };
 }
+// fitas métricas e transferidores (medidas.js): o máximo de cada, as listas iniciais e a conferência do salvamento
+export const MAX_MEDIDAS = 5;
+/**
+ * Medidas de um vídeo novo: nenhuma fita, nenhum transferidor.
+ * @returns {{fitas: object[], transf: object[]}} As listas vazias.
+ */
+export const medidasIniciais = () => ({ fitas: [], transf: [] });
+/**
+ * Diz se é um ponto válido do vídeo (números finitos dentro da imagem).
+ * @param {*} p O ponto.
+ * @param {number} W Largura do vídeo.
+ * @param {number} H Altura do vídeo.
+ * @returns {boolean} Se vale.
+ */
+const pontoOk = (p, W, H) => !!p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.y >= 0 && p.x <= W && p.y <= H;
+/**
+ * Confere as medidas salvas: até 5 de cada, números de 1 a 99 sem repetir, pontos dentro do vídeo; o resto sai.
+ * @param {*} m O que veio do salvamento.
+ * @param {number} W Largura do vídeo.
+ * @param {number} H Altura do vídeo.
+ * @returns {{fitas: object[], transf: object[]}} As medidas conferidas.
+ */
+export function conferirMedidas(m, W, H) {
+  const lista = (l, chaves) => {
+    const out = [];
+    for (const it of Array.isArray(l) ? l : []) {
+      if (out.length >= MAX_MEDIDAS || !Number.isInteger(it?.n) || it.n < 1 || it.n > 99 || out.some((o) => o.n === it.n)) continue;
+      if (!chaves.every((k) => pontoOk(it[k], W, H))) continue;
+      const o = { n: it.n };
+      for (const k of chaves) o[k] = { x: it[k].x, y: it[k].y };
+      out.push(o);
+    }
+    return out;
+  };
+  return { fitas: lista(m?.fitas, ["p1", "p2"]), transf: lista(m?.transf, ["v", "b", "a"]) };
+}
 /**
  * Arredonda e limita um índice ao intervalo [a, b]; um valor que não é número vira a.
  * @param {number} v Valor.
@@ -143,7 +182,7 @@ let saveTimer = null;
 function writeNow() {
   saveTimer = null;
   if (!S.frames.length) return;
-  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
+  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, medidas: S.medidas, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
 }
 /**
  * Registra uma alteração: aumenta S.ver (avisa que o centro de massa precisa ser recalculado) e salva 0,3 s depois

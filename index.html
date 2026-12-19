@@ -38,7 +38,7 @@
     </div>
     <div class="modes" role="group" aria-label="Ferramenta">
       <button type="button" data-mode="nav" aria-pressed="true">Navegar</button>
-      <button type="button" data-mode="escala" aria-pressed="false">Escala</button>
+      <button type="button" data-mode="escala" aria-pressed="false">Medidas</button>
       <button type="button" data-mode="eixos" aria-pressed="false">Eixos</button>
       <button type="button" data-mode="marcar" aria-pressed="false">Marcar</button>
     </div>
@@ -133,6 +133,13 @@
       </div>
       <p class="status" id="scaleInfo"></p>
       <div class="row"><button class="btn ghost small" data-goto-mode="escala" type="button">Ajustar a escala no vídeo</button></div>
+    </section>
+
+    <section class="block" data-etapa="escala" data-ajuda>
+      <h2>Fita métrica e transferidor<span class="st def" id="stMed">nenhuma</span></h2>
+      <p class="note">Meça distâncias e ângulos no vídeo sem mudar a escala. A fita métrica (laranja) mostra o comprimento entre as pontas e o ângulo com o eixo x. O transferidor mostra o ângulo da base (o braço mais grosso) até o outro braço, de −180° a 180°, positivo no sentido anti-horário, como no Tracker. Arraste as pontas no vídeo, com a lupa; o vértice do transferidor o leva inteiro. Ficam na mesma posição em todos os quadros. Até 5 de cada.</p>
+      <div class="row"><button class="btn small" id="addFita" type="button" disabled>+ fita métrica</button><button class="btn small" id="addTransf" type="button" disabled>+ transferidor</button></div>
+      <div id="medList"></div>
     </section>
 
     <section class="block" data-etapa="eixos" data-ajuda>

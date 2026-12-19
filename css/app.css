@@ -25,7 +25,7 @@ img { max-width: 100%; }
   --ajuda: #C2410C; --ajuda-ink: #FFFFFF;    /* botão "?" das instruções de um passo (laranja-avermelhado, não o âmbar) */
   /* cores desenhadas sobre o vídeo (escala, eixos e fundo dos rótulos), iguais nos dois temas; o contorno das
      marcas e dos pontos segue o tema: escuro no claro, claro no escuro */
-  --ov-scale: #ffd23f; --ov-axis: #3fd6ff; --ov-dark: rgba(0, 0, 0, 0.75); --ov-edge: rgba(17, 24, 32, 0.85);
+  --ov-scale: #ffd23f; --ov-axis: #3fd6ff; --ov-medida: #ff6f00; --ov-dark: rgba(0, 0, 0, 0.75); --ov-edge: rgba(17, 24, 32, 0.85);
   --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
   --font-ui: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -213,6 +213,12 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .def-lin input.bad { border-color: var(--bad); }
 .def-ig { font-family: var(--font-mono); color: var(--ink-soft); }
 .def-lin .del { padding-left: 8px; padding-right: 8px; }
+/* fitas métricas e transferidores (medidas.js): uma linha por ferramenta, com o valor e o ✕ */
+.med-lin { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
+.med-nome { font-weight: 500; white-space: nowrap; }
+.med-val { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); min-width: 0; }
+.med-lin .del { padding-left: 8px; padding-right: 8px; }
+.med-lin .del.arm { background: var(--bad); border-color: var(--bad); color: var(--accent-ink); }
 .def-linp { grid-template-columns: 3.6em auto minmax(0, 1fr) auto auto; }
 /* o botão ± dos campos que aceitam número negativo (o teclado numérico de muitos celulares não tem o menos) */
 .btn.sinal { min-width: 38px; min-height: 34px; padding-left: 8px; padding-right: 8px; font-size: 1rem; line-height: 1; }

@@ -51,6 +51,9 @@ export const S = {
   // informada pelo usuário (0: o tempo do arquivo); t0, o tempo no quadro q0 (null: o padrão, t = 0 no quadro de
   // início). capFps é a taxa de captura que o Android grava no arquivo (câmera lenta; 0 se não houver)
   tempo: { fps: 0, t0: null, q0: 0 }, capFps: 0,
+  // fitas métricas e transferidores (medidas.js; fase 3 de 19/12/2026; vão no salvamento e no desfazer): pontas em
+  // pixels da imagem, fixas em todos os quadros
+  medidas: { fitas: [], transf: [] },
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,

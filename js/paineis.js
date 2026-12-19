@@ -14,6 +14,7 @@ import { S } from "./estado.js";
 import { renderHint, setMode } from "./ferramentas.js";
 import { renderDefinir } from "./definir.js";
 import { renderMassas, renderObjs } from "./massas.js";
+import { renderMedidas } from "./medidas.js";
 import { stopPlay } from "./navegacao.js";
 import { ativoEhMassa, avisoFaltam, objAtivo, objetosIniciais } from "./objetos.js";
 import { stopTrack } from "./rastreio/rastreador.js";
@@ -192,6 +193,7 @@ export function renderPanels() {
   if (document.activeElement !== $("scaleLen")) $("scaleLen").value = S.scale.len;
   $("scaleUnit").value = S.scale.unit;
   renderScaleInfo();
+  renderMedidas();
   // eixos
   if (document.activeElement !== $("axAng")) $("axAng").value = fmt(S.axes.ang * 180 / Math.PI, 1);
   const isDef = Math.abs(S.axes.o.x - S.dispW / 2) < 0.5 && Math.abs(S.axes.o.y - S.dispH / 2) < 0.5 && S.axes.ang === 0;

@@ -67,7 +67,9 @@ const ETAPAS = [
   // "Vídeo" (pedido do autor, 22/11/2026; antes "Intervalo"): abrir o vídeo e escolher o intervalo. O id continua
   // "intervalo" (estado e testes)
   { id: "intervalo", rotulo: "Vídeo", icone: IC.video, modo: "nav", aba: "param" },
-  { id: "escala", rotulo: "Escala", icone: IC.escala, modo: "escala", aba: "param" },
+  // "Medidas" (decisão do autor, 19/12/2026; antes "Escala"): a fita de calibração, a fita métrica e o transferidor.
+  // O id continua "escala" (estado e testes)
+  { id: "escala", rotulo: "Medidas", icone: IC.escala, modo: "escala", aba: "param" },
   { id: "eixos", rotulo: "Eixos", icone: IC.eixos, modo: "eixos", aba: "param" },
   // "Definir" (decisão do autor, 06/12/2026; antes "Massas"): as massas e as grandezas definidas pelo usuário. O id
   // continua "massas" (estado e testes)

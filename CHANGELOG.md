@@ -6,6 +6,17 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 
 ## [Unreleased]
 
+### Added
+
+- Frame rate and start time, as in Tracker's Clip Settings: a frame rate field (every frame gets Δt = 1/rate) and the
+  time at the start frame, with a ± button. A notice, with a button, for Android slow-motion videos (capture rate
+  read from the file's metadata). The CSV is unchanged.
+- Undo and redo (↶ ↷ in the frame bar), up to 50 steps, for every change to the analysis data; display choices stay
+  out, as in Tracker.
+- Tape measure and protractor, as Tracker's Tape Measure and Protractor: up to 5 of each, fixed, with the magnifier
+  while dragging; signed angle from −180° to 180°, counterclockwise positive. They are saved with the video and can be
+  undone. The scale step is now called "Medidas".
+
 ## [0.1.0] - 2026-12-09
 
 First release, archived on Zenodo with a DOI as a dated record of authorship

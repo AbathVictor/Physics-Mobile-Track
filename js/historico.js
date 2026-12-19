@@ -12,7 +12,7 @@
  * e não vai no salvamento, como no Tracker. Ao desfazer ou refazer um ponto num quadro só, o vídeo vai àquele quadro.
  */
 
-import { aoPersistir, clampI, conferirTempo, persist } from "./analise.js";
+import { aoPersistir, clampI, conferirMedidas, conferirTempo, persist } from "./analise.js";
 import { conferirEscolhas } from "./dados.js";
 import { conferirSalvas } from "./definidas.js";
 import { render } from "./desenho.js";
@@ -35,7 +35,7 @@ let desfazer = [], refazer = [], atual = null, aplicando = false;
  */
 const foto = () => JSON.stringify({
   start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit,
-  objs: serializar(S.objs), tempo: S.tempo, defs: S.defs,
+  objs: serializar(S.objs), tempo: S.tempo, defs: S.defs, medidas: S.medidas,
 });
 /**
  * Diz se o usuário está escrevendo num campo (o passo espera a saída do campo).
@@ -87,6 +87,7 @@ function aplicar(txt) {
   S.ativo = i >= 0 ? i : Math.max(0, Math.min(S.ativo, S.objs.length - 1));
   S.tempo = conferirTempo(d.tempo || {}, N);
   S.defs = conferirSalvas(d.defs);
+  S.medidas = conferirMedidas(d.medidas, S.dispW, S.dispH);
   const existe = (n) => S.objs.some((o) => o.nome === n);
   S.comparar = new Set([...S.comparar].filter(existe));
   S.expFora = new Set([...S.expFora].filter(existe));
@@ -116,6 +117,12 @@ export function descrever(a, b) {
   if (A.massUnit !== B.massUnit) partes.push("unidade das massas");
   if (!igual(A.tempo, B.tempo)) partes.push("taxa de gravação e tempo inicial");
   if (!igual(A.defs, B.defs)) partes.push("grandezas definidas");
+  for (const [l, nome] of [["fitas", "fita métrica"], ["transf", "transferidor"]]) {
+    const a = A.medidas?.[l] || [], b = B.medidas?.[l] || [];
+    for (const n of [...new Set([...a, ...b].map((m) => m.n))].sort((x, y) => x - y)) {
+      if (!igual(a.find((m) => m.n === n), b.find((m) => m.n === n))) partes.push(`${nome} ${n}`);
+    }
+  }
   const nome = (o) => (o.tipo === "massa" ? "massa " : "cm ") + o.letra, chaves = new Map();
   for (const o of A.objs) chaves.set(nome(o), [o, null]);
   for (const o of B.objs) chaves.set(nome(o), [chaves.get(nome(o))?.[0] ?? null, o]);

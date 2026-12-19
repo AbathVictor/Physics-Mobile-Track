@@ -16,6 +16,7 @@ import { agendarRender, clampView, cv, maxZoom, mostrarAlvo, render, resetView, 
 import { renderTrR } from "./entradas.js";
 import { S } from "./estado.js";
 import { abrirFita, tocouNoRotulo } from "./fita.js";
+import { moverPonta, pontaPerto, renderMedidas } from "./medidas.js";
 import { stopPlay } from "./navegacao.js";
 import { renderPanels, renderScaleInfo } from "./paineis.js";
 import { autoSizeAt, stopTrack } from "./rastreio/rastreador.js";
@@ -75,8 +76,10 @@ cv.addEventListener("pointerdown", (e) => {
   const p = toImg(e.clientX, e.clientY), R = 34 / viewK();
   let grab = null;
   if (S.mode === "escala") {
-    const d1 = dist(p, S.scale.p1), d2 = dist(p, S.scale.p2);
-    if (Math.min(d1, d2) < R) grab = d1 <= d2 ? "p1" : "p2";
+    // a ponta mais perto: da fita de calibração ou de uma fita métrica ou transferidor (medidas.js)
+    const d1 = dist(p, S.scale.p1), d2 = dist(p, S.scale.p2), m = pontaPerto(p, R);
+    if (m && m.d < Math.min(d1, d2)) grab = m.chave;
+    else if (Math.min(d1, d2) < R) grab = d1 <= d2 ? "p1" : "p2";
   } else if (S.mode === "eixos") {
     const d0 = dist(p, S.axes.o), da = dist(p, axisHandle());
     if (Math.min(d0, da) < R) grab = d0 <= da ? "o" : "a";
@@ -89,7 +92,8 @@ cv.addEventListener("pointerdown", (e) => {
   if (grab) {
     S.grab = grab;
     // a lupa acompanha o dedo ao arrastar uma ponta da escala ou a origem dos eixos (pedido do autor, 29/11/2026)
-    if (grab === "p1" || grab === "p2" || grab === "o") S.lupa = { x: e.clientX, y: e.clientY };
+    // (também nas pontas das fitas métricas e dos transferidores)
+    if (grab === "p1" || grab === "p2" || grab === "o" || grab.includes(":")) S.lupa = { x: e.clientX, y: e.clientY };
     render();
   }
 });
@@ -115,6 +119,7 @@ cv.addEventListener("pointermove", (e) => {
   if (gest.type === "pan") { S.view.vx -= dx; S.view.vy -= dy; clampView(); }
   else if (gest.type === "handle") {
     if (gest.grab === "p1" || gest.grab === "p2") { const q = S.scale[gest.grab]; q.x += dx; q.y += dy; clampP(q); renderScaleInfo(); S.lupa = { x: e.clientX, y: e.clientY }; }
+    else if (gest.grab.includes(":")) { moverPonta(gest.grab, dx, dy); renderMedidas(); S.lupa = { x: e.clientX, y: e.clientY }; }
     else if (gest.grab === "o") { S.axes.o.x += dx; S.axes.o.y += dy; clampP(S.axes.o); S.lupa = { x: e.clientX, y: e.clientY }; }
     else if (gest.grab === "a") { gest.hp.x += dx; gest.hp.y += dy; S.axes.ang = Math.atan2(-(gest.hp.y - S.axes.o.y), gest.hp.x - S.axes.o.x); $("axAng").value = fmt(S.axes.ang * 180 / Math.PI, 1); }
   } else return;

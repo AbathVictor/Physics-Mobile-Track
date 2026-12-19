@@ -10,6 +10,7 @@ import { axisHandle, escalaReal, handleLen, inInterval } from "./analise.js";
 import { drawPlot } from "./dados.js";
 import { S } from "./estado.js";
 import { desenharLupa, esconderLupa } from "./lupa.js";
+import { pontoDaChave, textoMedida, valoresTransf } from "./medidas.js";
 import { ativoEhMassa, objAtivo, pontosDe } from "./objetos.js";
 import { updateReadout } from "./paineis.js";
 import { $, clampF, fmt, parseNum } from "./util.js";
@@ -26,7 +27,7 @@ export function readOV() {
   const cs = getComputedStyle(document.documentElement), g = (n) => cs.getPropertyValue(n).trim();
   // edge: contorno fino das marcas e pontos (escuro no tema claro, claro no escuro); line: cor de borda do tema,
   // usada nos pontos fora do intervalo ou futuros; amber: a mira
-  OV = { scale: g("--ov-scale"), axis: g("--ov-axis"), dark: g("--ov-dark"), edge: g("--ov-edge"), line: g("--line"), amber: g("--amber"), mono: g("--font-mono") };
+  OV = { scale: g("--ov-scale"), axis: g("--ov-axis"), medida: g("--ov-medida"), dark: g("--ov-dark"), edge: g("--ov-edge"), line: g("--line"), amber: g("--amber"), mono: g("--font-mono") };
 }
 /**
  * Calcula o tamanho do vídeo na tela: deitado, a altura toda da área dele; em pé, até 60% da altura da tela; ajusta
@@ -174,7 +175,8 @@ function drawMain() {
   drawOverlays(g, { k, ox: -v.vx * k, oy: -v.vy * k });
   if (S.naPrevia) label(g, "prévia", cssW / 2, 20, "#fff");
   // lupa: só ao arrastar uma ponta da escala ou a origem dos eixos
-  const alvoLupa = S.mode === "escala" && (S.grab === "p1" || S.grab === "p2") ? S.scale[S.grab] : S.mode === "eixos" && S.grab === "o" ? S.axes.o : null;
+  const alvoLupa = S.mode === "escala" && (S.grab === "p1" || S.grab === "p2") ? S.scale[S.grab]
+    : S.mode === "escala" && S.grab ? pontoDaChave(S.grab) : S.mode === "eixos" && S.grab === "o" ? S.axes.o : null;
   if (S.lupa && alvoLupa) desenharLupa(alvoLupa, S.lupa.x, S.lupa.y, k);
   else esconderLupa();
 }
@@ -446,6 +448,7 @@ function drawOverlays(g, T) {
     if (S.mode === "escala") fitaRect = rr;
     g.globalAlpha = 1;
   }
+  desenharMedidas(g, P);
   // rastros e pontos do quadro atual de todos os objetos, cada um na sua cor, com o objeto ativo por cima;
   // com mais de um objeto, cada ponto do quadro atual leva a letra da massa (ou o nome do centro de massa, "cm A").
   // Rastro (decisões do autor, 23/11/2026, como o do Tracker): nenhum, curto ou completo. O curto mostra só os
@@ -505,6 +508,42 @@ function drawOverlays(g, T) {
       g.setLineDash([]);
     }
   }
+}
+/**
+ * Desenha as fitas métricas e os transferidores (medidas.js), em laranja: fortes e com as alças no passo Medidas,
+ * mais claros fora dele. A fita leva traços nas pontas e a etiqueta com o comprimento e o ângulo; o transferidor, a
+ * base mais grossa (o braço de referência), o arco da base até o braço e a etiqueta com o ângulo.
+ * @param {CanvasRenderingContext2D} g Contexto do canvas.
+ * @param {function({x: number, y: number}): number[]} P Converte um ponto da imagem para a tela.
+ */
+function desenharMedidas(g, P) {
+  const M = S.medidas; if (!M || (!M.fitas.length && !M.transf.length)) return;
+  const forte = S.mode === "escala", cor = OV.medida;
+  g.globalAlpha = forte ? 1 : 0.6;
+  const alca = (chave, x, y) => { if (!forte) return; circle(g, x, y, 10, cor, false); if (S.grab === chave) circle(g, x, y, 3, cor, true); };
+  for (const f of M.fitas) {
+    const p1 = P(f.p1), p2 = P(f.p2), dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 7, ny = dx / L * 7;
+    stroke2(g, cor, 2, () => {
+      g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]);
+      g.moveTo(p1[0] - nx, p1[1] - ny); g.lineTo(p1[0] + nx, p1[1] + ny);
+      g.moveTo(p2[0] - nx, p2[1] - ny); g.lineTo(p2[0] + nx, p2[1] + ny);
+    });
+    alca(`f:${f.n}:p1`, p1[0], p1[1]); alca(`f:${f.n}:p2`, p2[0], p2[1]);
+    label(g, (M.fitas.length > 1 ? f.n + ": " : "") + textoMedida("f", f, false), (p1[0] + p2[0]) / 2 - nx * 2.6, (p1[1] + p2[1]) / 2 - ny * 2.6, cor);
+  }
+  for (const t of M.transf) {
+    const v = P(t.v), b = P(t.b), a = P(t.a);
+    stroke2(g, cor, 3, () => { g.beginPath(); g.moveTo(v[0], v[1]); g.lineTo(b[0], b[1]); });
+    stroke2(g, cor, 1.8, () => { g.beginPath(); g.moveTo(v[0], v[1]); g.lineTo(a[0], a[1]); });
+    // arco da base até o braço: no sentido anti-horário da tela quando o ângulo é positivo (y da tela para baixo)
+    const sb = Math.atan2(b[1] - v[1], b[0] - v[0]), th = valoresTransf(t).th;
+    const r = Math.max(12, Math.min(34, 0.4 * Math.min(Math.hypot(b[0] - v[0], b[1] - v[1]), Math.hypot(a[0] - v[0], a[1] - v[1]))));
+    stroke2(g, cor, 1.5, () => { g.beginPath(); g.arc(v[0], v[1], r, sb, sb - th, th > 0); });
+    alca(`t:${t.n}:v`, v[0], v[1]); alca(`t:${t.n}:b`, b[0], b[1]); alca(`t:${t.n}:a`, a[0], a[1]);
+    const meio = sb - th / 2;
+    label(g, (M.transf.length > 1 ? t.n + ": " : "") + textoMedida("t", t, false), v[0] + Math.cos(meio) * (r + 30), v[1] + Math.sin(meio) * (r + 14), cor);
+  }
+  g.globalAlpha = 1;
 }
 // até quando o círculo do alvo do rastreamento aparece (performance.now(), em ms) e quanto tempo ele fica
 let alvoAte = 0, alvoTimer = 0;

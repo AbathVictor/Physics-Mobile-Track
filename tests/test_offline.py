@@ -18,7 +18,7 @@ from test_rastreamento import preparar, rastrear
 PASTA = PAGINA.parent
 # não precisam estar guardados: o próprio sw.js (o navegador guarda) e os arquivos do repositório que o aplicativo
 # não usa (a tela Sobre leva à licença no GitHub; os avisos de terceiros que ela mostra estão na lista)
-FORA = {"sw.js", "HandOff.md", ".gitignore", "README.md", "LICENSE", "LICENSE-docs.md", "NOTICE", "CITATION.cff", "CHANGELOG.md"}
+FORA = {"sw.js", "HandOff.md", ".gitignore", "README.md", "LICENSE", "LICENSE-docs.md", "NOTICE", "CITATION.cff", "CHANGELOG.md", ".zenodo.json"}
 
 
 def tamanho_png(caminho):
