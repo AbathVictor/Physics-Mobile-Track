@@ -649,7 +649,8 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     gravação e tempo inicial" da especificação; falta o teste do autor no celular, em especial se o celular dele grava
     a marca da câmera lenta: abrir um vídeo em câmera lenta e ver a linha "gravação" do diagnóstico); (2) desfazer e refazer (**feita em 08/12/2026**, linha "Desfazer e refazer" da especificação; falta o teste do
     autor no celular); **(2½) salvar e abrir
-    `.trk`** (decisão do autor: depois da fase 2, para cada ferramenta seguinte já nascer no formato do Tracker); (3) fita
+    `.trk`** (decisão do autor: depois da fase 2, para cada ferramenta seguinte já nascer no formato do Tracker;
+    **suspensa pelo autor em 19/12/2026**, até ele decidir retomá-la); (3) fita
     métrica e transferidor; (4) origem por um ponto conhecido e pontos de calibração; (5) círculo pelos pontos; (6)
     modelos: 6a cinemático, 6b dinâmico (cartesiano e polar), 6c dois corpos; (7) vetor livre e copiar trilha; (8)
     referencial de uma massa ou do centro de massa; (9) filtros de vídeo: 9a brilho, contraste, cinza e negativo, 9b
