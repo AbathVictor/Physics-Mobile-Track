@@ -837,5 +837,5 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   repositório) e o visual (identidade da UFRRJ sem logotipo, ou neutro). Licença dos manuais: CC BY-SA 4.0.
 - **Publicação** (22/11/2026; ver **Publicação e licença**): ~~mudança de endereço~~ (feita: a pasta antiga
   `Physics_artifacts/Tracker-mobile/` só redireciona, direto e sem aviso, porque por ora só o autor tem o app
-  instalado; um service worker de despedida apaga as cópias `videoanalise-N` e se remove). Falta: o ORCID do
-  autor no `CITATION.cff`, quando houver; ativar o Zenodo logo antes da v1.0.
+  instalado; um service worker de despedida apaga as cópias `videoanalise-N` e se remove). ~~ORCID no `CITATION.cff`~~ e
+  ~~Zenodo~~ (feitos em 09/12/2026, com a v0.1.0; ver **Publicação e licença**).
