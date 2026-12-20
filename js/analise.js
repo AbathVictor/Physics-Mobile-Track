@@ -9,7 +9,7 @@ import { GRANDEZAS } from "./cinematica.js";
 import { atualizarDefinidas, conferirSalvas } from "./definidas.js";
 import { ESTICAR } from "./vetores.js";
 import { conferirFiltros, filtrosIniciais } from "./filtros.js";
-import { S } from "./estado.js";
+import { ALGS, S } from "./estado.js";
 import { desserializar, objetosIniciais, serializar } from "./objetos.js";
 import { $, LS, clampF, dist, parseNum } from "./util.js";
 
@@ -101,6 +101,8 @@ export function restoreOrDefaults() {
     if (Array.isArray(saved.expFora)) S.expFora = new Set(saved.expFora.filter((n) => S.objs.some((o) => o.nome === n)));
     if (Array.isArray(saved.expGr)) { const g = saved.expGr.filter((c) => GRANDEZAS.includes(c)); if (g.length) S.expGr = g; }
     if (saved.fmt === "excel" || saved.fmt === "intl") S.fmt = saved.fmt;
+    // algarismos significativos (campo opcional, desde 20/12/2026)
+    if (ALGS.includes(saved.algs)) S.algs = saved.algs;
     S.ver++;
     const n = S.objs.reduce((s, o) => s + (o.tipo === "massa" ? o.marks.size : 0), 0);
     $("restoreLine").textContent = n ? `Recuperei ${n} ponto${n > 1 ? "s" : ""} marcado${n > 1 ? "s" : ""} e as configurações deste vídeo.` : "Recuperei as configurações deste vídeo.";
@@ -184,7 +186,7 @@ let saveTimer = null;
 function writeNow() {
   saveTimer = null;
   if (!S.frames.length) return;
-  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, medidas: S.medidas, filtros: S.filtros, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
+  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, medidas: S.medidas, filtros: S.filtros, fmt: S.fmt, algs: S.algs, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
 }
 /**
  * Registra uma alteração: aumenta S.ver (avisa que o centro de massa precisa ser recalculado) e salva 0,3 s depois

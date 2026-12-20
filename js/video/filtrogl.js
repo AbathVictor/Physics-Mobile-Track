@@ -84,13 +84,14 @@ let ultimo = null, ultimoVer = -1, cpu = null;
  * A imagem a desenhar: a própria fonte, sem filtros ligados; com eles, uma tela com a imagem filtrada (refeita só
  * quando muda a fonte ou os filtros: a lupa e a vista principal usam o mesmo quadro no mesmo ciclo).
  * @param {CanvasImageSource & {width: number, height: number}} src O quadro (ImageBitmap).
+ * @param {boolean} [refazer] Filtra de novo mesmo com a mesma fonte (a saída redesenha a mesma tela a cada quadro).
  * @returns {CanvasImageSource & {width: number, height: number}} O que desenhar.
  */
-export function filtrada(src) {
+export function filtrada(src, refazer) {
   sincronizar();
   if (!src || !P.L.pixel) return src;
   const g = iniciarGL(), alvo = g ? g.cv : cpu;
-  if (src === ultimo && ultimoVer === ver && alvo) return alvo;
+  if (!refazer && src === ultimo && ultimoVer === ver && alvo) return alvo;
   try {
     if (g) desenharGL(g, src); else desenharCPU(src);
     ultimo = src; ultimoVer = ver;

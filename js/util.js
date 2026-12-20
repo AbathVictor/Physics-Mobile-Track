@@ -48,11 +48,26 @@ export const digitos = (s) => (s.match(/\d/g) || []).length;
  * @param {number} v O valor.
  * @returns {number} O expoente.
  */
-function expoente(v) {
+export function expoente(v) {
   let e = Math.floor(Math.log10(Math.abs(v)));
   if (Math.abs(v) >= 10 ** (e + 1)) e++;
   else if (Math.abs(v) < 10 ** e) e--;
   return e;
+}
+/**
+ * Casas decimais que dão n algarismos significativos a um valor (o maior de uma coluna): 2,3456 com 3 → 2 casas
+ * (2,35); 1234,5 com 3 → 0 casas (1235: a parte inteira passa dos algarismos pedidos, mas não perde nenhum); um valor
+ * que arredonda para a potência de 10 seguinte (9,9996 com 4 → 10,00) fica com uma casa a menos.
+ * @param {number} m O valor (em módulo; 0 dá n − 1 casas).
+ * @param {number} n Algarismos significativos.
+ * @returns {number} Casas decimais (de 0 a 20).
+ */
+export function casasPara(m, n) {
+  if (!(m > 0)) return Math.max(0, n - 1);
+  const e = expoente(m);
+  let d = n - 1 - e;
+  if (d >= 0 && Math.abs(Number(m.toFixed(Math.min(d, 100)))) >= 10 ** (e + 1)) d--;
+  return Math.max(0, Math.min(20, d));
 }
 /**
  * Formata como fmt, mas um número com mais de MAX_DIGITOS algarismos (contando as casas decimais) sai na forma curta,

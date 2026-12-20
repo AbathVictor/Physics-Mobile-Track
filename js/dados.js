@@ -16,7 +16,7 @@ import { show, stopPlay } from "./navegacao.js";
 import { situacaoCm } from "./massas.js";
 import { avisoFaltam, massasDe, objAtivo, pontosDe, sistemaCm } from "./objetos.js";
 import { renderPanels } from "./paineis.js";
-import { $, esc, fmt, fmtCurto, parseNum, rotulosEscala, toast } from "./util.js";
+import { $, casasPara, esc, fmt, fmtCurto, parseNum, rotulosEscala, toast } from "./util.js";
 import { massasVetor } from "./vetores.js";
 
 // aviso da tabela e do gráfico sem objeto nenhum (a última massa pode ser excluída desde 22/11/2026)
@@ -69,17 +69,19 @@ export function colunasVisiveis() {
  */
 function posDec(extra) { const k = unitPerPx(); return k > 0 ? Math.max(0, Math.min(8, Math.ceil(-Math.log10(k)) + extra)) : 3; }
 /**
- * Casas decimais de uma grandeza: as das posições para os comprimentos (x, y, r e L), conforme a escala; 1 para os
- * pixels; nas outras, as que dão `sig` algarismos significativos ao maior valor (em módulo) da lista.
+ * Casas decimais de uma grandeza. No automático (S.algs 0): as das posições para os comprimentos (x, y, r e L),
+ * conforme a escala; `extra` para os pixels; nas outras, as que dão 3 + `extra` algarismos significativos ao maior
+ * valor (em módulo) da lista. Com os algarismos escolhidos (fase 11), as que dão esse número ao maior valor, em todas.
  * @param {string} g A grandeza.
  * @param {Array<object>} R As linhas que entram na conta.
- * @param {number} extra Casas a mais (1 na tabela e no gráfico, 2 no CSV).
+ * @param {number} extra Casas a mais no automático (1 na tabela e no gráfico, 2 no CSV).
  * @returns {number} Casas decimais.
  */
 function casasDe(g, R, extra) {
+  const m = Math.max(0, ...R.map((q) => Math.abs(q[g])).filter(Number.isFinite));
+  if (S.algs) return casasPara(m, S.algs);
   if (familia(g) === "pos" || g === "L") return posDec(extra);
   if (familia(g) === "pix") return extra;
-  const m = Math.max(0, ...R.map((q) => Math.abs(q[g])).filter(Number.isFinite));
   // até 20 casas: um valor muito pequeno (uma grandeza definida em 1e−9) não vira zero; na tela, ele vai para a forma
   // curta (fmtCurto), e no CSV sai com os algarismos dele (antes, o limite era 6 na tabela e 8 no CSV)
   return m > 0 ? Math.max(0, Math.min(20, 2 + extra - Math.floor(Math.log10(m)))) : 1 + extra;
@@ -154,6 +156,10 @@ export function renderData() {
   $("copyTable").disabled = !exp.length;
   $("exportCsv").disabled = !exp.length || !S.dl;
   $("exportGraf").disabled = !S.dl || !S.frames.length || !temGrafico();
+  // saída (fase 11, saida.js): a imagem e o vídeo com as marcas (o vídeo exige o codificador do WebCodecs)
+  $("exportImg").disabled = !S.frames.length || S.tracking;
+  $("exportVid").disabled = !S.frames.length || S.tracking;
+  $("exportVid").hidden = typeof VideoEncoder !== "function";
   const ex = nomeTracker(grandezasExp()[0]);
   $("exportNote").innerHTML = !exp.length && S.frames.length && S.objs.some((o) => rows(o).length) ? "Escolha ao menos um objeto com pontos para exportar."
     : exp.length > 1
@@ -771,7 +777,7 @@ function exportText(kind) {
  * Nome-base do arquivo exportado: o do vídeo sem extensão e com só letras, números, "_" e "-" (até 60).
  * @returns {string} O nome-base.
  */
-function baseName() { return S.isSample ? "exemplo" : S.file.name.replace(/\.[^.]+$/, "").replace(/[^\w\-]+/g, "_").slice(0, 60) || "video"; }
+export function baseName() { return S.isSample ? "exemplo" : S.file.name.replace(/\.[^.]+$/, "").replace(/[^\w\-]+/g, "_").slice(0, 60) || "video"; }
 /**
  * Diz se há dados para copiar ou exportar (usado também pela gaveta ≡).
  * @returns {boolean} Há dados.
@@ -812,6 +818,7 @@ export async function exportarCsv(kind) {
 $("exportCsv").addEventListener("click", () => exportarCsv());
 $("exportGraf").addEventListener("click", () => exportarGrafico());
 document.querySelectorAll("input[name=fmt]").forEach((r) => r.addEventListener("change", () => { S.fmt = r.value; persist(); }));
+$("algSel").addEventListener("change", (e) => { S.algs = Number(e.target.value) || 0; persist(); renderData(); drawPlot(); });
 const NOME_FAMILIA = {
   pos: "posição", vel: "velocidade", acel: "aceleração", ang: "ângulos", rot: "rotação",
   mom: "momento", forca: "força resultante", ener: "energia e caminho", pix: "pixels", def: "definidas",

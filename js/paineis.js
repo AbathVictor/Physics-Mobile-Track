@@ -214,5 +214,6 @@ export function renderPanels() {
   document.querySelectorAll("#rastroSeg [data-rastro]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.rastro === S.rastro)));
   renderSeletor();
   document.querySelectorAll("input[name=fmt]").forEach((r) => { r.checked = r.value === S.fmt; });
+  $("algSel").value = String(S.algs);
   renderData();
 }

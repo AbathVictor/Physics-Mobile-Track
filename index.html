@@ -278,6 +278,7 @@
         <p class="exp-msg" id="expObjT">Selecione os objetos a serem exportados</p>
         <div><button type="button" class="cmpbtn fambtn expbtn" id="expObjBtn" aria-haspopup="true" aria-expanded="false" aria-describedby="expObjT" disabled>todos os objetos</button></div>
       </div>
+      <div class="field"><label for="algSel">Algarismos significativos (tabela e CSV)</label><select class="sel" id="algSel"><option value="0">automático</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option></select></div>
       <div class="radio" role="radiogroup" aria-label="Formato da tabela">
         <label><input type="radio" name="fmt" value="excel" checked><span>Excel e Planilhas Google<small>ponto e vírgula entre colunas, vírgula decimal</small></span></label>
         <label><input type="radio" name="fmt" value="intl"><span>Internacional (Python, Origin)<small>vírgula entre colunas, ponto decimal</small></span></label>
@@ -300,7 +301,16 @@
       <div class="row">
         <button class="btn" id="exportGraf" type="button" disabled>Exportar gráfico</button>
       </div>
-      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5; as grandezas que você criar no passo 5, Definir, ficam em <b>definidas</b>. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, no tema claro: por padrão, como na tela; em <b>Imagem do gráfico</b>, escolha as grandezas (várias vão empilhadas numa imagem ou num arquivo cada), o eixo horizontal e os objetos.</p>
+      <!-- saída (fase 11, saida.js): a imagem do quadro atual e o vídeo do intervalo com as marcas -->
+      <div class="expsel" id="vidSel">
+        <p class="exp-t">Vídeo com as marcas</p>
+        <p class="exp-msg">A imagem do quadro atual (PNG) ou o vídeo do intervalo de análise (MP4), com as marcas, os vetores e os filtros, como em Navegar</p>
+      </div>
+      <div class="row">
+        <button class="btn" id="exportImg" type="button" disabled>Imagem do quadro</button>
+        <button class="btn" id="exportVid" type="button" disabled>Exportar vídeo</button>
+      </div>
+      <p class="note">O gráfico e a tabela mostram o objeto ativo. No botão da grandeza (<b>pos</b>), escolha o que vai no gráfico: posição, velocidade, aceleração, ângulos, rotação, momento, força resultante (m·a), energia cinética e caminho percorrido, ou a posição em pixels; ao lado, a componente. Momento, força e energia usam a massa do passo 5; as grandezas que você criar no passo 5, Definir, ficam em <b>definidas</b>. Toque no nome de um eixo, dentro do gráfico, para escolher a grandeza dele entre todas: no eixo horizontal, o tempo ou qualquer grandeza (y × x mostra a trajetória). O botão comparar põe outros objetos no mesmo gráfico, cada um na sua cor. Em <b>colunas</b>, escolha as grandezas da tabela (até 4, além de n e t). Para levar os dados a uma planilha ou ao Python, escolha as grandezas e os objetos, o formato, e toque em <b>Copiar tabela</b> ou <b>Exportar CSV</b>. Em <b>Algarismos significativos</b>, escolha quantos algarismos tem o maior valor de cada coluna, na tabela e no CSV (os outros valores da coluna ficam com as mesmas casas decimais); no automático, os comprimentos seguem a escala. <b>Exportar gráfico</b> salva uma imagem (PNG) do gráfico, no tema claro: por padrão, como na tela; em <b>Imagem do gráfico</b>, escolha as grandezas (várias vão empilhadas numa imagem ou num arquivo cada), o eixo horizontal e os objetos. <b>Imagem do quadro</b> gera a imagem do quadro atual com as marcas, na resolução do vídeo, e abre o compartilhar do celular; <b>Exportar vídeo</b> gera um MP4 do intervalo de análise com as marcas, um quadro a cada "a cada" da marcação, na velocidade do vídeo original.</p>
       <p class="note" id="exportNote">No Python: <code>pd.read_csv(arquivo, skiprows=3)</code> pula as linhas da massa, das unidades e do nome do objeto.</p>
       <textarea class="fallback" id="copyFallback" hidden readonly aria-label="Tabela para copiar"></textarea>
     </section>
@@ -429,6 +439,19 @@
 <!-- gravar com a câmera direto (capture), usado pela gaveta; a escolha comum fica no passo 1 (fileIn) -->
 <input type="file" class="oculto" id="camIn" accept="video/*" capture="environment" tabindex="-1" aria-hidden="true">
 <div class="toast" id="toast" hidden></div>
+<!-- saída (fase 11, saida.js): cobre o aplicativo enquanto a imagem ou o vídeo são gerados; no fim, Compartilhar e Salvar -->
+<div class="saida-veu" id="saidaVeu" role="dialog" aria-modal="true" aria-labelledby="saidaT" hidden>
+  <div class="saida-caixa">
+    <h2 id="saidaT"></h2>
+    <progress id="saidaProg" max="1" value="0" hidden></progress>
+    <p class="note" id="saidaInfo" aria-live="polite"></p>
+    <div class="row">
+      <button class="btn" id="saidaComp" type="button" hidden>Compartilhar</button>
+      <button class="btn" id="saidaSalvar" type="button" hidden>Salvar</button>
+      <button class="btn soft" id="saidaFechar" type="button">Cancelar</button>
+    </div>
+  </div>
+</div>
 <!-- celular em pé (js/paisagem.js): por hora a página só funciona deitada; este aviso cobre a diagramação em pé -->
 <div class="gire" id="gire" role="dialog" aria-modal="true" aria-labelledby="gireT" hidden>
   <div class="gire-caixa">

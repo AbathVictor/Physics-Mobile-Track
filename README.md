@@ -26,7 +26,8 @@ Source Physics, adapted to a phone screen, so that each user can work on their o
   the frame bar.
 - **Export:** copy the table, or export CSV in Tracker's format (one or several tracks), as Excel and Google Sheets
   expect (semicolon, decimal comma) or international (comma, decimal point). Before the data, the file lists the
-  masses, the units and the calibration (origin, angle and scale, as Tracker stores them).
+  masses, the units and the calibration (origin, angle and scale, as Tracker stores them). The current frame (PNG) and
+  the analysis interval (MP4) can also be exported with the marks drawn on them.
 - **Time as in Tracker:** the same Δt for every frame over the analysis interval, so a wrong timestamp in the file
   does not distort velocities.
 - **Works offline:** after the first visit, the app keeps working in airplane mode and can even be reloaded without a

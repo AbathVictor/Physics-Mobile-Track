@@ -38,6 +38,10 @@ export const S = {
   // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
   // S.vetN conta as setas desenhadas (os testes conferem)
   vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, plotVar: "y", fmt: "excel",
+  // algarismos significativos da tabela e do CSV (fase 11; decisão do autor, 20/12/2026): 0 é o automático (os
+  // comprimentos pela escala, as outras grandezas com 4 na tabela e 5 no CSV); de 2 a 6, o maior valor de cada coluna
+  // fica com esse número de algarismos, e os outros valores da coluna com as mesmas casas decimais
+  algs: 0,
   // grandeza do eixo horizontal do gráfico: "t" ou uma de GRANDEZAS (dados.js; vai no salvamento); graficoEixoX é o
   // rótulo desenhado (os testes conferem)
   plotX: "t", graficoEixoX: "",
@@ -57,8 +61,10 @@ export const S = {
   // filtros de vídeo (filtros.js; fase 9a de 20/12/2026; vão no salvamento, fora do desfazer): brilho, contraste,
   // realce, escala de cinza e negativo
   filtros: { brilho: 0, contraste: 50, realce: 0, cinza: "nao", pesos: [0.3, 0.59, 0.11], negativo: false, estrobo: { tipo: "nao", fade: 0.05, claro: false } },
-  // passada do estrobo pelo vídeo em andamento (video/estrobo.js): o decodificador do aplicativo espera
+  // passada própria pelo vídeo em andamento (video/passada.js: estrobo, saída): o decodificador do aplicativo espera
   passada: false,
+  // a última imagem ou o último vídeo gerados pela saída (saida.js; fase 11): tipo, tamanho e arquivo (os testes conferem)
+  saidaUltima: null,
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,
@@ -87,6 +93,8 @@ export const S = {
 };
 // exposto para os testes (não remova); globalThis é o window no navegador e também existe no Node
 globalThis.__va = S;
+// escolhas de algarismos significativos (S.algs): 0 é o automático
+export const ALGS = [0, 2, 3, 4, 5, 6];
 export const support = typeof globalThis.VideoDecoder === "function" && typeof globalThis.EncodedVideoChunk === "function";
 const devMem = (globalThis.navigator && navigator.deviceMemory) || 4;
 // Quadros guardados (fase 2 do plano de memória e decodificação, 21/11/2026): a baixa resolução guarda só a janela em

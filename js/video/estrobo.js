@@ -14,14 +14,7 @@
 import { S } from "../estado.js";
 import { aplicarPixels, passoEstrobo } from "../filtros.js";
 import { preparoAtual } from "./filtrogl.js";
-import { lerBytes } from "./leitor.js";
-
-/**
- * Os bytes de uma amostra do vídeo (o mesmo que lerAmostra do decodificador, sem importá-lo: ele importa a tela).
- * @param {number} d A amostra (ordem de decodificação).
- * @returns {Promise<Uint8Array>} Os bytes.
- */
-const lerAmostra = (d) => { const s = S.samples[d]; return lerBytes(S.file, s.offset, s.offset + s.size); };
+import { desenharGirado, passada, passadaAtiva } from "./passada.js";
 
 // teto de memória das cópias pequenas, e o lado maior delas (no máximo e no mínimo: abaixo dele, o intervalo é longo
 // demais para o estrobo)
@@ -29,7 +22,7 @@ const TETO = 48 * 2 ** 20, LADO_MAX = 480, LADO_MIN = 120;
 
 // G: a grade e as cópias (chave: vídeo, intervalo, passo e tamanho); A: o acúmulo até um quadro da grade; O: o rastro
 // desenhado por último
-let G = null, A = null, O = null, passada = null;
+let G = null, A = null, O = null, lendo = null;
 // progresso e aviso da passada (o painel mostra) e os ganchos que o painel registra: a cada avanço e no fim
 export const estrobo = { progresso: 0, msg: "", aoMudar: () => {}, aoTerminar: () => {} };
 
@@ -52,69 +45,41 @@ function grade() {
  */
 const ligado = () => !!S.filtros.estrobo && S.filtros.estrobo.tipo !== "nao";
 /**
- * Interrompe a passada (o rastreamento, que usa o decodificador, chama isto antes de começar).
- * @returns {Promise<void>} Quando ela terminou de fato.
- */
-export async function pararPassada() {
-  if (!passada) return;
-  passada.parar = true;
-  await passada.fim;
-}
-
-/**
- * Lê os quadros da grade numa passada própria pelo vídeo e guarda a cópia pequena de cada um (já girada). Enquanto
- * ela anda, S.passada fica ligado e o decodificador do aplicativo espera (um decodificador só por vez, como no
- * rastreamento); chama estrobo.aoMudar a cada avanço e estrobo.aoTerminar no fim.
+ * Lê os quadros da grade numa passada própria pelo vídeo (passada.js) e guarda a cópia pequena de cada um (já girada);
+ * chama estrobo.aoMudar a cada avanço e estrobo.aoTerminar no fim.
  * @param {ReturnType<typeof grade>} gr A grade.
  */
 function lerGrade(gr) {
-  const p = { parar: false, fim: null };
-  passada = p; S.passada = true;
-  p.fim = (async () => {
-    const gen = S.gen, F = S.frames, na = new Set(gr.q), copias = new Map();
-    const oc = new OffscreenCanvas(gr.w, gr.h), g = oc.getContext("2d", { willReadFrequently: true });
-    while (S.busy) await new Promise((r) => setTimeout(r, 20));
-    if (S.decoder) { try { if (S.decoder.state !== "closed") S.decoder.close(); } catch {} S.decoder = null; }
-    const order = []; let q = 0, erro = null;
-    const dec = new VideoDecoder({
-      output: (f) => {
-        try {
-          const k = order[q++];
-          if (k == null || p.parar || gen !== S.gen || !na.has(k)) return;
-          g.setTransform(1, 0, 0, 1, 0, 0); g.translate(gr.w / 2, gr.h / 2); g.rotate(S.rot * Math.PI / 180);
-          const rw = S.rot % 180 ? gr.h : gr.w, rh = S.rot % 180 ? gr.w : gr.h;
-          g.drawImage(f, -rw / 2, -rh / 2, rw, rh);
-          copias.set(k, g.getImageData(0, 0, gr.w, gr.h).data);
-          estrobo.progresso = copias.size / gr.q.length; estrobo.aoMudar();
-        } catch (e) { erro = e; p.parar = true; }
-        finally { f.close(); }
-      },
-      error: (e) => { erro = erro || e; p.parar = true; },
-    });
-    try {
-      dec.configure(S.cfg);
-      let d = S.gopStart[F[S.start].d];
-      const dEnd = S.gopEnd[F[S.end].d];
-      while (d <= dEnd && !p.parar && gen === S.gen) {
-        const g1 = S.gopEnd[d], P = [];
-        for (let k = d; k <= g1; k++) P.push(S.presOf[k]);
-        P.sort((a, b) => a - b); order.push(...P);
-        for (let k = d; k <= g1 && !p.parar; k++) {
-          const s = S.samples[k], data = await lerAmostra(k);
-          if (p.parar || gen !== S.gen) break;
-          dec.decode(new EncodedVideoChunk({ type: k === d ? "key" : "delta", timestamp: Math.round(s.cts * 1e6 / S.ts), data }));
-          while (dec.decodeQueueSize > 3 && !p.parar) await new Promise((r) => setTimeout(r, 2));
-        }
-        d = g1 + 1;
-      }
-      if (!p.parar) await dec.flush();
-    } catch (e) { if (!p.parar) erro = erro || e; }
-    try { if (dec.state !== "closed") dec.close(); } catch {}
-    if (gen === S.gen && !p.parar && copias.size === gr.q.length) G = { ...gr, copias };
+  const copias = new Map(), gen = S.gen;
+  const oc = new OffscreenCanvas(gr.w, gr.h), g = oc.getContext("2d", { willReadFrequently: true });
+  const p = passada(S.start, S.end, new Set(gr.q), (k, f) => {
+    desenharGirado(g, f, gr.w, gr.h);
+    copias.set(k, g.getImageData(0, 0, gr.w, gr.h).data);
+    estrobo.progresso = copias.size / gr.q.length; estrobo.aoMudar();
+  });
+  lendo = p;
+  p.fim.then(({ ok, erro }) => {
+    if (lendo === p) lendo = null;
+    if (ok && gen === S.gen && copias.size === gr.q.length) G = { ...gr, copias };
     else if (erro) estrobo.msg = `Não consegui preparar o estrobo (${erro.message || erro}).`;
-    passada = null; S.passada = false;
     estrobo.aoTerminar();
-  })();
+  });
+}
+
+/**
+ * Espera o estrobo ficar pronto para o intervalo de agora (a saída, fase 11, precisa dele antes da passada dela);
+ * começa a leitura, se preciso. Desligado, já está pronto.
+ * @returns {Promise<boolean>} Se ficou pronto (false: intervalo longo demais, erro, ou outra passada no caminho).
+ */
+export async function esperarEstrobo() {
+  if (!ligado()) return true;
+  for (;;) {
+    if (prepararEstrobo()) return true;
+    if (estrobo.msg || (!lendo && passadaAtiva()) || S.tracking || S.oculta) return false;
+    if (lendo) await lendo.fim;
+    else await new Promise((r) => setTimeout(r, 30));
+    if (estrobo.msg) return false;
+  }
 }
 
 /**
@@ -128,7 +93,7 @@ export function prepararEstrobo() {
   G = null; A = null; O = null;
   if (gr.longo) { estrobo.msg = "O intervalo de análise é longo demais para o estrobo: aumente o \"a cada\" ou encurte o intervalo."; return false; }
   estrobo.msg = "";
-  if (!passada && !S.tracking && !S.oculta) { estrobo.progresso = 0; lerGrade(gr); }
+  if (!passadaAtiva() && !S.tracking && !S.oculta) { estrobo.progresso = 0; lerGrade(gr); }
   return false;
 }
 
@@ -192,3 +157,8 @@ export function rastroDe(i) {
  * @returns {boolean} Prontas.
  */
 export const estroboPronto = () => !!G && G.chave === grade().chave;
+/**
+ * Diz se a leitura do vídeo para o estrobo está em andamento (o aviso com a porcentagem).
+ * @returns {boolean} Lendo.
+ */
+export const estroboLendo = () => !!lendo;

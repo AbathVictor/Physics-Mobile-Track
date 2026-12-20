@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 // Testes das partes de cálculo, direto no Node (sem navegador): previsão, máscara circular, correlação e
 // modelo de objetos (várias massas e centro de massa), grandezas definidas pelo usuário (expressões do "Define…") e a
-// forma curta dos números longos (4·10⁶).
+// forma curta dos números longos (4·10⁶), as casas para n algarismos significativos e o montador de MP4 da saída.
 // Uso:  node tests/test_calculo.mjs
 import { predictNext } from "../js/rastreio/previsao.js";
 import { finalizeT, nccSearch } from "../js/rastreio/modelo.js";
 import { COM_MASSA, FAMILIAS, GRANDEZAS, cinematica, familia, nomeTracker, pontosPrecisos, unidadeDe } from "../js/cinematica.js";
 import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro } from "../js/vetores.js";
 import { ErroExpressao, VARIAVEIS, calcular, compilar, conferirSalvas, erroNoNome, lerNumero, nomeNovo, preparar } from "../js/definidas.js";
-import { fmtCurto, rotulosEscala } from "../js/util.js";
+import { casasPara, fmtCurto, rotulosEscala } from "../js/util.js";
+import { ESCALA_MP4, montarMp4 } from "../js/video/mp4saida.js";
 import { metadados, taxaDeCaptura } from "../js/video/metadados.js";
 import { PESOS, aplicarPixels, coefBrilho, conferirFiltros, filtrosIniciais, ligados, preparar as prepararFiltros, tabelaRealce, passoEstrobo, FADE_ESTROBO } from "../js/filtros.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
@@ -432,6 +433,36 @@ console.log("números longos: forma curta (mais de 6 algarismos, contando as cas
     "estrobo estragado no salvamento: esmaecimento até 0,5, tipo desconhecido desliga");
   const L = ligados({ ...filtrosIniciais(), estrobo: { tipo: "fantasma", fade: 0.05, claro: false } });
   conferir(L.estrobo && L.n === 1 && !L.pixel && L.algum, "o estrobo conta como ligado, mas não entra no shader nem no rastreamento");
+}
+
+console.log("algarismos significativos (fase 11)");
+{
+  const casos = [[2.3456, 3, 2], [1234.5, 3, 0], [0.012345, 3, 4], [9.9996, 4, 2], [99.96, 3, 0], [0.99996, 4, 3], [15.895, 2, 0], [5, 4, 3], [0, 3, 2], [1e-9, 2, 10]];
+  for (const [m, n, d] of casos) conferir(casasPara(m, n) === d, `${m} com ${n} algarismos: ${d} casas (${casasPara(m, n)})`);
+}
+
+console.log("montador de MP4 (saída, fase 11)");
+{
+  const amostras = [0, 1, 2, 3, 4].map((i) => ({ data: new Uint8Array([i, i, i, 7 + i]), ts: Math.round(i * 1e6 / 10), dur: 100000, key: i % 3 === 0 }));
+  const partes = montarMp4({ w: 360, h: 640, avcC: new Uint8Array([1, 0x64, 0, 0x1f, 0xff, 0xe0, 0]), amostras });
+  const b = new Uint8Array(partes.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of partes) { b.set(x, o); o += x.length; }
+  const dv = new DataView(b.buffer), txt = (i) => String.fromCharCode(...b.subarray(i, i + 4));
+  // caixas do primeiro nível
+  const topo = []; for (let i = 0; i < b.length;) { const n = dv.getUint32(i); topo.push([txt(i + 4), i, n]); i += n; }
+  conferir(topo.map((t) => t[0]).join() === "ftyp,moov,mdat" && topo.reduce((s, t) => s + t[2], 0) === b.length, `caixas ftyp, moov e mdat, somando o arquivo (${topo.map((t) => t[0])})`);
+  // procura uma caixa dentro do moov (pelo tipo)
+  const achar = (tipo) => { for (let i = 0; i < b.length - 4; i++) if (txt(i) === tipo) return i - 4; return -1; };
+  const stco = achar("stco"), inicio = dv.getUint32(stco + 16), mdat = topo[2][1];
+  conferir(inicio === mdat + 8 && b[inicio] === 0 && b[inicio + 4] === 1, `o índice aponta para o primeiro quadro, logo depois do cabeçalho do mdat (${inicio})`);
+  const stts = achar("stts");
+  conferir(dv.getUint32(stts + 12) === 1 && dv.getUint32(stts + 16) === 5 && dv.getUint32(stts + 20) === ESCALA_MP4 / 10, "stts: 5 quadros de 1/10 s");
+  const stss = achar("stss");
+  conferir(dv.getUint32(stss + 12) === 2 && dv.getUint32(stss + 16) === 1 && dv.getUint32(stss + 20) === 4, "stss: os quadros-chave 1 e 4");
+  const stsz = achar("stsz");
+  conferir(dv.getUint32(stsz + 16) === 5 && dv.getUint32(stsz + 20) === 4, "stsz: 5 quadros de 4 bytes");
+  const mvhd = achar("mvhd");
+  conferir(dv.getUint32(mvhd + 20) === ESCALA_MP4 && dv.getUint32(mvhd + 24) === ESCALA_MP4 / 2, "duração de 0,5 s no cabeçalho");
+  conferir(achar("ctts") < 0 && achar("avcC") > 0, "sem ctts (sem quadros B) e com a configuração do decodificador (avcC)");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

@@ -303,6 +303,14 @@ textarea.fallback { width: 100%; min-height: 140px; font-family: var(--font-mono
 .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 8px; font-size: 0.86rem; z-index: 50; max-width: calc(100% - 32px); text-align: center; }
 /* celular em pé (js/paisagem.js): por hora a página só funciona deitada; o aviso cobre tudo, acima da gaveta ≡ e
    das mensagens */
+/* saída (fase 11, saida.js): véu sobre o aplicativo com o progresso e, no fim, Compartilhar e Salvar */
+.saida-veu { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.55); }
+.saida-veu[hidden] { display: none; }
+.saida-caixa { width: min(340px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 10px; background: var(--surface); color: var(--ink); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+.saida-caixa h2 { margin: 0; font-size: 1.05rem; }
+.saida-caixa progress { width: 100%; accent-color: var(--accent); }
+.saida-caixa .note { margin: 0; }
+.saida-caixa .row { justify-content: flex-end; flex-wrap: wrap; }
 .gire { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px; background: var(--bg); }
 .gire[hidden] { display: none; }
 body.gire-on { overflow: hidden; }

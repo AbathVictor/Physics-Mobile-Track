@@ -16,7 +16,7 @@ import { updateReadout } from "./paineis.js";
 import { $, clampF, fmt, parseNum } from "./util.js";
 import { fatoresMassa, somar, vetorNoQuadro } from "./vetores.js";
 import { filtrada } from "./video/filtrogl.js";
-import { estrobo, estroboPronto, prepararEstrobo, rastroDe } from "./video/estrobo.js";
+import { estrobo, estroboLendo, estroboPronto, prepararEstrobo, rastroDe } from "./video/estrobo.js";
 
 // Vista com zoom: S.view.z é o aumento; (vx, vy) é o canto superior esquerdo da região visível, em pixels do vídeo.
 export const cv = $("cv"), ctx = cv.getContext("2d");
@@ -186,12 +186,33 @@ function drawMain() {
   }
   drawOverlays(g, { k, ox: -v.vx * k, oy: -v.vy * k });
   if (S.naPrevia) label(g, "prévia", cssW / 2, 20, "#fff");
-  else if (S.filtros.estrobo.tipo !== "nao" && !estroboPronto() && S.passada) label(g, `preparando o estrobo · ${Math.round(100 * estrobo.progresso)}%`, cssW / 2, 20, "#fff");
+  else if (S.filtros.estrobo.tipo !== "nao" && !estroboPronto() && estroboLendo()) label(g, `preparando o estrobo · ${Math.round(100 * estrobo.progresso)}%`, cssW / 2, 20, "#fff");
   // lupa: só ao arrastar uma ponta da escala ou a origem dos eixos
   const alvoLupa = S.mode === "escala" && (S.grab === "p1" || S.grab === "p2") ? S.scale[S.grab]
     : S.mode === "escala" && S.grab ? pontoDaChave(S.grab) : S.mode === "eixos" && S.grab === "o" ? S.axes.o : null;
   if (S.lupa && alvoLupa) desenharLupa(alvoLupa, S.lupa.x, S.lupa.y, k);
   else esconderLupa();
+}
+/**
+ * Desenha um quadro para a saída (fase 11: imagem e vídeo com as marcas) numa tela do tamanho da imagem: o quadro
+ * (já girado, em `base`) com os filtros ligados, o rastro do estrobo e as sobreposições como em Navegar, sem zoom. As
+ * marcas ficam do tamanho que têm na tela do celular, em proporção à imagem (a largura de referência é a do vídeo na
+ * tela; sem ela, 400 px).
+ * @param {OffscreenCanvasRenderingContext2D|CanvasRenderingContext2D} g O contexto da saída.
+ * @param {number} i O quadro.
+ * @param {OffscreenCanvas|HTMLCanvasElement} base O quadro girado, do tamanho da saída (um objeto novo por quadro ou
+ *   o mesmo redesenhado: o filtro é refeito sempre).
+ */
+export function desenharSaida(g, i, base) {
+  const W = base.width, H = base.height;
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
+  g.drawImage(filtrada(base, true), 0, 0, W, H);
+  if (S.filtros.estrobo.tipo !== "nao") { const rs = rastroDe(i); if (rs) g.drawImage(rs, 0, 0, W, H); }
+  const ref = cssW > 0 ? cssW : 400, u = W / ref, cur = S.cur;
+  g.setTransform(u, 0, 0, u, 0, 0);
+  try { S.cur = i; drawOverlays(g, { k: ref / S.dispW, ox: 0, oy: 0, w: ref, h: H / u, limpo: true }); }
+  finally { S.cur = cur; g.setTransform(1, 0, 0, 1, 0, 0); }
 }
 /**
  * Atualiza a linha do zoom (aumento, aviso de "carregando a imagem em resolução cheia", botão de voltar sem zoom)
@@ -298,15 +319,16 @@ function seta(g, x0, y0, x1, y1, cor, contorno, traco, esp = 1) {
  * @param {Array<object>} ordem Objetos na ordem de desenho (o ativo por último).
  * @param {object|null} ativo O objeto ativo.
  * @param {boolean} varios Há mais de um objeto (os rótulos levam a letra).
+ * @param {string} modo A ferramenta (na saída, "nav").
  */
-function desenharVetores(g, P, T, ordem, ativo, varios) {
+function desenharVetores(g, P, T, ordem, ativo, varios, modo) {
   const V = S.vet; S.vetN = {}; noQuadro = [];
   const fat = V.xm ? fatoresMassa(S.objs) : null;
   if (V.r || V.v || V.a) for (const o of ordem) {
     const n = { r: 0, v: 0, a: 0 }; S.vetN[o.nome] = n;
     const pts = pontosDe(o), val = new Map([...pts].filter(([i]) => inInterval(i)));
     if (!val.has(S.cur) && S.rastro === "nenhum") continue;
-    const marcando = o === ativo && o.tipo === "massa" && S.mode === "marcar";
+    const marcando = o === ativo && o.tipo === "massa" && modo === "marcar";
     const curto = S.rastro === "curto", desde = S.cur - RASTRO_CURTO * S.every;
     const quadros = [...val.keys()].filter((i) => i === S.cur
       || (!marcando && S.rastro !== "nenhum" && (!curto || (i < S.cur && i >= desde))));
@@ -324,7 +346,7 @@ function desenharVetores(g, P, T, ordem, ativo, varios) {
         // no quadro atual, a seta solta (arrastada pelo usuário) sai de onde foi deixada
         const chave = o.nome + ":" + q, solto = atual ? S.vetSoltos.get(chave) : null, cauda = solto || base;
         const [x0, y0] = P(cauda), x1 = x0 + vec.dx * T.k, y1 = y0 + vec.dy * T.k;
-        if (atual && S.vetSel === chave) stroke2(g, SELECAO, 9, () => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); }, SELECAO);
+        if (atual && !T.limpo && S.vetSel === chave) stroke2(g, SELECAO, 9, () => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); }, SELECAO);
         if (q === "r") seta(g, x0, y0, x1, y1, o.cor, OV.edge, null);
         else seta(g, x0, y0, x1, y1, VET[q].cor, VET[q].contorno, VET[q].traco);
         if (!atual) continue;
@@ -336,7 +358,7 @@ function desenharVetores(g, P, T, ordem, ativo, varios) {
   }
   // a soma por cima das outras setas (no toque, ganha nos empates)
   desenharSoma(g, P, T, fat);
-  mostrarRepor();
+  if (!T.limpo) mostrarRepor();
 }
 /**
  * Rótulo de uma seta: r, v, a ou, com o "× massa", p e F.
@@ -369,7 +391,7 @@ function desenharSoma(g, P, T, fat) {
   const solto = S.vetSoltos.get("soma"), cauda = solto || S.axes.o;
   const s = somar(cauda, parcelas); if (!s) return;
   const [x0, y0] = P(cauda), x1 = x0 + s.total.dx * T.k, y1 = y0 + s.total.dy * T.k;
-  if (S.vetSel === "soma") stroke2(g, SELECAO, 12, () => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); }, SELECAO);
+  if (!T.limpo && S.vetSel === "soma") stroke2(g, SELECAO, 12, () => { g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); }, SELECAO);
   objs.forEach((o, j) => {
     const [a0, b0] = P(s.caudas[j]), d = parcelas[j];
     if (q === "r") seta(g, a0, b0, a0 + d.dx * T.k, b0 + d.dy * T.k, o.cor, OV.edge, null, 0.6);
@@ -415,16 +437,20 @@ export const rotuloDaFita = () => fitaRect;
  * quadro atual de todos os objetos (cada um na sua cor, o ativo por cima; com mais de um objeto, a letra da massa ou o
  * nome do centro de massa; pontos fora do intervalo ou futuros na cor de borda do tema) e a mira âmbar com o círculo do
  * alvo do rastreamento (só para marcar uma massa: o anel a distingue das marcas mesmo com uma massa de cor parecida).
+ * Na saída (fase 11, T.limpo), desenha como em Navegar: sem a mira, as alças, o destaque da seta selecionada e os
+ * eixos fortes; os rastros de todos os objetos.
  * @param {CanvasRenderingContext2D} g Contexto do canvas.
- * @param {{k: number, ox: number, oy: number}} T Escala da vista e deslocamento (px da tela).
+ * @param {{k: number, ox: number, oy: number, w?: number, h?: number, limpo?: boolean}} T Escala da vista e
+ *   deslocamento (px da tela); o tamanho da área (sem ele, o do vídeo na tela) e o modo limpo da saída.
  */
 function drawOverlays(g, T) {
   const P = (p) => [p.x * T.k + T.ox, p.y * T.k + T.oy];
   const W = S.dispW, H = S.dispH, diag = Math.hypot(W, H);
+  const modo = T.limpo ? "nav" : S.mode, aw = T.w ?? cssW, ah = T.h ?? cssH;
   fitaRect = null;
   // eixos
   const a = S.axes.ang, o = S.axes.o, ux = { x: Math.cos(a), y: -Math.sin(a) }, uy = { x: -Math.sin(a), y: -Math.cos(a) };
-  const strongAx = S.mode === "eixos";
+  const strongAx = modo === "eixos";
   g.globalAlpha = strongAx ? 1 : 0.35;
   const [ox0, oy0] = P(o);
   const xa = P({ x: o.x - ux.x * diag, y: o.y - ux.y * diag }), xb = P({ x: o.x + ux.x * diag, y: o.y + ux.y * diag });
@@ -441,8 +467,8 @@ function drawOverlays(g, T) {
     if (S.grab === "a") circle(g, hx, hy, 3, OV.axis, true);
   }
   // escala
-  if (S.mode === "escala" || escalaReal() > 0) {
-    g.globalAlpha = S.mode === "escala" ? 1 : 0.6;
+  if (modo === "escala" || escalaReal() > 0) {
+    g.globalAlpha = modo === "escala" ? 1 : 0.6;
     const p1 = P(S.scale.p1), p2 = P(S.scale.p2);
     const dx = p2[0] - p1[0], dy = p2[1] - p1[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 8, ny = dx / L * 8;
     stroke2(g, OV.scale, 2, () => {
@@ -450,7 +476,7 @@ function drawOverlays(g, T) {
       g.moveTo(p1[0] - nx, p1[1] - ny); g.lineTo(p1[0] + nx, p1[1] + ny);
       g.moveTo(p2[0] - nx, p2[1] - ny); g.lineTo(p2[0] + nx, p2[1] + ny);
     });
-    if (S.mode === "escala") {
+    if (modo === "escala") {
       circle(g, p1[0], p1[1], 10, OV.scale, false); circle(g, p2[0], p2[1], 10, OV.scale, false);
       if (S.grab === "p1") circle(g, p1[0], p1[1], 3, OV.scale, true);
       if (S.grab === "p2") circle(g, p2[0], p2[1], 3, OV.scale, true);
@@ -458,10 +484,10 @@ function drawOverlays(g, T) {
     const Lv = parseNum(S.scale.len);
     const rr = label(g, Lv > 0 ? `${fmt(Lv, decOf(S.scale.len))} ${S.scale.unit}` : "digite a distância", (p1[0] + p2[0]) / 2 + nx * 2.4, (p1[1] + p2[1]) / 2 + ny * 2.4, OV.scale);
     // na ferramenta Escala, um toque na etiqueta abre o campo para digitar a distância (fita.js, como no Tracker)
-    if (S.mode === "escala") fitaRect = rr;
+    if (modo === "escala") fitaRect = rr;
     g.globalAlpha = 1;
   }
-  desenharMedidas(g, P);
+  desenharMedidas(g, P, modo);
   // rastros e pontos do quadro atual de todos os objetos, cada um na sua cor, com o objeto ativo por cima;
   // com mais de um objeto, cada ponto do quadro atual leva a letra da massa (ou o nome do centro de massa, "cm A").
   // Rastro (decisões do autor, 23/11/2026, como o do Tracker): nenhum, curto ou completo. O curto mostra só os
@@ -472,7 +498,7 @@ function drawOverlays(g, T) {
   const ordem = S.objs.filter((o) => o !== ativo); if (ativo) ordem.push(ativo);
   S.rastroN = {};
   for (const o of ordem) {
-    const pts = pontosDe(o), eh = o === ativo, marcando = eh && o.tipo === "massa" && S.mode === "marcar";
+    const pts = pontosDe(o), eh = o === ativo, marcando = eh && o.tipo === "massa" && modo === "marcar";
     let n = 0;
     if (S.rastro !== "nenhum" && !marcando) {
       const r = eh ? 2.4 : 1.8, curto = S.rastro === "curto", desde = S.cur - RASTRO_CURTO * S.every;
@@ -480,7 +506,7 @@ function drawOverlays(g, T) {
         if (i === S.cur || (curto && (i > S.cur || i < desde))) continue;
         n++;
         const [x, y] = P(p);
-        if (x < -10 || y < -10 || x > cssW + 10 || y > cssH + 10) continue;
+        if (x < -10 || y < -10 || x > aw + 10 || y > ah + 10) continue;
         const cinza = i > S.cur || !inInterval(i);
         g.globalAlpha = eh ? 0.95 : 0.7;
         circle(g, x, y, r, cinza ? OV.line : o.cor, true, OV.edge);
@@ -497,12 +523,12 @@ function drawOverlays(g, T) {
     else circle(g, x, y, 1.8, o.cor, true, OV.edge);
     if (varios) label(g, o.tipo === "cm" ? o.nome : o.letra, x + 16, y - 16, o.cor);
   }
-  desenharVetores(g, P, T, ordem, ativo, varios);
+  desenharVetores(g, P, T, ordem, ativo, varios, modo);
   // mira (âmbar): um anel com contorno escuro e quatro traços para fora, com o centro vazio e um ponto fino no
   // meio, para ver o alvo por baixo. A forma de anel a distingue das marcas mesmo com uma massa de cor parecida.
   // Só aparece para marcar uma massa (o centro de massa não se marca) e com "marcar a massa" ligado (pedido do autor,
   // 29/11/2026: desligado, o toque não move a mira, e ela só atrapalharia a vista dos vetores).
-  miraDesenhada = S.mode === "marcar" && !!S.cross && ativoEhMassa() && S.marcaMassa;
+  miraDesenhada = modo === "marcar" && !!S.cross && ativoEhMassa() && S.marcaMassa;
   if (miraDesenhada) {
     const [x, y] = P(S.cross), r = 9, arm = 12;
     stroke2(g, OV.amber, 2, () => {
@@ -528,10 +554,11 @@ function drawOverlays(g, T) {
  * base mais grossa (o braço de referência), o arco da base até o braço e a etiqueta com o ângulo.
  * @param {CanvasRenderingContext2D} g Contexto do canvas.
  * @param {function({x: number, y: number}): number[]} P Converte um ponto da imagem para a tela.
+ * @param {string} modo A ferramenta (na saída, "nav").
  */
-function desenharMedidas(g, P) {
+function desenharMedidas(g, P, modo) {
   const M = S.medidas; if (!M || (!M.fitas.length && !M.transf.length)) return;
-  const forte = S.mode === "escala", cor = OV.medida;
+  const forte = modo === "escala", cor = OV.medida;
   g.globalAlpha = forte ? 1 : 0.6;
   const alca = (chave, x, y) => { if (!forte) return; circle(g, x, y, 10, cor, false); if (S.grab === chave) circle(g, x, y, 3, cor, true); };
   for (const f of M.fitas) {

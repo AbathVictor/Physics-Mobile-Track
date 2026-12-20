@@ -10,7 +10,7 @@ import { persist } from "./analise.js";
 import { agendarRender } from "./desenho.js";
 import { S } from "./estado.js";
 import { FADE_ESTROBO, filtrosIniciais, ligados } from "./filtros.js";
-import { estrobo, estroboPronto } from "./video/estrobo.js";
+import { estrobo, estroboLendo, estroboPronto } from "./video/estrobo.js";
 import { pump } from "./video/decodificador.js";
 import { $, fmt } from "./util.js";
 
@@ -72,7 +72,7 @@ export function renderFiltros() {
  */
 function renderEstroboMsg() {
   const ligado = S.filtros.estrobo.tipo !== "nao", m = $("estroboMsg");
-  m.textContent = !ligado ? "" : estrobo.msg ? estrobo.msg : estroboPronto() ? "" : S.passada ? `Lendo o vídeo para o estrobo: ${Math.round(100 * estrobo.progresso)}%` : "";
+  m.textContent = !ligado ? "" : estrobo.msg ? estrobo.msg : estroboPronto() ? "" : estroboLendo() ? `Lendo o vídeo para o estrobo: ${Math.round(100 * estrobo.progresso)}%` : "";
   m.className = "status" + (ligado && estrobo.msg ? " bad" : "");
 }
 // a passada do estrobo: a cada avanço, o aviso (e a tela, com a porcentagem); no fim, o painel, a tela e o

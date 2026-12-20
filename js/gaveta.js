@@ -16,6 +16,7 @@ import { diagPairs, copiarDiagnostico } from "./diagnostico.js";
 import { S, support } from "./estado.js";
 import { IC } from "./icones.js";
 import { medindoAgora, medirVideo } from "./medicao.js";
+import { exportarImagem, exportarVideo, gravaVideo, podeSair } from "./saida.js";
 import { escolherTema, temaEscolhido } from "./tema.js";
 import { $, esc, kv, toast } from "./util.js";
 
@@ -29,6 +30,8 @@ const MENU = [
     { id: "csvExcel", rotulo: "Exportar CSV para Excel e Planilhas", detalhe: "ponto e vírgula entre colunas, vírgula decimal", icone: IC.baixar, acao: () => exportarCsv("excel"), pode: () => temDados() && !!S.dl },
     { id: "csvIntl", rotulo: "Exportar CSV internacional (Python)", detalhe: "vírgula entre colunas, ponto decimal", icone: IC.baixar, acao: () => exportarCsv("intl"), pode: () => temDados() && !!S.dl },
     { id: "grafico", rotulo: "Exportar o gráfico como imagem", detalhe: "PNG, como escolhido em Imagem do gráfico (passo 7)", icone: IC.galeria, acao: exportarGrafico, pode: () => S.frames.length > 0 && temGrafico() && !!S.dl },
+    { id: "imagem", rotulo: "Imagem do quadro com as marcas", detalhe: "PNG do quadro atual, para compartilhar", icone: IC.galeria, acao: exportarImagem, pode: podeSair },
+    { id: "video", rotulo: "Vídeo com as marcas", detalhe: "MP4 do intervalo de análise", icone: IC.filme, acao: exportarVideo, pode: () => podeSair() && gravaVideo() },
     { id: "copiar", rotulo: "Copiar tabela", detalhe: () => S.fmt === "intl" ? "no formato internacional" : "para colar no Excel e Planilhas", icone: IC.copiar, acao: copiarTabela, pode: temDados },
   ] },
   { grupo: "Ferramentas", itens: [

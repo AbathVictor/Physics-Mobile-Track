@@ -120,7 +120,7 @@ async def main():
         await pg.evaluate("(() => { const e = document.getElementById('every'); e.value = '3'; e.dispatchEvent(new Event('change')); })()")
         await pg.wait_for_function("__va.passada", timeout=5000)
         # como o rastreamento: liga S.tracking e pede para parar (desenhar, então, não recomeça a passada)
-        await pg.evaluate("async () => { __va.tracking = true; await (await import('./js/video/estrobo.js')).pararPassada(); (await import('./js/desenho.js')).render(); }")
+        await pg.evaluate("async () => { __va.tracking = true; await (await import('./js/video/passada.js')).pararPassada(); (await import('./js/desenho.js')).render(); }")
         r = await pg.evaluate("async () => [__va.passada, (await import('./js/video/estrobo.js')).estroboPronto()]")
         R.conferir(r == [False, False], f"a passada para quando o rastreamento pede, e não recomeça durante ele ({r})")
         await pg.evaluate("async () => { __va.tracking = false; (await import('./js/desenho.js')).render(); }")

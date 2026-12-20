@@ -26,7 +26,7 @@ import { $, clampF, fmt } from "../util.js";
 import { copyFrame, lerAmostra, pump, putCache } from "../video/decodificador.js";
 import { aplicarPixels } from "../filtros.js";
 import { preparoAtual } from "../video/filtrogl.js";
-import { pararPassada } from "../video/estrobo.js";
+import { pararPassada } from "../video/passada.js";
 
 // estado do rastreamento: em andamento, pedido de parar (e se foi o usuário), modelos fino (tf) e grosso (tc), raio do
 // alvo (R), escala do nível grosso (sx; a do fino, sf, vem em initTemplate), deslocamento entre a mira e o centro do
@@ -221,7 +221,7 @@ async function runTrack() {
   stopPlay();
   TR.running = true; TR.stop = false; TR.userStop = false; S.tracking = true; setTrackUI(true);
   trackMsg("Preparando o rastreamento…");
-  // a passada do estrobo usa o decodificador: para antes (ela recomeça depois, se o estrobo continuar ligado)
+  // uma passada pelo vídeo (estrobo) usa o decodificador: para antes (o estrobo recomeça depois, se continuar ligado)
   await pararPassada();
   while (S.busy) await sleep(20);
   // um decodificador só por vez (fase 2 do plano de memória): o do aplicativo é fechado; o pump cria outro depois
