@@ -126,13 +126,15 @@
 
     <section class="block" id="blocoFiltros" data-etapa="intervalo" data-ajuda>
       <h2>Filtros<span class="st def" id="stFiltros">nenhum</span></h2>
-      <p class="note">Toque num filtro e ajuste na barra; o vídeo muda na hora. Eles valem juntos, cada um uma vez, nesta ordem: brilho e contraste, realce, cinza, negativo. Como no Tracker, o rastreamento automático procura na imagem filtrada: mais contraste ajuda quando a massa se parece com o fundo. Os pontos já marcados não mudam.</p>
+      <p class="note">Toque num filtro e ajuste na barra; o vídeo muda na hora. Eles valem juntos, cada um uma vez, nesta ordem: brilho e contraste, realce, cinza, negativo, estrobo. Como no Tracker, o rastreamento automático procura na imagem filtrada: mais contraste ajuda quando a massa se parece com o fundo. Os pontos já marcados não mudam.</p>
+      <p class="note">Estrobo: mostra no quadro atual o rastro dos quadros anteriores do intervalo de análise, do início até ele, com o passo "a cada" da marcação; o estroboscópico com esmaecimento zero é a foto estroboscópica do movimento. Ao ligar, o vídeo é lido uma vez (alguns segundos). O rastreamento automático não usa o estrobo.</p>
       <div class="filtro-chips" id="filtroChips" role="group" aria-label="Filtros">
         <button type="button" data-filtro="brilho" aria-pressed="true">Brilho</button>
         <button type="button" data-filtro="contraste" aria-pressed="false">Contraste</button>
         <button type="button" data-filtro="realce" aria-pressed="false">Realce</button>
         <button type="button" data-filtro="cinza" aria-pressed="false">Cinza</button>
         <button type="button" data-filtro="negativo" aria-pressed="false">Negativo</button>
+        <button type="button" data-filtro="estrobo" aria-pressed="false">Estrobo</button>
       </div>
       <div class="filtro-ctl" id="filtroBarra">
         <div class="filtro-lin"><input type="range" id="filtroVal" min="-128" max="128" step="1" value="0"><output id="filtroNum" for="filtroVal">0</output><button class="btn ghost small" id="filtroZero" type="button">zerar</button></div>
@@ -148,6 +150,15 @@
       </div>
       <div class="filtro-ctl" id="filtroNeg" hidden>
         <div class="seg" id="negSeg" role="group" aria-label="Negativo"><button type="button" data-neg="0" aria-pressed="true">desligado</button><button type="button" data-neg="1" aria-pressed="false">ligado</button></div>
+      </div>
+      <div class="filtro-ctl" id="filtroEstrobo" hidden>
+        <div class="seg" id="estroboSeg" role="group" aria-label="Estrobo"><button type="button" data-estrobo="nao" aria-pressed="true">nenhum</button><button type="button" data-estrobo="fantasma" aria-pressed="false">fantasma</button><button type="button" data-estrobo="escuro" aria-pressed="false">fantasma escuro</button><button type="button" data-estrobo="estrobo" aria-pressed="false">estroboscópico</button></div>
+        <div id="estroboAjuste" hidden>
+          <div class="filtro-lin"><input type="range" id="estroboFade" min="0" max="50" step="1" aria-label="Esmaecimento do rastro"><output id="estroboFadeNum" for="estroboFade"></output></div>
+          <div class="filtro-pontas"><span>rastro fica</span><span>rastro some</span></div>
+          <div class="seg" id="estroboClaroSeg" role="group" aria-label="Cor do rastro" hidden><button type="button" data-claro="0" aria-pressed="true">rastro escuro</button><button type="button" data-claro="1" aria-pressed="false">rastro claro</button></div>
+        </div>
+        <p class="status" id="estroboMsg"></p>
       </div>
       <div class="row"><button class="btn ghost small" id="filtrosDesl" type="button">Desligar todos</button></div>
     </section>

@@ -10,7 +10,7 @@ import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro 
 import { ErroExpressao, VARIAVEIS, calcular, compilar, conferirSalvas, erroNoNome, lerNumero, nomeNovo, preparar } from "../js/definidas.js";
 import { fmtCurto, rotulosEscala } from "../js/util.js";
 import { metadados, taxaDeCaptura } from "../js/video/metadados.js";
-import { PESOS, aplicarPixels, coefBrilho, conferirFiltros, filtrosIniciais, ligados, preparar as prepararFiltros, tabelaRealce } from "../js/filtros.js";
+import { PESOS, aplicarPixels, coefBrilho, conferirFiltros, filtrosIniciais, ligados, preparar as prepararFiltros, tabelaRealce, passoEstrobo, FADE_ESTROBO } from "../js/filtros.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -406,6 +406,32 @@ console.log("números longos: forma curta (mais de 6 algarismos, contando as cas
   conferir(cf.brilho === 128 && cf.contraste === 50 && cf.realce === -40 && cf.cinza === "nao" && cf.pesos.join() === "0.3,0.59,0.11" && cf.negativo === false,
     `filtros estragados no salvamento: limites, padrões (${JSON.stringify(cf)})`);
   conferir(ligados({ ...filtrosIniciais(), brilho: 5, contraste: 60 }).n === 2, "brilho e contraste contam separados");
+}
+
+// estrobo (fase 9b): um passo, pixel a pixel, com as contas do Tracker
+{
+  console.log("estrobo");
+  const px = (...c) => new Uint8ClampedArray(c.flatMap((v) => [...v, 255]));
+  const passo = (e, est, cur) => { const novo = new Uint8ClampedArray(cur.length), out = new Uint8ClampedArray(cur.length); passoEstrobo({ fade: FADE_ESTROBO[e.tipo], claro: false, ...e }, est, cur, novo, out); return [Array.from(novo), Array.from(out)]; };
+  let [n, o] = passo({ tipo: "fantasma" }, null, px([90, 60, 30]));
+  conferir(n.slice(0, 3).join() === "60,60,60" && o[3] === 0, "fantasma, primeiro quadro: guarda o valor (média 60), nada aparece");
+  [n, o] = passo({ tipo: "fantasma" }, px([200, 200, 200]), px([60, 40, 50]));
+  conferir(o.join() === "190,190,190,255" && n[0] === 190, "fantasma: 0,95 · 200 = 190, mais claro que o quadro (50): aparece em cinza e fica guardado");
+  [n, o] = passo({ tipo: "fantasma" }, px([40, 40, 40]), px([200, 200, 200]));
+  conferir(o[3] === 0 && n[0] === 200, "fantasma mais escuro que o quadro: vale o quadro, que passa a ser o guardado");
+  [n, o] = passo({ tipo: "escuro" }, px([20, 20, 20]), px([200, 200, 200]));
+  conferir(o.join() === "31,31,31,255", `fantasma escuro: 255 − 0,95 · 235 = 31,75 → 31, mais escuro que o quadro: aparece (${o})`);
+  [n, o] = passo({ tipo: "estrobo" }, px([10, 20, 30]), px([200, 200, 200]));
+  conferir(o.join() === "10,20,30,255" && n.slice(0, 3).join() === "10,20,30", "estroboscópico (rastro escuro, esmaecimento 0): a imagem anterior fica, colorida, onde é mais escura");
+  [n, o] = passo({ tipo: "estrobo" }, px([200, 200, 200]), px([10, 20, 30]));
+  conferir(o[3] === 0 && n.slice(0, 3).join() === "10,20,30", "estroboscópico: onde o quadro é mais escuro, vale o quadro");
+  [n, o] = passo({ tipo: "estrobo", claro: true, fade: 0.1 }, px([250, 250, 250]), px([10, 10, 10]));
+  conferir(o.join() === "225,225,225,255", "estroboscópico com rastro claro e esmaecimento 0,1: 0,9 · 250 = 225, mais claro: aparece");
+  const cf = conferirFiltros({ estrobo: { tipo: "estrobo", fade: 3, claro: true } }), cf2 = conferirFiltros({ estrobo: { tipo: "x", fade: "y" } });
+  conferir(cf.estrobo.tipo === "estrobo" && cf.estrobo.fade === 0.5 && cf.estrobo.claro && cf2.estrobo.tipo === "nao" && cf2.estrobo.fade === 0.05,
+    "estrobo estragado no salvamento: esmaecimento até 0,5, tipo desconhecido desliga");
+  const L = ligados({ ...filtrosIniciais(), estrobo: { tipo: "fantasma", fade: 0.05, claro: false } });
+  conferir(L.estrobo && L.n === 1 && !L.pixel && L.algum, "o estrobo conta como ligado, mas não entra no shader nem no rastreamento");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

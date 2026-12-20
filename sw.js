@@ -12,7 +12,7 @@
 // de Oscilações. Por isso o nome tem um prefixo próprio, e cada um apaga só as cópias com o seu prefixo (antes, o
 // service worker apagava todas as outras, o que apagaria as de outro aplicativo no mesmo endereço).
 const PREFIXO = "vam-";
-const VERSAO = PREFIXO + "25";
+const VERSAO = PREFIXO + "26";
 const ARQUIVOS = [
   "./",
   "index.html",
@@ -82,6 +82,7 @@ const ARQUIVOS = [
   "js/vetores.js",
   "js/video/conteiner.js",
   "js/video/decodificador.js",
+  "js/video/estrobo.js",
   "js/video/exemplo.js",
   "js/video/filtrogl.js",
   "js/video/leitor.js",

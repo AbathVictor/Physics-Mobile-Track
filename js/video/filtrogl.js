@@ -88,7 +88,7 @@ let ultimo = null, ultimoVer = -1, cpu = null;
  */
 export function filtrada(src) {
   sincronizar();
-  if (!src || !P.L.algum) return src;
+  if (!src || !P.L.pixel) return src;
   const g = iniciarGL(), alvo = g ? g.cv : cpu;
   if (src === ultimo && ultimoVer === ver && alvo) return alvo;
   try {

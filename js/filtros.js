@@ -1,21 +1,27 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 /**
- * @file Filtros de vídeo (fase 9a, como os do Tracker): brilho e contraste, realce de claros e escuros, escala de
- * cinza e negativo, sem empilhar (cada um no máximo uma vez, nesta ordem). As contas são as do Tracker (classes
- * BrightnessFilter, LogFilter, GrayScaleFilter e NegativeFilter da biblioteca osp, GPL: só as fórmulas, nenhum código
- * copiado). Sem DOM: testado no Node; a tela usa a mesma conta num shader (video/filtrogl.js).
+ * @file Filtros de vídeo (fases 9a e 9b, como os do Tracker): brilho e contraste, realce de claros e escuros, escala
+ * de cinza e negativo, sem empilhar (cada um no máximo uma vez, nesta ordem), e por último o estrobo (fantasma,
+ * fantasma escuro ou estroboscópico, um de cada vez: decisão do autor em 20/12/2026). As contas são as do Tracker
+ * (classes BrightnessFilter, LogFilter, GrayScaleFilter, NegativeFilter, GhostFilter, DarkGhostFilter e StrobeFilter da
+ * biblioteca osp, GPL: só as fórmulas, nenhum código copiado). Sem DOM: testado no Node; a tela usa a mesma conta num
+ * shader (video/filtrogl.js) e o estrobo, video/estrobo.js.
  */
 
 /** Pesos da escala de cinza: "vídeo" (os do Tracker, 0,30/0,59/0,11) e "plana" (um terço cada). */
 export const PESOS = { video: [0.3, 0.59, 0.11], plana: [1 / 3, 1 / 3, 1 / 3] };
 
+/** O esmaecimento inicial de cada tipo de estrobo, como no Tracker (fantasmas 0,05; estroboscópico 0, sem sumir). */
+export const FADE_ESTROBO = { fantasma: 0.05, escuro: 0.05, estrobo: 0 };
 /**
  * Filtros desligados (a imagem como foi gravada).
- * @returns {{brilho: number, contraste: number, realce: number, cinza: string, pesos: number[], negativo: boolean}}
- *   Brilho de −128 a 128 (0), contraste de 0 a 100 (50), realce de −100 a 100 (0, negativo realça os escuros),
- *   cinza "nao", "video", "plana" ou "pers" (com os pesos R, G, B de 0 a 1) e negativo.
+ * @returns {{brilho: number, contraste: number, realce: number, cinza: string, pesos: number[], negativo: boolean,
+ *   estrobo: {tipo: string, fade: number, claro: boolean}}} Brilho de −128 a 128 (0), contraste de 0 a 100 (50), realce
+ *   de −100 a 100 (0; positivo realça os escuros), cinza "nao", "video", "plana" ou "pers" (com os pesos R, G, B de 0 a
+ *   1), negativo e o estrobo: tipo "nao", "fantasma", "escuro" (fantasma escuro) ou "estrobo" (estroboscópico),
+ *   esmaecimento de 0 a 0,5 e, no estroboscópico, rastro claro (senão escuro).
  */
-export const filtrosIniciais = () => ({ brilho: 0, contraste: 50, realce: 0, cinza: "nao", pesos: [0.3, 0.59, 0.11], negativo: false });
+export const filtrosIniciais = () => ({ brilho: 0, contraste: 50, realce: 0, cinza: "nao", pesos: [0.3, 0.59, 0.11], negativo: false, estrobo: { tipo: "nao", fade: 0.05, claro: false } });
 
 /**
  * Um número inteiro dentro de um intervalo, ou o padrão.
@@ -42,19 +48,27 @@ export function conferirFiltros(f) {
   if (Array.isArray(f.pesos) && f.pesos.length === 3 && f.pesos.every((p) => Number.isFinite(p) && p >= 0 && p <= 1) && f.pesos.some((p) => p > 0))
     r.pesos = f.pesos.map((p) => Math.round(p * 100) / 100);
   r.negativo = f.negativo === true;
+  const e = f.estrobo;
+  if (e && typeof e === "object") {
+    if (["nao", "fantasma", "escuro", "estrobo"].includes(e.tipo)) r.estrobo.tipo = e.tipo;
+    if (Number.isFinite(e.fade)) r.estrobo.fade = Math.round(Math.max(0, Math.min(0.5, e.fade)) * 100) / 100;
+    r.estrobo.claro = e.claro === true;
+  }
   return r;
 }
 
 /**
  * Quais filtros estão ligados (diferentes do neutro).
  * @param {ReturnType<typeof filtrosIniciais>} f Os filtros.
- * @returns {{bc: boolean, realce: boolean, cinza: boolean, negativo: boolean, algum: boolean, n: number}} Cada um,
- *   se algum está e quantos (brilho e contraste contam separados, como os controles).
+ * @returns {{bc: boolean, realce: boolean, cinza: boolean, negativo: boolean, estrobo: boolean, pixel: boolean,
+ *   algum: boolean, n: number}} Cada um; se algum dos que olham só o quadro atual está (pixel: os da 9a, que o shader e
+ *   o rastreamento aplicam); se algum está e quantos (brilho e contraste contam separados, como os controles).
  */
 export function ligados(f) {
   const bc = f.brilho !== 0 || f.contraste !== 50, realce = f.realce !== 0, cinza = f.cinza !== "nao", negativo = f.negativo;
-  const n = (f.brilho !== 0) + (f.contraste !== 50) + realce + cinza + negativo;
-  return { bc, realce, cinza, negativo, algum: n > 0, n };
+  const estrobo = !!f.estrobo && f.estrobo.tipo !== "nao";
+  const np = (f.brilho !== 0) + (f.contraste !== 50) + realce + cinza + negativo, n = np + estrobo;
+  return { bc, realce, cinza, negativo, estrobo, pixel: np > 0, algum: n > 0, n };
 }
 
 /**
@@ -114,7 +128,7 @@ export function preparar(f) {
  * @returns {Uint8ClampedArray|Uint8Array} Os mesmos pixels, filtrados.
  */
 export function aplicarPixels(d, P) {
-  if (!P.L.algum) return d;
+  if (!P.L.pixel) return d;
   const { bc, realce, w, negativo } = P, sw = w ? w[0] + w[1] + w[2] : 1;
   for (let i = 0; i < d.length; i += 4) {
     let r = d[i], g = d[i + 1], b = d[i + 2];
@@ -128,4 +142,41 @@ export function aplicarPixels(d, P) {
     d[i] = r; d[i + 1] = g; d[i + 2] = b;
   }
   return d;
+}
+
+/**
+ * Um passo do estrobo, pixel a pixel, com as contas do Tracker. O estado guarda o que vem dos quadros anteriores: nos
+ * fantasmas, o valor (média das cores) de cada pixel, no canal R; no estroboscópico, a imagem de saída anterior. O
+ * fantasma esmaece o valor guardado e o mostra em cinza onde fica mais claro que o quadro (o escuro, onde fica mais
+ * escuro); o estroboscópico esmaece a imagem anterior (para o preto no rastro claro, para o branco no escuro) e a mostra
+ * onde ela fica mais clara (no escuro, mais escura) que o quadro. No primeiro quadro (sem estado) nada aparece.
+ * @param {{tipo: string, fade: number, claro: boolean}} e O estrobo.
+ * @param {Uint8ClampedArray|null} est O estado depois do quadro anterior (RGBA), ou null no primeiro.
+ * @param {Uint8ClampedArray} cur O quadro (RGBA, já com os outros filtros).
+ * @param {Uint8ClampedArray|null} novo Onde pôr o estado depois deste quadro (ou null para não guardar).
+ * @param {Uint8ClampedArray|null} out Onde pôr o rastro: a cor dele onde vence o quadro (alfa 255), transparente onde
+ *   vale o próprio quadro (ou null).
+ */
+export function passoEstrobo(e, est, cur, novo, out) {
+  const k = 1 - e.fade, fant = e.tipo === "fantasma", esc = e.tipo === "escuro";
+  for (let i = 0; i < cur.length; i += 4) {
+    const r = cur[i], g = cur[i + 1], b = cur[i + 2], v = Math.trunc((r + g + b) / 3);
+    let ganha = false, a = r, c = g, d = b;
+    if (est) {
+      if (fant || esc) {
+        const gh = fant ? Math.trunc(k * est[i]) : Math.trunc(255 - k * (255 - est[i]));
+        if (fant ? gh > v : gh < v) { ganha = true; a = c = d = gh; } else a = c = d = v;
+      } else {
+        const pr = e.claro ? Math.trunc(k * est[i]) : Math.trunc(255 - k * (255 - est[i]));
+        const pg = e.claro ? Math.trunc(k * est[i + 1]) : Math.trunc(255 - k * (255 - est[i + 1]));
+        const pb = e.claro ? Math.trunc(k * est[i + 2]) : Math.trunc(255 - k * (255 - est[i + 2]));
+        const vp = (pr + pg + pb) / 3, vc = (r + g + b) / 3;
+        if (e.claro ? vp > vc : vc > vp) { ganha = true; a = pr; c = pg; d = pb; }
+      }
+    } else if (fant || esc) a = c = d = v;
+    if (novo) { novo[i] = a; novo[i + 1] = c; novo[i + 2] = d; novo[i + 3] = 255; }
+    if (out) {
+      if (ganha) { out[i] = a; out[i + 1] = c; out[i + 2] = d; out[i + 3] = 255; } else out[i + 3] = 0;
+    }
+  }
 }

@@ -26,6 +26,7 @@ import { $, clampF, fmt } from "../util.js";
 import { copyFrame, lerAmostra, pump, putCache } from "../video/decodificador.js";
 import { aplicarPixels } from "../filtros.js";
 import { preparoAtual } from "../video/filtrogl.js";
+import { pararPassada } from "../video/estrobo.js";
 
 // estado do rastreamento: em andamento, pedido de parar (e se foi o usuário), modelos fino (tf) e grosso (tc), raio do
 // alvo (R), escala do nível grosso (sx; a do fino, sf, vem em initTemplate), deslocamento entre a mira e o centro do
@@ -220,16 +221,22 @@ async function runTrack() {
   stopPlay();
   TR.running = true; TR.stop = false; TR.userStop = false; S.tracking = true; setTrackUI(true);
   trackMsg("Preparando o rastreamento…");
+  // a passada do estrobo usa o decodificador: para antes (ela recomeça depois, se o estrobo continuar ligado)
+  await pararPassada();
   while (S.busy) await sleep(20);
   // um decodificador só por vez (fase 2 do plano de memória): o do aplicativo é fechado; o pump cria outro depois
   if (S.decoder) { try { if (S.decoder.state !== "closed") S.decoder.close(); } catch {} S.decoder = null; }
   const gen = S.gen, F = S.frames;
-  const st = { hist: [{ p: { x: S.cross.x, y: S.cross.y }, t: tempo(startI) }], last: startI, n: 0, lost: null, err: null, score: 1, minScore: 1, dirty: false };
+  const st = { hist: [{ p: { x: S.cross.x, y: S.cross.y }, t: tempo(startI) }], last: startI, n: 0, lost: null, err: null, score: 1, minScore: 1, dirty: false, desordem: 0 };
+  // o quadro que sai é identificado pela ordem, como no decodificador do aplicativo (armadilha 3 do HandOff: o Chrome às
+  // vezes altera o carimbo de saída); as divergências com o carimbo são contadas (st.desordem, nas estatísticas):
+  // investigação de 20/12/2026 de uma falha rara no teste, com quadros rastreados sob o número errado
   const order = []; let q = 0;
   const dec = new VideoDecoder({
     output: (f) => {
       try {
         const k = order[q++];
+        if (S.tsMap.get(f.timestamp) !== k) st.desordem++;
         if (k == null || TR.stop || gen !== S.gen) return;
         if (k === startI) {
           const p = st.hist[0].p;
@@ -304,7 +311,7 @@ async function runTrack() {
   } catch (e) { if (!TR.stop) st.err = st.err || e; }
   try { if (dec.state !== "closed") dec.close(); } catch {}
   cancelAnimationFrame(raf2);
-  TR.running = false; S.tracking = false; TR.lastRun = { n: st.n, secs: (performance.now() - t0) / 1000, minScore: st.minScore, lost: st.lost, userStop: TR.userStop, err: st.err ? String(st.err.message || st.err) : null };
+  TR.running = false; S.tracking = false; TR.lastRun = { n: st.n, secs: (performance.now() - t0) / 1000, minScore: st.minScore, lost: st.lost, userStop: TR.userStop, err: st.err ? String(st.err.message || st.err) : null, desordem: st.desordem };
   S.trackStats = TR.lastRun;
   if (gen !== S.gen) return;
   setTrackUI(false); persist(); renderPanels();

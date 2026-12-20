@@ -16,6 +16,7 @@ import { updateReadout } from "./paineis.js";
 import { $, clampF, fmt, parseNum } from "./util.js";
 import { fatoresMassa, somar, vetorNoQuadro } from "./vetores.js";
 import { filtrada } from "./video/filtrogl.js";
+import { estrobo, estroboPronto, prepararEstrobo, rastroDe } from "./video/estrobo.js";
 
 // Vista com zoom: S.view.z é o aumento; (vx, vy) é o canto superior esquerdo da região visível, em pixels do vídeo.
 export const cv = $("cv"), ctx = cv.getContext("2d");
@@ -172,10 +173,20 @@ function drawMain() {
       // com filtros ligados, a imagem filtrada (do mesmo tamanho da fonte)
       try { g.drawImage(filtrada(src), x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, (x0 - v.vx) * k, (y0 - v.vy) * k, (x1 - x0) * k, (y1 - y0) * k); }
       catch { if (src === S.lastBmp) S.lastBmp = null; }
+      // o estrobo: o rastro dos quadros anteriores (numa resolução menor), por cima do quadro atual
+      if (S.filtros.estrobo.tipo !== "nao" && prepararEstrobo()) {
+        const rs = rastroDe(S.cur);
+        if (rs) {
+          const so = rs.width / S.dispW;
+          g.imageSmoothingEnabled = true;
+          g.drawImage(rs, x0 * so, y0 * so, (x1 - x0) * so, (y1 - y0) * so, (x0 - v.vx) * k, (y0 - v.vy) * k, (x1 - x0) * k, (y1 - y0) * k);
+        }
+      }
     }
   }
   drawOverlays(g, { k, ox: -v.vx * k, oy: -v.vy * k });
   if (S.naPrevia) label(g, "prévia", cssW / 2, 20, "#fff");
+  else if (S.filtros.estrobo.tipo !== "nao" && !estroboPronto() && S.passada) label(g, `preparando o estrobo · ${Math.round(100 * estrobo.progresso)}%`, cssW / 2, 20, "#fff");
   // lupa: só ao arrastar uma ponta da escala ou a origem dos eixos
   const alvoLupa = S.mode === "escala" && (S.grab === "p1" || S.grab === "p2") ? S.scale[S.grab]
     : S.mode === "escala" && S.grab ? pontoDaChave(S.grab) : S.mode === "eixos" && S.grab === "o" ? S.axes.o : null;

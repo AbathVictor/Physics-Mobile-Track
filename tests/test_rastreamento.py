@@ -76,7 +76,8 @@ async def main():
             n_esp = len(range(ini, (await pg.evaluate("__va.end")) + 1, cada))
             passos = [b[0] - a[0] for a, b in zip(marcas, marcas[1:])]
             R.conferir(len(marcas) == n_esp and all(s == cada for s in passos), f"rastreou {len(marcas)} de {n_esp} quadros, a cada {cada}")
-            R.conferir(max(erros) < lim, f"erro máx {max(erros):.2f} px (médio {sum(erros) / len(erros):.2f} px) · {st['n'] / st['secs']:.0f} quadros/s")
+            R.conferir(max(erros) < lim, f"erro máx {max(erros):.2f} px (médio {sum(erros) / len(erros):.2f} px) · {st['n'] / st['secs']:.0f} quadros/s"
+                       + (f" · carimbos fora da ordem {st.get('desordem')}" if max(erros) >= lim or st.get('desordem') else ""))
 
         print("um decodificador só durante o rastreamento")
         # conta os decodificadores abertos ao mesmo tempo (fase 2 do plano de memória: o da página fecha quando o

@@ -56,7 +56,9 @@ export const S = {
   medidas: { fitas: [], transf: [] },
   // filtros de vídeo (filtros.js; fase 9a de 20/12/2026; vão no salvamento, fora do desfazer): brilho, contraste,
   // realce, escala de cinza e negativo
-  filtros: { brilho: 0, contraste: 50, realce: 0, cinza: "nao", pesos: [0.3, 0.59, 0.11], negativo: false },
+  filtros: { brilho: 0, contraste: 50, realce: 0, cinza: "nao", pesos: [0.3, 0.59, 0.11], negativo: false, estrobo: { tipo: "nao", fade: 0.05, claro: false } },
+  // passada do estrobo pelo vídeo em andamento (video/estrobo.js): o decodificador do aplicativo espera
+  passada: false,
   // setas soltas (etapa C, 29/11/2026): "massa A:v" → cauda em pixels da imagem; a seta continua a do quadro atual.
   // vetSel é a seta selecionada por um toque. Não vão no salvamento; zeram ao abrir outro vídeo
   vetSoltos: new Map(), vetSel: null,

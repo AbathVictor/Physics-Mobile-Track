@@ -20,6 +20,9 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
   formulas. Each one is applied at most once, in a fixed order, with a control bar as in phone photo editors. They
   are drawn by a WebGL shader, and automatic tracking searches the filtered image, as in Tracker. They are saved with
   the video and stay out of undo.
+- Strobe ("Estrobo"), as Tracker's ghost, dark ghost and strobe filters: the trail of a frame gathers the frames of
+  the analysis interval from its start, with the marking step, so the image is the same whichever way the user got
+  there. A pass over the video keeps small copies of those frames. Automatic tracking ignores the trail.
 
 ## [0.1.0] - 2026-12-09
 

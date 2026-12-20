@@ -408,18 +408,19 @@ function nextJob() {
   return null;
 }
 /**
- * Executa os trabalhos um depois do outro enquanto houver (não com o rastreamento, que tem decodificador próprio):
+ * Executa os trabalhos um depois do outro enquanto houver (não com o rastreamento nem com a passada do estrobo, que
+ * têm decodificador próprio):
  * num erro, tenta o grupo mais uma vez e, se falhar de novo, avisa (só para o quadro atual). Marca como falho o grupo
  * cujo quadro, ainda querido, não saiu ("abandonado" e "pendente" não são falha). Redesenha a cada trabalho.
  * @returns {Promise<void>}
  */
 export async function pump() {
-  if (S.busy || S.tracking || !S.frames.length) return;
+  if (S.busy || S.tracking || S.passada || !S.frames.length) return;
   S.busy = true; busyUI();
   const gen = S.gen;
   try {
     for (let guard = 0; guard < 240; ) {
-      if (gen !== S.gen || S.tracking) break;
+      if (gen !== S.gen || S.tracking || S.passada) break;
       const job = nextJob();
       if (!job) break;
       if (!job.fundo) guard++;

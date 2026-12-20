@@ -227,6 +227,9 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .filtro-lin label { width: 1.2em; font-family: var(--font-mono); font-size: 0.88rem; }
 .filtro-pontas { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ink-soft); margin-right: 6.5em; }
 #cinzaPesos { margin-top: 6px; }
+/* os quatro tipos do estrobo em duas colunas (numa linha só, não cabiam no painel) */
+#estroboSeg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+#estroboClaroSeg { margin-top: 6px; }
 .med-lin { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
 .med-nome { font-weight: 500; white-space: nowrap; }
 .med-val { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); min-width: 0; }
