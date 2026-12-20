@@ -16,6 +16,10 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 - Tape measure and protractor, as Tracker's Tape Measure and Protractor: up to 5 of each, fixed, with the magnifier
   while dragging; signed angle from −180° to 180°, counterclockwise positive. They are saved with the video and can be
   undone. The scale step is now called "Medidas".
+- Video filters, as in Tracker: brightness and contrast, highlight/shadow, grayscale and negative, with Tracker's
+  formulas. Each one is applied at most once, in a fixed order, with a control bar as in phone photo editors. They
+  are drawn by a WebGL shader, and automatic tracking searches the filtered image, as in Tracker. They are saved with
+  the video and stay out of undo.
 
 ## [0.1.0] - 2026-12-09
 

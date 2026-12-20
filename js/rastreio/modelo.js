@@ -9,12 +9,15 @@
 
 import { S } from "../estado.js";
 import { clampF } from "../util.js";
+import { aplicarPixels } from "../filtros.js";
+import { preparoAtual } from "../video/filtrogl.js";
 
 // tela de trabalho dos recortes, reaproveitada entre as chamadas (só cresce)
 const tela = { oc: null, g: null };
 /**
  * Recorta uma região da imagem exibida (já girada) direto do quadro decodificado, numa tela de trabalho
- * reaproveitada entre as chamadas.
+ * reaproveitada entre as chamadas, com os filtros ligados aplicados (como no Tracker, o rastreamento procura na
+ * imagem filtrada).
  * @param {VideoFrame} frame O quadro.
  * @param {number} x0 Canto de cima à esquerda, x (pixels do vídeo).
  * @param {number} y0 Canto de cima à esquerda, y (pixels do vídeo).
@@ -33,7 +36,7 @@ export function cropRGBA(frame, x0, y0, w, h, sc, smooth) {
   g.translate(S.dispW / 2, S.dispH / 2); g.rotate(S.rot * Math.PI / 180);
   const rw = S.rot % 180 ? S.dispH : S.dispW, rh = S.rot % 180 ? S.dispW : S.dispH;
   g.drawImage(frame, -rw / 2, -rh / 2, rw, rh);
-  return g.getImageData(0, 0, w, h).data;
+  return aplicarPixels(g.getImageData(0, 0, w, h).data, preparoAtual());
 }
 /**
  * Calcula a máscara circular inscrita no modelo, como a elipse do autotracker do Tracker: os cantos do quadrado,

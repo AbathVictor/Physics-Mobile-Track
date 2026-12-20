@@ -13,6 +13,7 @@
 
 import { S } from "./estado.js";
 import { $ } from "./util.js";
+import { filtrada } from "./video/filtrogl.js";
 
 const TAM = 124;        // diâmetro da lupa, em px de tela
 const DIST = 70;        // distância entre o dedo e a borda da lupa
@@ -82,7 +83,7 @@ export function desenharLupa(p, fx, fy, k) {
   const x0 = p.x - lado / 2, y0 = p.y - lado / 2;
   const ix0 = Math.max(0, x0), iy0 = Math.max(0, y0), ix1 = Math.min(S.dispW, x0 + lado), iy1 = Math.min(S.dispH, y0 + lado);
   if (ix1 > ix0 && iy1 > iy0) {
-    try { g.drawImage(src, ix0 * sc, iy0 * sc, (ix1 - ix0) * sc, (iy1 - iy0) * sc, (ix0 - x0) * kl, (iy0 - y0) * kl, (ix1 - ix0) * kl, (iy1 - iy0) * kl); } catch {}
+    try { g.drawImage(filtrada(src), ix0 * sc, iy0 * sc, (ix1 - ix0) * sc, (iy1 - iy0) * sc, (ix0 - x0) * kl, (iy0 - y0) * kl, (ix1 - ix0) * kl, (iy1 - iy0) * kl); } catch {}
   }
   // cruz fina no centro: a posição exata da ponta, com contorno escuro para aparecer em qualquer fundo
   const cruz = (cor, w) => { g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.moveTo(R - 14, R); g.lineTo(R - 3, R); g.moveTo(R + 3, R); g.lineTo(R + 14, R); g.moveTo(R, R - 14); g.lineTo(R, R - 3); g.moveTo(R, R + 3); g.lineTo(R, R + 14); g.stroke(); };

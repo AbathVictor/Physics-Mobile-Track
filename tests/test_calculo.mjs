@@ -10,6 +10,7 @@ import { fatoresMassa, grudar, massasVetor, setaEm, setas, somar, vetorNoQuadro 
 import { ErroExpressao, VARIAVEIS, calcular, compilar, conferirSalvas, erroNoNome, lerNumero, nomeNovo, preparar } from "../js/definidas.js";
 import { fmtCurto, rotulosEscala } from "../js/util.js";
 import { metadados, taxaDeCaptura } from "../js/video/metadados.js";
+import { PESOS, aplicarPixels, coefBrilho, conferirFiltros, filtrosIniciais, ligados, preparar as prepararFiltros, tabelaRealce } from "../js/filtros.js";
 import { avisoFaltam, desserializar, novaMassa, novoCm, pontosCm, serializar, sistemaCm } from "../js/objetos.js";
 
 let falhas = 0;
@@ -376,6 +377,35 @@ console.log("números longos: forma curta (mais de 6 algarismos, contando as cas
   conferir(taxaDeCaptura(u8(android.subarray(0, android.length - 7))) === 0 && taxaDeCaptura(new Uint8Array([0, 0, 0, 1, 109, 111])) === 0, "truncado ou estranho: 0, sem erro");
   const neg = caixa("moov", caixa("meta", hdlr, caixa("keys", u32(0, 1), chave("com.android.capture.fps")), caixa("ilst", item(1, 23, f32(-5)))));
   conferir(taxaDeCaptura(u8(neg)) === 0, "taxa negativa: ignorada");
+}
+
+// filtros de vídeo (fase 9a): as contas do Tracker
+{
+  console.log("filtros");
+  const px = (...c) => new Uint8ClampedArray(c.flatMap((v) => [...v, 255]));
+  const ap = (f, d) => Array.from(aplicarPixels(d, prepararFiltros({ ...filtrosIniciais(), ...f })));
+  const base = px([0, 0, 0], [10, 128, 250], [255, 255, 255], [200, 30, 90]);
+  conferir(JSON.stringify(ap({}, base.slice())) === JSON.stringify(Array.from(base)) && !ligados(filtrosIniciais()).algum, "filtros desligados: a imagem não muda");
+  const k = coefBrilho(0, 50);
+  conferir(Math.abs(k.k - 1) < 1e-12 && Math.abs(k.d1 + 127) < 1e-12 && Math.abs(k.d2 - 127) < 1e-12, "contraste 50: inclinação 1 (45°)");
+  conferir(JSON.stringify(ap({ brilho: 40 }, px([0, 100, 230]))) === JSON.stringify([40, 140, 255, 255]), `brilho +40 com contraste 50: soma 40 (sin² + cos² = 1), com o teto de 255: ${ap({ brilho: 40 }, px([0, 100, 230]))}`);
+  const c = ap({ contraste: 75 }, px([100, 127, 160]));
+  conferir(c[1] === 127 && c[0] < 100 && c[2] > 160, `mais contraste afasta do meio (127 fica): ${c.slice(0, 3)}`);
+  conferir(ap({ contraste: 100 }, px([120, 140, 127])).slice(0, 2).join() === "0,255", "contraste 100: preto ou branco");
+  const t0 = tabelaRealce(0), tp = tabelaRealce(50), tn = tabelaRealce(-50);
+  conferir(t0[37] === 37 && tp[0] === 0 && tp[255] === 255 && tn[0] === 0 && tn[255] === 255, "realce: 0 é a identidade; as pontas ficam");
+  conferir(tp[64] > 64 && tn[64] < 64 && [...tp].every((v, i) => !i || v >= tp[i - 1]), `realce +50 clareia os escuros (64 → ${tp[64]}), −50 escurece (64 → ${tn[64]}); a curva só sobe`);
+  const r = ap({ realce: 50 }, px([64, 32, 16]));
+  conferir(r[0] === tp[64] && Math.abs(r[1] / r[0] - 0.5) < 0.02 && Math.abs(r[2] / r[0] - 0.25) < 0.02, `o realce muda o brilho (o maior canal) e mantém o matiz e a saturação: ${r.slice(0, 3)}`);
+  conferir(ap({ cinza: "video" }, px([200, 30, 90])).slice(0, 3).join() === "87,87,87", "cinza (vídeo): 0,30·200 + 0,59·30 + 0,11·90 = 87,6 → 87 (truncado, como no Tracker)");
+  conferir(ap({ cinza: "plana" }, px([200, 30, 90])).slice(0, 3).join() === "106,106,106" && PESOS.plana[0] === 1 / 3, "cinza (plana): a média, 106");
+  conferir(ap({ cinza: "pers", pesos: [0, 1, 0] }, px([200, 30, 90])).slice(0, 3).join() === "30,30,30", "cinza com pesos: só o verde");
+  conferir(ap({ negativo: true }, px([200, 30, 90])).join() === "55,225,165,255", "negativo: 255 − cor, o alfa fica");
+  conferir(ap({ cinza: "video", negativo: true }, px([200, 30, 90])).slice(0, 3).join() === "168,168,168", "a ordem: primeiro o cinza, depois o negativo");
+  const cf = conferirFiltros({ brilho: 999, contraste: "x", realce: -40.4, cinza: "azul", pesos: [0, 0, 0], negativo: 1 });
+  conferir(cf.brilho === 128 && cf.contraste === 50 && cf.realce === -40 && cf.cinza === "nao" && cf.pesos.join() === "0.3,0.59,0.11" && cf.negativo === false,
+    `filtros estragados no salvamento: limites, padrões (${JSON.stringify(cf)})`);
+  conferir(ligados({ ...filtrosIniciais(), brilho: 5, contraste: 60 }).n === 2, "brilho e contraste contam separados");
 }
 
 console.log(falhas ? `\n${falhas} falha(s).` : "\nTudo certo.");

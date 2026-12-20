@@ -8,6 +8,7 @@
 import { GRANDEZAS } from "./cinematica.js";
 import { atualizarDefinidas, conferirSalvas } from "./definidas.js";
 import { ESTICAR } from "./vetores.js";
+import { conferirFiltros, filtrosIniciais } from "./filtros.js";
 import { S } from "./estado.js";
 import { desserializar, objetosIniciais, serializar } from "./objetos.js";
 import { $, LS, clampF, dist, parseNum } from "./util.js";
@@ -37,7 +38,7 @@ export function restoreOrDefaults() {
   S.gf = { ys: [], x: "", objs: null, modo: "empilhados" };
   S.defs = { funcs: [], params: [] };
   S.tempo = { fps: 0, t0: null, q0: 0 };
-  S.medidas = medidasIniciais();
+  S.medidas = medidasIniciais(); S.filtros = filtrosIniciais();
   const saved = LS.get(cfgKey());
   $("restoreLine").hidden = true;
   if (saved && (saved.v === 1 || saved.v === 2)) {
@@ -76,6 +77,7 @@ export function restoreOrDefaults() {
     if (saved.tempo && typeof saved.tempo === "object") S.tempo = conferirTempo(saved.tempo, N);
     // fitas métricas e transferidores (campo opcional, desde 19/12/2026)
     if (saved.medidas && typeof saved.medidas === "object") S.medidas = conferirMedidas(saved.medidas, W, H);
+    if (saved.filtros) S.filtros = conferirFiltros(saved.filtros);
     // grandezas definidas pelo usuário (campo opcional, desde 06/12/2026): antes das escolhas que podem usá-las
     if (saved.defs) S.defs = conferirSalvas(saved.defs);
     atualizarDefinidas(S.defs);
@@ -182,7 +184,7 @@ let saveTimer = null;
 function writeNow() {
   saveTimer = null;
   if (!S.frames.length) return;
-  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, medidas: S.medidas, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
+  LS.set(cfgKey(), { v: 2, start: S.start, end: S.end, every: S.every, scale: S.scale, axes: S.axes, massUnit: S.massUnit, objs: serializar(S.objs), ativo: S.ativo, rastro: S.rastro, angUnit: S.angUnit, vet: S.vet, soma: S.soma, trR: S.trR, trAuto: S.trAuto, trThr: S.trThr, plotVar: S.plotVar, plotX: S.plotX, gf: S.gf, defs: S.defs, tempo: S.tempo, medidas: S.medidas, filtros: S.filtros, fmt: S.fmt, comparar: [...S.comparar], colunas: S.colunas, expFora: [...S.expFora], expGr: S.expGr });
 }
 /**
  * Registra uma alteração: aumenta S.ver (avisa que o centro de massa precisa ser recalculado) e salva 0,3 s depois

@@ -101,7 +101,7 @@ async def main():
         R.conferir(await pg.evaluate(aberta), "‹ volta ao menu")
         await pg.click("[data-item=ajuda]")
         ajuda = await pg.evaluate("[...document.querySelectorAll('.ajuda h3')].map((h) => h.textContent)")
-        R.conferir(ajuda[:6] == ["Vídeo", "Intervalo de análise", "Escala", "Fita métrica e transferidor", "Eixos", "Definir"] and "pince" in (await pg.inner_text(".ajuda")).lower(),
+        R.conferir(ajuda[:6] == ["Vídeo", "Intervalo de análise", "Filtros", "Escala", "Fita métrica e transferidor", "Eixos"] and "pince" in (await pg.inner_text(".ajuda")).lower(),
                    f"Ajuda com as dicas de cada passo ({ajuda})")
         await pg.go_back()
         await pg.wait_for_function("document.getElementById('gavetaT').textContent === 'Menu'")
@@ -187,7 +187,7 @@ async def main():
           .map((b) => { const n = [...b.querySelectorAll('.note:not([id])')];
             return [b.querySelector('h2').textContent.replace('?', '').trim().slice(0, 24), !!b.querySelector('h2 .ajuda-btn') && b.hasAttribute('data-ajuda'),
                     n.every((p) => p.getClientRects().length === 0)]; })""")
-        R.conferir(len(passos) == 8 and all(p[1] and p[2] for p in passos), f"os 8 blocos com instruções (7 passos e a fita métrica e o transferidor) têm o \"?\", com as notas escondidas ({passos})")
+        R.conferir(len(passos) == 9 and all(p[1] and p[2] for p in passos), f"os 9 blocos com instruções (7 passos, os filtros, a fita métrica e o transferidor) têm o \"?\", com as notas escondidas ({passos})")
         for sel, trecho in (("section[data-etapa=escala]", "lupa"), ("section[data-etapa=eixos]", "lupa"), ("section[data-etapa=dados]", "Exportar CSV"), ("#blocoInt", "t = 0")):
             await pg.evaluate(f"document.querySelector('{sel}').scrollIntoView({{ block: 'center' }})")
             await pg.click(f"{sel} .ajuda-btn")

@@ -15,6 +15,7 @@ import { ativoEhMassa, objAtivo, pontosDe } from "./objetos.js";
 import { updateReadout } from "./paineis.js";
 import { $, clampF, fmt, parseNum } from "./util.js";
 import { fatoresMassa, somar, vetorNoQuadro } from "./vetores.js";
+import { filtrada } from "./video/filtrogl.js";
 
 // Vista com zoom: S.view.z é o aumento; (vx, vy) é o canto superior esquerdo da região visível, em pixels do vídeo.
 export const cv = $("cv"), ctx = cv.getContext("2d");
@@ -140,7 +141,7 @@ export function agendarRender() { if (!rafR) rafR = requestAnimationFrame(() => 
 /**
  * Desenha o quadro atual: a imagem reduzida enquanto basta, a resolução cheia com zoom; sem o quadro exato ainda
  * (dedo arrastando a barra, salto), a prévia do quadro-chave do grupo dele, com a etiqueta "prévia"; sem prévia, o último
- * quadro mostrado. Depois as sobreposições e a lupa (só ao arrastar uma ponta da escala ou a origem dos eixos).
+ * quadro mostrado, com os filtros ligados aplicados. Depois as sobreposições e a lupa (só ao arrastar uma ponta da escala ou a origem dos eixos).
  */
 function drawMain() {
   const g = ctx, v = S.view, k = viewK();
@@ -168,7 +169,8 @@ function drawMain() {
     // a vista pode passar das bordas do vídeo (tela cheia, clampView): desenha só a parte que existe, no lugar dela
     const x0 = Math.max(0, v.vx), y0 = Math.max(0, v.vy), x1 = Math.min(S.dispW, v.vx + S.dispW / v.z), y1 = Math.min(S.dispH, v.vy + S.dispH / v.z);
     if (x1 > x0 && y1 > y0) {
-      try { g.drawImage(src, x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, (x0 - v.vx) * k, (y0 - v.vy) * k, (x1 - x0) * k, (y1 - y0) * k); }
+      // com filtros ligados, a imagem filtrada (do mesmo tamanho da fonte)
+      try { g.drawImage(filtrada(src), x0 * sc, y0 * sc, (x1 - x0) * sc, (y1 - y0) * sc, (x0 - v.vx) * k, (y0 - v.vy) * k, (x1 - x0) * k, (y1 - y0) * k); }
       catch { if (src === S.lastBmp) S.lastBmp = null; }
     }
   }

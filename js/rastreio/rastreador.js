@@ -24,6 +24,8 @@ import { predictNext } from "./previsao.js";
 import { atualizarBotoes } from "../historico.js";
 import { $, clampF, fmt } from "../util.js";
 import { copyFrame, lerAmostra, pump, putCache } from "../video/decodificador.js";
+import { aplicarPixels } from "../filtros.js";
+import { preparoAtual } from "../video/filtrogl.js";
 
 // estado do rastreamento: em andamento, pedido de parar (e se foi o usuário), modelos fino (tf) e grosso (tc), raio do
 // alvo (R), escala do nível grosso (sx; a do fino, sf, vem em initTemplate), deslocamento entre a mira e o centro do
@@ -45,7 +47,7 @@ const visivel = (el) => el.getClientRects().length > 0;
 /**
  * Mede o objeto sob a mira e ajusta o tamanho do alvo do rastreamento: a partir da cor no ponto tocado, procura o
  * raio em que a cor deixa de ser a do objeto e passa a ser a do fundo (mediana dos anéis externos); o círculo do alvo
- * fica 35% maior que o objeto, para incluir a borda e um pouco do fundo.
+ * fica 35% maior que o objeto, para incluir a borda e um pouco do fundo. Mede na imagem filtrada, como o rastreamento.
  * @param {{x: number, y: number}} p Ponto tocado (pixels do vídeo).
  * @returns {boolean} Conseguiu medir (sem contraste suficiente, ou objeto grande demais, não mede).
  */
@@ -59,7 +61,7 @@ export function autoSizeAt(p) {
   const g = S.asG;
   g.clearRect(0, 0, n, n); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = "high";
   try { g.drawImage(src, (p.x - Rmax) * sc, (p.y - Rmax) * sc, 2 * Rmax * sc, 2 * Rmax * sc, 0, 0, n, n); } catch { return false; }
-  const d = g.getImageData(0, 0, n, n).data;
+  const d = aplicarPixels(g.getImageData(0, 0, n, n).data, preparoAtual());
   const nr = Math.floor(h) + 1, cnt = new Array(nr).fill(0), ringPx = Array.from({ length: nr }, () => []);
   let c0 = [0, 0, 0], c0n = 0;
   const rc = Math.max(1.5, 2 * k);

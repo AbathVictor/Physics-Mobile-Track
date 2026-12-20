@@ -214,6 +214,19 @@ input[type="range"] { width: 100%; accent-color: var(--accent); margin: 0; heigh
 .def-ig { font-family: var(--font-mono); color: var(--ink-soft); }
 .def-lin .del { padding-left: 8px; padding-right: 8px; }
 /* fitas métricas e transferidores (medidas.js): uma linha por ferramenta, com o valor e o ✕ */
+/* filtros de vídeo (filtrospainel.js): fileira de botões e a barra do escolhido, como nos editores de foto */
+.filtro-chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px 0 6px; }
+.filtro-chips button { position: relative; flex: none; min-height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 0.88rem; cursor: pointer; }
+.filtro-chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.filtro-chips button.on::after { content: ""; position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--ajuda); }
+.filtro-ctl { margin: 4px 0 8px; }
+.filtro-lin { display: flex; align-items: center; gap: 10px; }
+.filtro-lin input[type="range"] { flex: 1; height: 40px; }
+.filtro-lin output { min-width: 3.2em; text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.88rem; }
+.filtro-lin label { width: 1.2em; font-family: var(--font-mono); font-size: 0.88rem; }
+.filtro-pontas { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--ink-soft); margin-right: 6.5em; }
+#cinzaPesos { margin-top: 6px; }
 .med-lin { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; border-top: 1px solid var(--line); }
 .med-nome { font-weight: 500; white-space: nowrap; }
 .med-val { font-family: var(--font-mono); font-size: 0.85rem; color: var(--ink-soft); min-width: 0; }

@@ -124,6 +124,34 @@
       <p class="note">Câmera lenta: muitos celulares gravam a 120 ou 240 quadros/s e salvam o vídeo para tocar a 30. Informe a taxa da gravação para o tempo, a velocidade e a aceleração saírem certos. Vazio, vale o tempo do arquivo. O play não muda.</p>
     </section>
 
+    <section class="block" id="blocoFiltros" data-etapa="intervalo" data-ajuda>
+      <h2>Filtros<span class="st def" id="stFiltros">nenhum</span></h2>
+      <p class="note">Toque num filtro e ajuste na barra; o vídeo muda na hora. Eles valem juntos, cada um uma vez, nesta ordem: brilho e contraste, realce, cinza, negativo. Como no Tracker, o rastreamento automático procura na imagem filtrada: mais contraste ajuda quando a massa se parece com o fundo. Os pontos já marcados não mudam.</p>
+      <div class="filtro-chips" id="filtroChips" role="group" aria-label="Filtros">
+        <button type="button" data-filtro="brilho" aria-pressed="true">Brilho</button>
+        <button type="button" data-filtro="contraste" aria-pressed="false">Contraste</button>
+        <button type="button" data-filtro="realce" aria-pressed="false">Realce</button>
+        <button type="button" data-filtro="cinza" aria-pressed="false">Cinza</button>
+        <button type="button" data-filtro="negativo" aria-pressed="false">Negativo</button>
+      </div>
+      <div class="filtro-ctl" id="filtroBarra">
+        <div class="filtro-lin"><input type="range" id="filtroVal" min="-128" max="128" step="1" value="0"><output id="filtroNum" for="filtroVal">0</output><button class="btn ghost small" id="filtroZero" type="button">zerar</button></div>
+        <div class="filtro-pontas"><span id="filtroMin"></span><span id="filtroMax"></span></div>
+      </div>
+      <div class="filtro-ctl" id="filtroCinza" hidden>
+        <div class="seg" id="cinzaSeg" role="group" aria-label="Escala de cinza"><button type="button" data-cinza="nao" aria-pressed="true">nenhuma</button><button type="button" data-cinza="video" aria-pressed="false">vídeo</button><button type="button" data-cinza="plana" aria-pressed="false">plana</button><button type="button" data-cinza="pers" aria-pressed="false">pesos</button></div>
+        <div id="cinzaPesos" hidden>
+          <div class="filtro-lin"><label for="peso0">R</label><input type="range" id="peso0" min="0" max="100" step="1"><output id="pesoNum0" for="peso0"></output></div>
+          <div class="filtro-lin"><label for="peso1">G</label><input type="range" id="peso1" min="0" max="100" step="1"><output id="pesoNum1" for="peso1"></output></div>
+          <div class="filtro-lin"><label for="peso2">B</label><input type="range" id="peso2" min="0" max="100" step="1"><output id="pesoNum2" for="peso2"></output></div>
+        </div>
+      </div>
+      <div class="filtro-ctl" id="filtroNeg" hidden>
+        <div class="seg" id="negSeg" role="group" aria-label="Negativo"><button type="button" data-neg="0" aria-pressed="true">desligado</button><button type="button" data-neg="1" aria-pressed="false">ligado</button></div>
+      </div>
+      <div class="row"><button class="btn ghost small" id="filtrosDesl" type="button">Desligar todos</button></div>
+    </section>
+
     <section class="block" data-etapa="escala" data-ajuda>
       <h2><span class="n">3</span>Escala<span class="st todo" id="stScale">a definir</span></h2>
       <p class="note">Na ferramenta Escala, pince para aproximar e arraste as duas pontas amarelas até duas marcas da régua do vídeo: enquanto o dedo arrasta uma ponta, uma lupa mostra a região em volta dela, com uma cruz no ponto exato. Depois toque no número da fita, ou use o campo abaixo, e digite a distância real entre as pontas.</p>

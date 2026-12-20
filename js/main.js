@@ -38,6 +38,7 @@ import "./paisagem.js";
 import "./teclado.js";
 import "./historico.js";
 import "./medidas.js";
+import "./filtrospainel.js";
 import { sampleFile } from "./arquivos.js";
 import { drawPlot, renderData } from "./dados.js";
 import { readOV, render } from "./desenho.js";
