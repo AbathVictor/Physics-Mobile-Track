@@ -678,7 +678,7 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
     `.trk`** (decisão do autor: depois da fase 2, para cada ferramenta seguinte já nascer no formato do Tracker;
     **suspensa pelo autor em 19/12/2026**, até ele decidir retomá-la); (3) fita
     métrica e transferidor (**feita em 19/12/2026**, linha "Fita métrica e transferidor" da especificação; a etapa
-    passou a se chamar Medidas; falta o teste do autor no celular); (4) origem por um ponto conhecido e pontos de calibração; (5) círculo pelos pontos; (6)
+    passou a se chamar Medidas; falta o teste do autor no celular); **fases 4 a 8 e 10 suspensas pelo autor em 21/12/2026**, até ele decidir retomá-las: (4) origem por um ponto conhecido e pontos de calibração; (5) círculo pelos pontos; (6)
     modelos: 6a cinemático, 6b dinâmico (cartesiano e polar), 6c dois corpos; (7) vetor livre e copiar trilha; (8)
     referencial de uma massa ou do centro de massa; (9) filtros de vídeo: 9a brilho, contraste, realce, cinza e negativo (**feita em 20/12/2026**, linha "Filtros de
     vídeo" da especificação; o autor pulou para as fases 9 e 11 em 20/12/2026; falta o teste no celular), 9b
