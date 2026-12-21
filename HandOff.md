@@ -673,18 +673,18 @@ Vídeo 1080p a 30 quadros/s, H.264: decodificação por hardware; cerca de 10 ms
   - **ORDEM APROVADA pelo autor em 08/12/2026** (cada fase com plano detalhado antes do código e teste do autor no
     celular entre elas): (1) taxa de quadros verdadeira e tempo inicial (**feita em 08/12/2026**, linha "Taxa de
     gravação e tempo inicial" da especificação; falta o teste do autor no celular, em especial se o celular dele grava
-    a marca da câmera lenta: abrir um vídeo em câmera lenta e ver a linha "gravação" do diagnóstico); (2) desfazer e refazer (**feita em 08/12/2026**, linha "Desfazer e refazer" da especificação; falta o teste do
-    autor no celular); **(2½) salvar e abrir
+    a marca da câmera lenta: abrir um vídeo em câmera lenta e ver a linha "gravação" do diagnóstico); (2) desfazer e refazer (**feita em 08/12/2026**, linha "Desfazer e refazer" da especificação; conferida pelo
+    autor no celular em 21/12/2026); **(2½) salvar e abrir
     `.trk`** (decisão do autor: depois da fase 2, para cada ferramenta seguinte já nascer no formato do Tracker;
     **suspensa pelo autor em 19/12/2026**, até ele decidir retomá-la); (3) fita
     métrica e transferidor (**feita em 19/12/2026**, linha "Fita métrica e transferidor" da especificação; a etapa
-    passou a se chamar Medidas; falta o teste do autor no celular); **fases 4 a 8 e 10 suspensas pelo autor em 21/12/2026**, até ele decidir retomá-las: (4) origem por um ponto conhecido e pontos de calibração; (5) círculo pelos pontos; (6)
+    passou a se chamar Medidas; conferida pelo autor no celular em 21/12/2026); **fases 4 a 8 e 10 suspensas pelo autor em 21/12/2026**, até ele decidir retomá-las: (4) origem por um ponto conhecido e pontos de calibração; (5) círculo pelos pontos; (6)
     modelos: 6a cinemático, 6b dinâmico (cartesiano e polar), 6c dois corpos; (7) vetor livre e copiar trilha; (8)
     referencial de uma massa ou do centro de massa; (9) filtros de vídeo: 9a brilho, contraste, realce, cinza e negativo (**feita em 20/12/2026**, linha "Filtros de
-    vídeo" da especificação; o autor pulou para as fases 9 e 11 em 20/12/2026; falta o teste no celular), 9b
-    estroboscópico, fantasma e fantasma escuro (**feita em 20/12/2026**, no botão "Estrobo"; falta o teste no celular); (10) câmera em movimento (origem, ângulo e escala por quadro); (11) saída (**feita em 20/12/2026**, na linha "Saída"
+    vídeo" da especificação; o autor pulou para as fases 9 e 11 em 20/12/2026; aprovada pelo autor no celular em 21/12/2026), 9b
+    estroboscópico, fantasma e fantasma escuro (**feita em 20/12/2026**, no botão "Estrobo"; conferida no celular em 21/12/2026: leitura em tempo aceitável e rastro nítido); (10) câmera em movimento (origem, ângulo e escala por quadro); (11) saída (**feita em 20/12/2026**, na linha "Saída"
     da especificação; decisões do autor: algarismos significativos em vez do formato por grandeza, imagem em PNG pelo
-    compartilhar, vídeo MP4 do intervalo com o passo "a cada"; GIF depois, se fizer falta; falta o teste no celular). **Fora por ora** (proposto junto
+    compartilhar, vídeo MP4 do intervalo com o passo "a cada"; GIF depois, se fizer falta; conferida no celular em 21/12/2026: o compartilhar abre direto, o tempo de exportação é adequado, o vídeo toca na galeria e no WhatsApp e as marcas seguem o padrão do aplicativo; **o autor pediu em 21/12/2026 que os algarismos respeitem a propagação de incertezas**, plano a decidir). **Fora por ora** (proposto junto
     com a ordem): perfil de brilho, região RGB, perspectiva, distorção radial, modelo externo, World View e Page View.
 - **PLANO DOS DADOS** (decisões do autor em 05/12/2026; E1 a E3 feitas e conferidas no celular; vários gráficos ao mesmo tempo ficam para o futuro, a tela é
   pequena demais):
