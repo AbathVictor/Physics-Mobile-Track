@@ -5,7 +5,7 @@
 **Mobile video analysis for physics labs.** Videoanálise Móvel is a web application for frame-by-frame video
 analysis on an Android phone. Users record an experiment (a mass-spring system, a pendulum) with the phone's
 camera, calibrate the scale and the axes, mark the position of each object by hand or with automatic tracking, and
-export physics quantitites (position, velocity, acceleration etc) for analysis in a spreadsheet.
+export physics quantities (position, velocity, acceleration etc.) for analysis in a spreadsheet.
 
 **Open it:** [abathvictor.github.io/Physics-Mobile-Track](https://abathvictor.github.io/Physics-Mobile-Track/)
 (Android, Chrome). The interface is in Brazilian Portuguese.
@@ -15,26 +15,44 @@ Source Physics, adapted to a phone screen, so that each user can work on their o
 
 ## Features
 
-- **Steps of a video analysis:** analysis interval, scale (with a magnifier on the calibration stick), axes (origin
-  and angle), masses with their uncertainties, and marking.
-- **Marking:** by hand, with pinch zoom, or with **automatic tracking**: template matching on each frame, a template
-  that evolves slowly while anchored to the original one, and position prediction by constant acceleration or
-  velocity.
+- **Steps of a video analysis:** video and analysis interval, measures (scale with a magnifier, tape measures and
+  protractors), axes (origin and angle), definitions (masses with their uncertainties, centers of mass and
+  user-defined quantities), marking and data.
+- **Time:** the same Δt for every frame over the analysis interval, as in Tracker, so a wrong timestamp in the file
+  does not distort velocities. The recording frame rate and the start time can be set, and slow-motion videos are
+  detected, with a button to use their capture rate.
+- **Video filters:** brightness, contrast, highlight/shadow, grayscale, negative and strobe (ghost, dark ghost and
+  stroboscopic trail). Automatic tracking searches the filtered image.
+- **Marking:** by hand, with pinch zoom and a predicted crosshair, or with **automatic tracking**: template matching
+  on each frame, a template that evolves slowly while anchored to the original one, and position prediction by
+  constant acceleration or velocity. Trails and position, velocity and acceleration vectors (or momentum and net
+  force) can be drawn on the video, dragged around and added.
 - **Several objects:** up to 10 masses in the same video, plus centers of mass made of the masses the user
   chooses. Without a scale, positions are in pixels (1 px = 1 arbitrary unit).
-- **Graph and table:** y(t) or x(t) and a t, x, y table for the active object, kept in sync with playback and with
-  the frame bar.
+- **Quantities as in Tracker:** position, velocity, acceleration, their angles, rotation (θ, ω, α), momentum, net
+  force (m·a), kinetic energy, path length and pixel position, computed with Tracker's finite-difference formulas;
+  plus functions and parameters defined by the user (for example, E = K + m·g·y).
+- **Graph and table:** any quantity against time or against any other quantity, other objects for comparison, up to
+  4 table columns, and a choice of significant figures; all kept in sync with playback and with the frame bar.
 - **Export:** copy the table, or export CSV in Tracker's format (one or several tracks), as Excel and Google Sheets
   expect (semicolon, decimal comma) or international (comma, decimal point). Before the data, the file lists the
-  masses, the units and the calibration (origin, angle and scale, as Tracker stores them). The current frame (PNG) and
-  the analysis interval (MP4) can also be exported with the marks drawn on them.
-- **Time as in Tracker:** the same Δt for every frame over the analysis interval, so a wrong timestamp in the file
-  does not distort velocities.
+  masses, the units and the calibration (origin, angle and scale, as Tracker stores them). The graph (PNG), the
+  current frame (PNG) and the analysis interval (MP4) can also be exported, the last two with the marks drawn on
+  them.
+- **Undo and redo**, up to 50 steps, and automatic saving of each video's analysis in the browser.
 - **Works offline:** after the first visit, the app keeps working in airplane mode and can even be reloaded without a
   connection (service worker). It can be installed from Chrome (⋮ → Install app) and opens in landscape, full screen.
 - **Light and dark themes.**
 
-For now the app works with the phone in landscape. iOS is not supported yet (decoding uses WebCodecs).
+### Requirements
+
+An Android phone with an up-to-date Chrome, used in landscape. The video is decoded frame by frame with WebCodecs;
+iOS is not supported yet. There is no desktop version: on a computer, use [Tracker](https://physlets.org/tracker/).
+
+## Documentation
+
+The [user manual](docs/manual.md) (in Portuguese) has a tutorial with the sample video, a reference for each step and
+tool, the quantities and their formulas, the structure of the CSV file and a FAQ.
 
 ## Privacy
 
@@ -101,7 +119,7 @@ fonts) are listed in [NOTICE](NOTICE) with their licenses.
 - **Code:** [GNU Affero General Public License v3.0 or later](LICENSE) (AGPL-3.0-or-later). Anyone who distributes a
   modified version, or offers it over a network, must make its source code available under the same license. The
   app's *Sobre* (About) screen links to this repository.
-- **Documentation:** [CC BY-SA 4.0](LICENSE-docs.md).
+- **Documentation**, including the user manual: [CC BY-SA 4.0](LICENSE-docs.md).
 - **Third-party components:** their own licenses, in [NOTICE](NOTICE).
 
 ## Citation

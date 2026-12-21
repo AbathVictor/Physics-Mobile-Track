@@ -17,7 +17,8 @@ from test_rastreamento import preparar, rastrear
 
 PASTA = PAGINA.parent
 # não precisam estar guardados: o próprio sw.js (o navegador guarda) e os arquivos do repositório que o aplicativo
-# não usa (a tela Sobre leva à licença no GitHub; os avisos de terceiros que ela mostra estão na lista)
+# não usa (a tela Sobre leva à licença e ao manual, docs/, no GitHub; os avisos de terceiros que ela mostra estão na
+# lista)
 FORA = {"sw.js", "HandOff.md", ".gitignore", "README.md", "LICENSE", "LICENSE-docs.md", "NOTICE", "CITATION.cff", "CHANGELOG.md", ".zenodo.json"}
 
 
@@ -31,7 +32,7 @@ async def main():
 
     print("lista de arquivos do service worker")
     lista = set(re.findall(r'^\s*"([^"]+)",\s*$', (PASTA / "sw.js").read_text(encoding="utf-8"), re.M)) - {"./"}
-    no_disco = {p.relative_to(PASTA).as_posix() for p in PASTA.rglob("*") if p.is_file() and p.relative_to(PASTA).parts[0] not in ("tests", ".git")} - FORA
+    no_disco = {p.relative_to(PASTA).as_posix() for p in PASTA.rglob("*") if p.is_file() and p.relative_to(PASTA).parts[0] not in ("tests", ".git", "docs")} - FORA
     R.conferir(lista == no_disco, "sw.js lista todos os arquivos da página"
                + (f" (faltam: {sorted(no_disco - lista)}; sobram: {sorted(lista - no_disco)})" if lista != no_disco else ""))
 

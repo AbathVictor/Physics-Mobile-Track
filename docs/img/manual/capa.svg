@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 250" width="960" height="250" role="img" aria-labelledby="t d">
+  <title id="t">Videoanálise Móvel: manual do usuário</title>
+  <desc id="d">Capa do manual, nas cores azul, verde e amarelo, em homenagem à UFRRJ.</desc>
+  <!-- identidade editorial do manual (decisão do autor, 21/12/2026): as cores da UFRRJ como homenagem, sem logotipo -->
+  <rect width="960" height="250" fill="#ffffff"/>
+  <rect x="0" y="0" width="960" height="10" fill="#284b8c"/>
+  <rect x="0" y="10" width="960" height="4" fill="#008f4f"/>
+  <rect x="0" y="14" width="960" height="3" fill="#ffcc29"/>
+  <text x="48" y="92" font-family="'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif" font-size="17" letter-spacing="3" fill="#008f4f">MANUAL DO USUÁRIO</text>
+  <text x="46" y="152" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="56" font-weight="600" fill="#284b8c">Videoanálise Móvel</text>
+  <text x="48" y="196" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" font-size="22" font-style="italic" fill="#3d4652">vídeo-análise quadro a quadro no celular</text>
+  <!-- trajetória marcada quadro a quadro, como no ícone do aplicativo -->
+  <g fill="none" stroke="#284b8c" stroke-width="2" opacity="0.9">
+    <path d="M700 60 L700 210 L930 210" stroke="#c9d1dc"/>
+  </g>
+  <g fill="#ffffff" stroke="#284b8c" stroke-width="3">
+    <circle cx="722" cy="186" r="7"/>
+    <circle cx="752" cy="142" r="7"/>
+    <circle cx="782" cy="112" r="7"/>
+    <circle cx="812" cy="98" r="7"/>
+    <circle cx="842" cy="100" r="7"/>
+    <circle cx="872" cy="118" r="7"/>
+  </g>
+  <g stroke="#ffcc29" stroke-width="4" fill="none">
+    <circle cx="902" cy="152" r="12"/>
+    <path d="M902 132 v8 M902 164 v8 M882 152 h8 M914 152 h8"/>
+  </g>
+  <circle cx="902" cy="152" r="5" fill="#008f4f"/>
+  <rect x="0" y="236" width="960" height="1.5" fill="#284b8c"/>
+</svg>

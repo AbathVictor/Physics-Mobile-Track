@@ -136,7 +136,7 @@ function mostrar() {
   (pg ? $("gavetaVolta") : $("gavetaFecha")).focus({ preventScroll: true });
 }
 /**
- * Monta a página Sobre: autor, privacidade, licença com o link visível para o código-fonte (pedido do autor em
+ * Monta a página Sobre: autor, o link para o manual do usuário (docs/manual.md, no GitHub), privacidade, licença com o link visível para o código-fonte (pedido do autor em
  * 22/11/2026, ao publicar o aplicativo com a licença AGPL), créditos ao Tracker e avisos dos componentes de terceiros.
  * Os avisos de terceiros são arquivos do próprio aplicativo (abrem sem internet); a licença e o código-fonte ficam no
  * GitHub. Os links abrem em outra aba, para não tirar o usuário do aplicativo.
@@ -144,7 +144,7 @@ function mostrar() {
  */
 function sobreHtml() {
   const a = (href, txt) => `<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
-  return `<div class="gpag sobre"><p><strong>Videoanálise Móvel</strong>: vídeo-análise no celular.</p><p>Autor: Victor Abath da Silva.</p><p>O vídeo é processado no próprio aparelho: nada é enviado para servidor algum. As marcações ficam salvas neste navegador.</p><h3>Código aberto</h3><p>Software livre, sob a licença ${a("https://github.com/AbathVictor/Physics-Mobile-Track/blob/main/LICENSE", "GNU AGPL 3.0 ou posterior")}: pode ser usado, estudado, modificado e redistribuído; a distribuição de versões modificadas, ou sua oferta na internet, requer a abertura do código sob a mesma licença.</p><p>Código-fonte: ${a("https://github.com/AbathVictor/Physics-Mobile-Track", "github.com/AbathVictor/Physics-Mobile-Track")}</p><h3>Créditos</h3><p>Inspirado no ${a("https://physlets.org/tracker/", "Tracker")}, de Douglas Brown, Wolfgang Christian e Robert M. Hanson (Open Source Physics). É uma implementação independente, sem vínculo com o projeto Tracker.</p><p>Usa o ${a("vendor/mp4box.LICENSE.txt", "mp4box.js")} (licença BSD de 3 cláusulas) e as fontes ${a("fonts/OFL.txt", "IBM Plex")} (SIL Open Font License 1.1).</p></div>`;
+  return `<div class="gpag sobre"><p><strong>Videoanálise Móvel</strong>: vídeo-análise no celular.</p><p>Autor: Victor Abath da Silva.</p><p>${a("https://github.com/AbathVictor/Physics-Mobile-Track/blob/main/docs/manual.md", "Manual do usuário")}: um tutorial com o vídeo de exemplo e a descrição de cada etapa e ferramenta.</p><p>O vídeo é processado no próprio aparelho: nada é enviado para servidor algum. As marcações ficam salvas neste navegador.</p><h3>Código aberto</h3><p>Software livre, sob a licença ${a("https://github.com/AbathVictor/Physics-Mobile-Track/blob/main/LICENSE", "GNU AGPL 3.0 ou posterior")}: pode ser usado, estudado, modificado e redistribuído; a distribuição de versões modificadas, ou sua oferta na internet, requer a abertura do código sob a mesma licença.</p><p>Código-fonte: ${a("https://github.com/AbathVictor/Physics-Mobile-Track", "github.com/AbathVictor/Physics-Mobile-Track")}</p><h3>Créditos</h3><p>Inspirado no ${a("https://physlets.org/tracker/", "Tracker")}, de Douglas Brown, Wolfgang Christian e Robert M. Hanson (Open Source Physics). É uma implementação independente, sem vínculo com o projeto Tracker.</p><p>Usa o ${a("vendor/mp4box.LICENSE.txt", "mp4box.js")} (licença BSD de 3 cláusulas) e as fontes ${a("fonts/OFL.txt", "IBM Plex")} (SIL Open Font License 1.1).</p></div>`;
 }
 
 /**

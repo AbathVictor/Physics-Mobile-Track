@@ -10,7 +10,7 @@ distribute your contributions under the same license.
 This covers:
 
 - `README.md`, `CHANGELOG.md` and `HandOff.md`;
-- the manuals, when they are added to the repository.
+- the user manual, `docs/manual.md`, and its figures in `docs/img/manual/`.
 
 The source code, including the comments in it, is licensed separately under the GNU Affero General Public License
 v3.0 or later (see [LICENSE](LICENSE)). Third-party components keep their own licenses (see [NOTICE](NOTICE)).

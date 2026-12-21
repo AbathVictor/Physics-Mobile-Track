@@ -70,7 +70,16 @@ Decidido pelo autor em 22/11/2026, ao tornar o aplicativo público (antes, era s
   mudou um, mude o outro. v0.1.0 publicada em 09/12/2026: DOI da versão 10.5281/zenodo.25021218, DOI conceitual (todas
   as versões, no selo do README e no `doi` do `CITATION.cff`) 10.5281/zenodo.25021217. A cada release: `version`,
   `date-released` e o DOI da versão no `CITATION.cff`, e a seção nova no CHANGELOG.
-- **Fora por ora**: manual, CONTRIBUTING e código de conduta. Divulgação só para usuários próximos e colegas,
+- **Manual do usuário** (decisões do autor em 21/12/2026): `docs/manual.md`, em pt-BR, para qualquer usuário (sem
+  supor que conheça o Tracker): tutorial com o vídeo de exemplo, referência de cada etapa e ferramenta, grandezas com
+  as fórmulas, estrutura do CSV e perguntas frequentes. Licença CC BY-SA (LICENSE-docs.md). A página Sobre do
+  aplicativo tem o link para ele no GitHub. Identidade editorial com as cores da UFRRJ, homenagem do autor à
+  universidade, sem logotipo nem sugestão de vínculo: como o GitHub não aceita CSS no Markdown, ela fica na capa
+  (`docs/img/manual/capa.svg`) e nos selos numerados das figuras (azul #284b8c com borda amarela #ffcc29). As figuras
+  são geradas por `tests/gerar_capturas.py` (o autor pode trocá-las depois por fotos "mais orgânicas"); legenda
+  "*Figura N.*" e lista numerada com os mesmos números dos selos. Ao mudar a tela ou os textos do aplicativo, gere as
+  figuras de novo e confira o manual. Outros idiomas só depois de o pt-BR estar fechado.
+- **Fora por ora**: manual técnico, CONTRIBUTING e código de conduta. Divulgação só para usuários próximos e colegas,
   sem artigo.
 
 ## Especificação decidida (não mude sem combinar)
@@ -494,6 +503,7 @@ python tests/test_offline.py               # modo avião com o aplicativo aberto
 node tests/test_calculo.mjs                # previsão, máscara, correlação, modelo de objetos e grandezas cinemáticas (exatas no movimento uniformemente acelerado, pontas, ponto faltando; angulares no movimento circular uniforme e num pêndulo), direto no Node (sem navegador)
 node tests/test_comentarios.mjs            # padrão dos comentários: bloco @file em cada arquivo e JSDoc em cada função do módulo, com um @param por parâmetro, e a linha da licença em cada arquivo de código
 python tests/medir_desempenho.py [--software] [--leitura-lenta] v.mp4   # não é teste: a mesma medição do "Medir este vídeo" do celular, para comparar antes e depois
+python tests/gerar_capturas.py            # não é teste: gera as figuras do manual (docs/img/manual/*.png) com o vídeo de exemplo analisado, deitado (915 × 412), com os selos numerados; rode de novo quando a tela ou os textos mudarem
 ```
 
 Cada teste imprime `ok`/`FALHA` por item e sai com código 1 se algo falhar. Variáveis opcionais: `CHROME_PATH`
