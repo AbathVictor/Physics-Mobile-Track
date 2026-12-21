@@ -128,7 +128,8 @@ Citation metadata is in [CITATION.cff](CITATION.cff) (GitHub shows it under "Cit
 archived on [Zenodo](https://zenodo.org/) with a DOI, from version 0.1.0 on (metadata in [.zenodo.json](.zenodo.json)).
 The DOI in the badge above, [10.5281/zenodo.25021217](https://doi.org/10.5281/zenodo.25021217), covers all versions and
 always resolves to the latest one; to cite a specific version, use that version's DOI on Zenodo (version 0.1.0:
-[10.5281/zenodo.25021218](https://doi.org/10.5281/zenodo.25021218)). Changes are recorded in
+[10.5281/zenodo.25021218](https://doi.org/10.5281/zenodo.25021218); version 1.0.0:
+[10.5281/zenodo.25492442](https://doi.org/10.5281/zenodo.25492442)). Changes are recorded in
 [CHANGELOG.md](CHANGELOG.md).
 
 Copyright © 2026 Victor Abath da Silva.

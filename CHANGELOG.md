@@ -10,6 +10,7 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 
 First stable version (V1). It completes the analysis workflow of Tracker that a phone can offer: time settings,
 undo, measuring tools, video filters, user-defined quantities, image and video output, and a user manual.
+Archived on Zenodo: [10.5281/zenodo.25492442](https://doi.org/10.5281/zenodo.25492442).
 
 ### Added
 

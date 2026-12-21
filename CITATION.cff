@@ -30,6 +30,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.25021218"
     description: "DOI of version 0.1.0"
+  - type: doi
+    value: "10.5281/zenodo.25492442"
+    description: "DOI of version 1.0.0"
 keywords:
   - physics education
   - video analysis
