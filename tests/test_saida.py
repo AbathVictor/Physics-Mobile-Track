@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Saída (fase 11, 20/12/2026): algarismos significativos da tabela e do CSV (o maior valor de cada coluna com os
-algarismos escolhidos, os outros com as mesmas casas; salvo com o vídeo), a imagem do quadro atual com as marcas (PNG na
+"""Saída (fase 11, 20/12/2026): algarismos significativos da tabela (o maior valor de cada coluna com os algarismos
+escolhidos, os outros com as mesmas casas; salvo com o vídeo; o CSV fica sempre no automático, 21/12/2026), a imagem do quadro atual com as marcas (PNG na
 resolução do vídeo, pelo compartilhar do celular ou salva; com os filtros; igual em qualquer ferramenta, sem a mira) e
 o vídeo com as marcas (MP4 H.264 do intervalo de análise com o passo "a cada": reaberto no próprio aplicativo, os
 quadros certos, na ordem, já girados e com a duração do original; o índice antes dos dados; as marcas no lugar;
@@ -90,20 +90,26 @@ async def main():
             await pg.select_option("#algSel", str(n))
             ys, vx = await pg.evaluate(COL, "y"), None
             R.conferir(sig_do_maior(ys) == n and len(casas(ys)) == 1, f"{n} algarismos: o maior y com {n}, todos com as mesmas casas ({ys[0]}, {max(ys, key=lambda v: float(v.replace(',', '.').replace('−', '-')))})")
+        async def csv_y():
+            await pg.evaluate(CAPTURA, "sem")
+            await pg.evaluate("async () => { await (await import('./js/dados.js')).exportarCsv('excel'); }")
+            csv = base64.b64decode((await pg.evaluate("__salvos[0].b64"))).decode("utf-8-sig").splitlines()
+            cab = next((i for i, l in enumerate(csv) if l.startswith("t;") or l.startswith("t (")), None)
+            linhas = [l.split(";") for l in csv if re.match(r"^\d", l)]
+            icol = csv[cab].split(";").index(next(c for c in csv[cab].split(";") if c.startswith("y"))) if cab is not None else None
+            return csv, ([l[icol] for l in linhas] if icol is not None else [])
+
+        await pg.select_option("#algSel", "2")
+        csv2, ycsv = await csv_y()
         await pg.select_option("#algSel", "4")
-        await pg.evaluate(CAPTURA, "sem")
-        await pg.evaluate("async () => { await (await import('./js/dados.js')).exportarCsv('excel'); }")
-        csv = base64.b64decode((await pg.evaluate("__salvos[0].b64"))).decode("utf-8-sig").splitlines()
-        cab = next(i for i, l in enumerate(csv) if l.startswith("t;") or l.startswith("t (")) if any(l.startswith("t") for l in csv) else None
-        linhas = [l.split(";") for l in csv if re.match(r"^\d", l)]
-        icol = [l.split(";") for l in csv][cab].index(next(c for c in [l.split(";") for l in csv][cab] if c.startswith("y"))) if cab is not None else None
-        ycsv = [l[icol] for l in linhas] if icol is not None else []
-        R.conferir(len(ycsv) == 31 and sig_do_maior(ycsv) == 4 and len(casas(ycsv)) == 1, f"no CSV também: o maior y com 4 algarismos, todos com as mesmas casas ({ycsv[:2]})")
         await pg.reload()
         await pg.wait_for_function("window.__va && __va.frames.length === 120 && __va.low.has(0)", timeout=30000)
         v = await pg.evaluate("[document.getElementById('algSel').value, __va.algs]")
         R.conferir(v == ["4", 4], f"a escolha vai no salvamento do vídeo ({v})")
         await pg.select_option("#algSel", "0")
+        csv0, _ = await csv_y()
+        R.conferir(len(ycsv) == 31 and csv2 == csv0 and sig_do_maior(ycsv) > 2,
+                   f"o CSV fica no automático, com todas as casas, qualquer que seja a escolha da tabela ({ycsv[:2]})")
 
         print("imagem do quadro")
         await ir_para(pg, 40)

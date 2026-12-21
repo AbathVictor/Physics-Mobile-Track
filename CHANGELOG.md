@@ -23,8 +23,9 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 - Strobe ("Estrobo"), as Tracker's ghost, dark ghost and strobe filters: the trail of a frame gathers the frames of
   the analysis interval from its start, with the marking step, so the image is the same whichever way the user got
   there. A pass over the video keeps small copies of those frames. Automatic tracking ignores the trail.
-- Significant figures for the table and the CSV: automatic (as before) or 2 to 6; the largest value of each column
-  gets that many figures, and the other values of the column the same decimal places. Saved with the video.
+- Significant figures for the table and the graph: automatic (as before) or 2 to 6; the largest value of each column
+  gets that many figures, and the other values of the column the same decimal places. Saved with the video. The CSV
+  and Copy keep the automatic format, with all decimal places.
 - Frame image and video with the marks, as in Navigate (points, trails, vectors, axes, scale, measures, filters and
   strobe): the current frame as a PNG at the video's resolution, sent to the phone's share sheet; the analysis interval
   as an MP4 (H.264, no sound), with the marking step and the original speed, encoded by the browser (WebCodecs) faster

@@ -71,15 +71,17 @@ function posDec(extra) { const k = unitPerPx(); return k > 0 ? Math.max(0, Math.
 /**
  * Casas decimais de uma grandeza. No automático (S.algs 0): as das posições para os comprimentos (x, y, r e L),
  * conforme a escala; `extra` para os pixels; nas outras, as que dão 3 + `extra` algarismos significativos ao maior
- * valor (em módulo) da lista. Com os algarismos escolhidos (fase 11), as que dão esse número ao maior valor, em todas.
+ * valor (em módulo) da lista. Com os algarismos escolhidos (fase 11), as que dão esse número ao maior valor, em todas,
+ * só na tabela e no gráfico: o CSV e o Copiar ficam sempre no automático (decisão do autor, 21/12/2026).
  * @param {string} g A grandeza.
  * @param {Array<object>} R As linhas que entram na conta.
  * @param {number} extra Casas a mais no automático (1 na tabela e no gráfico, 2 no CSV).
+ * @param {boolean} [auto] Sempre o automático, sem os algarismos escolhidos (CSV e Copiar).
  * @returns {number} Casas decimais.
  */
-function casasDe(g, R, extra) {
+function casasDe(g, R, extra, auto = false) {
   const m = Math.max(0, ...R.map((q) => Math.abs(q[g])).filter(Number.isFinite));
-  if (S.algs) return casasPara(m, S.algs);
+  if (S.algs && !auto) return casasPara(m, S.algs);
   if (familia(g) === "pos" || g === "L") return posDec(extra);
   if (familia(g) === "pix") return extra;
   // até 20 casas: um valor muito pequeno (uma grandeza definida em 1e−9) não vira zero; na tela, ele vai para a forma
@@ -671,14 +673,15 @@ function unidadesTxt(gs) {
 export const unidadeAng = () => S.angUnit === "rad" ? "rad" : "°";
 /**
  * Casas decimais de cada grandeza exportada: os comprimentos com as da escala (mais 2), os pixels com 2; as outras com
- * 5 algarismos significativos do maior valor entre os objetos exportados.
+ * 5 algarismos significativos do maior valor entre os objetos exportados; sempre no automático, sem os algarismos
+ * escolhidos para a tabela (decisão do autor, 21/12/2026).
  * @param {string[]} gs As grandezas.
  * @param {Array<{R: Array<object>}>} exp Objetos exportáveis.
  * @returns {Object<string, number>} Grandeza → casas decimais.
  */
 function casasExp(gs, exp) {
   const R = exp.flatMap((e) => e.R);
-  return Object.fromEntries(gs.map((g) => [g, casasDe(g, R, 2)]));
+  return Object.fromEntries(gs.map((g) => [g, casasDe(g, R, 2, true)]));
 }
 /**
  * Separador de colunas e formatação dos números de cada formato.

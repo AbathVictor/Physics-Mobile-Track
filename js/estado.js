@@ -38,9 +38,10 @@ export const S = {
   // vetores no vídeo (desenho.js, vetores.js; vai no salvamento): r⃗, v⃗, a⃗ ligados, × massa e o esticar de v⃗ e a⃗;
   // S.vetN conta as setas desenhadas (os testes conferem)
   vet: { r: false, v: false, a: false, xm: false, ev: 1, ea: 1 }, vetN: {}, rastroN: {}, plotVar: "y", fmt: "excel",
-  // algarismos significativos da tabela e do CSV (fase 11; decisão do autor, 20/12/2026): 0 é o automático (os
-  // comprimentos pela escala, as outras grandezas com 4 na tabela e 5 no CSV); de 2 a 6, o maior valor de cada coluna
-  // fica com esse número de algarismos, e os outros valores da coluna com as mesmas casas decimais
+  // algarismos significativos da tabela e do gráfico (fase 11; decisão do autor, 20/12/2026): 0 é o automático (os
+  // comprimentos pela escala, as outras grandezas com 4); de 2 a 6, o maior valor de cada coluna fica com esse número
+  // de algarismos, e os outros valores da coluna com as mesmas casas decimais. O CSV e o Copiar ficam sempre no
+  // automático (decisão do autor, 21/12/2026)
   algs: 0,
   // grandeza do eixo horizontal do gráfico: "t" ou uma de GRANDEZAS (dados.js; vai no salvamento); graficoEixoX é o
   // rótulo desenhado (os testes conferem)
