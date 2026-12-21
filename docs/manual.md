@@ -680,5 +680,7 @@ problema, pelas [issues do repositório](https://github.com/AbathVictor/Physics-
 [Tracker](https://physlets.org/tracker/), de Douglas Brown, Wolfgang Christian e Robert M. Hanson (Open Source
 Physics), sem vínculo com o projeto Tracker.*
 
+*Manual do usuário, versão 1.0, 2026.*
+
 *Este manual está sob a licença [CC BY-SA 4.0](../LICENSE-docs.md). As figuras foram geradas pelo script
 `tests/gerar_capturas.py`.*
