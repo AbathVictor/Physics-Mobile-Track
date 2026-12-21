@@ -101,7 +101,7 @@ export function renderScaleInfo() {
     // sem escala, as posições ficam em pixels, como no Tracker
     st.className = "st def"; st.textContent = `genérica: 1 px = 1 ${UA}`;
     $("scaleInfo").textContent = (parseNum(S.scale.len) > 0 ? "Afaste mais as duas pontas no vídeo. " : "Digite a distância real entre as pontas. ")
-      + `Enquanto isso, as posições ficam em pixels: 1 px = 1 ${UA} (unidade arbitrária), como no Tracker.`;
+      + `Enquanto isso, as posições ficam em pixels: 1 px = 1 ${UA} (unidade arbitrária).`;
   }
 }
 /**
@@ -186,7 +186,7 @@ export function renderPanels() {
     // a duração da análise (com a taxa de gravação, a do evento gravado, não a do arquivo)
     ["duração", `${fmt((S.end - S.start) * dtMedio(), 3)} s · ${S.end - S.start + 1} quadros`],
     // como no Tracker: o mesmo Δt para todos os quadros do intervalo (analise.js)
-    ["tempo por quadro", S.tempo.fps > 0 ? `${fmt(dtMedio() * 1000, 3)} ms (taxa de gravação informada)` : `${fmt(dtMedio() * 1000, 3)} ms (média do intervalo, como no Tracker)`],
+    ["tempo por quadro", S.tempo.fps > 0 ? `${fmt(dtMedio() * 1000, 3)} ms (taxa de gravação informada)` : `${fmt(dtMedio() * 1000, 3)} ms (média do intervalo)`],
   ]);
   $("stInt").textContent = (S.start === 0 && S.end === S.frames.length - 1 ? "vídeo inteiro" : "definido") + (S.tempo.fps > 0 ? ` · ${fmtTaxa(S.tempo.fps)} quadros/s` : "");
   renderTempo();

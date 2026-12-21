@@ -80,7 +80,7 @@ async def main():
         await ir_para(pg, 120)
         rt = float((await pg.evaluate("document.getElementById('rT').textContent")).replace(",", "."))
         info = await pg.evaluate("document.getElementById('kvInt').textContent")
-        R.conferir(abs(rt - 100 * dt) < 1e-4 and "como no Tracker" in info, f"tempo na tela no quadro 120: {rt} s (o arquivo diria {tf[120] - tf[20]:.4f} s); o intervalo mostra o tempo por quadro")
+        R.conferir(abs(rt - 100 * dt) < 1e-4 and "média do intervalo" in info, f"tempo na tela no quadro 120: {rt} s (o arquivo diria {tf[120] - tf[20]:.4f} s); o intervalo mostra o tempo por quadro")
 
         print("hevc.mp4")
         try:

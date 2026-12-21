@@ -126,7 +126,7 @@
 
     <section class="block" id="blocoFiltros" data-etapa="intervalo" data-ajuda>
       <h2>Filtros<span class="st def" id="stFiltros">nenhum</span></h2>
-      <p class="note">Toque num filtro e ajuste na barra; o vídeo muda na hora. Eles valem juntos, cada um uma vez, nesta ordem: brilho e contraste, realce, cinza, negativo, estrobo. Como no Tracker, o rastreamento automático procura na imagem filtrada: mais contraste ajuda quando a massa se parece com o fundo. Os pontos já marcados não mudam.</p>
+      <p class="note">Toque num filtro e ajuste na barra; o vídeo muda na hora. Eles valem juntos, cada um uma vez, nesta ordem: brilho e contraste, realce, cinza, negativo, estrobo. O rastreamento automático procura na imagem filtrada: mais contraste ajuda quando a massa se parece com o fundo. Os pontos já marcados não mudam.</p>
       <p class="note">Estrobo: mostra no quadro atual o rastro dos quadros anteriores do intervalo de análise, do início até ele, com o passo "a cada" da marcação; o estroboscópico com esmaecimento zero é a foto estroboscópica do movimento. Ao ligar, o vídeo é lido uma vez (alguns segundos). O rastreamento automático não usa o estrobo.</p>
       <div class="filtro-chips" id="filtroChips" role="group" aria-label="Filtros">
         <button type="button" data-filtro="brilho" aria-pressed="true">Brilho</button>
@@ -176,7 +176,7 @@
 
     <section class="block" data-etapa="escala" data-ajuda>
       <h2>Fita métrica e transferidor<span class="st def" id="stMed">nenhuma</span></h2>
-      <p class="note">Meça distâncias e ângulos no vídeo sem mudar a escala. A fita métrica (laranja) mostra o comprimento entre as pontas e o ângulo com o eixo x. O transferidor mostra o ângulo da base (o braço mais grosso) até o outro braço, de −180° a 180°, positivo no sentido anti-horário, como no Tracker. Arraste as pontas no vídeo, com a lupa; o vértice do transferidor o leva inteiro. Ficam na mesma posição em todos os quadros. Até 5 de cada.</p>
+      <p class="note">Meça distâncias e ângulos no vídeo sem mudar a escala. A fita métrica (laranja) mostra o comprimento entre as pontas e o ângulo com o eixo x. O transferidor mostra o ângulo da base (o braço mais grosso) até o outro braço, de −180° a 180°, positivo no sentido anti-horário. Arraste as pontas no vídeo, com a lupa; o vértice do transferidor o leva inteiro. Ficam na mesma posição em todos os quadros. Até 5 de cada.</p>
       <div class="row"><button class="btn small" id="addFita" type="button" disabled>+ fita métrica</button><button class="btn small" id="addTransf" type="button" disabled>+ transferidor</button></div>
       <div id="medList"></div>
     </section>
@@ -201,7 +201,7 @@
       <div class="grid2">
         <div class="field"><label for="mUnit">Unidade das massas</label><select class="sel" id="mUnit"><option value="g">g</option><option value="kg">kg</option></select></div>
       </div>
-      <p class="status" id="massInfo" hidden>Sem valor, cada massa vale 1 u.a. (unidade arbitrária), como no Tracker.</p>
+      <p class="status" id="massInfo" hidden>Sem valor, cada massa vale 1 u.a. (unidade arbitrária).</p>
       <div class="cmresumo" id="cmResumo"></div>
       <p class="note">Para analisar mais de uma massa, toque em <b>+ massa</b> nos botões logo abaixo dos controles do vídeo. Com duas ou mais, <b>+ centro de massa</b> cria um centro de massa vazio: escolha as massas que o formam logo abaixo dos botões. Pode haver vários centros de massa, cada um com as suas massas. Toque na bolinha de uma massa para trocar a cor dela. As massas vão no cabeçalho da tabela copiada e do arquivo exportado.</p>
       <!-- grandezas definidas pelo usuário (js/definir.js; etapa E4b): parâmetros e funções, como o "Define…" do Tracker -->
@@ -213,7 +213,7 @@
         <div class="def-lista" id="defFuncs"></div>
         <div class="row"><button class="btn ghost small" id="defFuncAdd" type="button">+ função</button><button class="btn ghost small" id="defParamAdd" type="button">+ parâmetro</button></div>
         <div class="def-teclas" id="defTeclas" role="group" aria-label="Inserir na expressão" hidden></div>
-        <p class="note">Crie grandezas novas a partir das que o aplicativo calcula, como no <b>Define…</b> do Tracker. Por exemplo, a energia mecânica: em <b>+ parâmetro</b>, chame-o de <b>g</b> e dê o valor 980 (cm/s²); em <b>+ função</b>, chame-a de <b>E</b> e escreva <b>K + m*g*y</b>. Cada função vale para todos os objetos, com a massa <b>m</b> e as grandezas de cada um, e aparece no gráfico, na tabela e nos arquivos exportados, no grupo <b>definidas</b>. Ao editar uma expressão, os botões logo abaixo inserem grandezas, operadores e funções. Use <b>*</b> para multiplicar, <b>^</b> para potência e ponto nos decimais (9.8). Os ângulos entram sempre em radianos; <b>log</b> é o logaritmo na base 10 e <b>ln</b>, o natural. A unidade é opcional e só aparece no nome. O valor no quadro atual do objeto ativo aparece logo abaixo de cada função.</p>
+        <p class="note">Crie grandezas novas a partir das que o aplicativo calcula. Por exemplo, a energia mecânica: em <b>+ parâmetro</b>, chame-o de <b>g</b> e dê o valor 980 (cm/s²); em <b>+ função</b>, chame-a de <b>E</b> e escreva <b>K + m*g*y</b>. Cada função vale para todos os objetos, com a massa <b>m</b> e as grandezas de cada um, e aparece no gráfico, na tabela e nos arquivos exportados, no grupo <b>definidas</b>. Ao editar uma expressão, os botões logo abaixo inserem grandezas, operadores e funções. Use <b>*</b> para multiplicar, <b>^</b> para potência e ponto nos decimais (9.8). Os ângulos entram sempre em radianos; <b>log</b> é o logaritmo na base 10 e <b>ln</b>, o natural. A unidade é opcional e só aparece no nome. O valor no quadro atual do objeto ativo aparece logo abaixo de cada função.</p>
       </div>
     </section>
 
