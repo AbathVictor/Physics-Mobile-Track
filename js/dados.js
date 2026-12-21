@@ -57,7 +57,7 @@ const MAX_COLUNAS = 4;
  * A grandeza do gráfico sempre entra; as escolhidas pelo usuário (S.colunas; por padrão x e y) completam até 4.
  * @returns {string[]} As grandezas, na ordem da tabela.
  */
-export function colunasVisiveis() {
+function colunasVisiveis() {
   const g = S.plotVar, escolhidas = S.colunas.filter((c) => c !== g && GRANDEZAS.includes(c));
   const vis = [g, ...escolhidas].slice(0, MAX_COLUNAS);
   return GRANDEZAS.filter((c) => vis.includes(c));
@@ -93,13 +93,13 @@ function casasDe(g, R, extra, auto = false) {
  * uma vale 1 u.a., como no "× massa" dos vetores).
  * @returns {string} A unidade.
  */
-export const unidadeMassa = () => massasDe(S.objs).every((m) => String(m.massa.val).trim() === "") ? "u.a." : S.massUnit;
+const unidadeMassa = () => massasDe(S.objs).every((m) => String(m.massa.val).trim() === "") ? "u.a." : S.massUnit;
 /**
  * Unidade de uma grandeza com as escolhas atuais (comprimento, ângulos e massa).
  * @param {string} g A grandeza.
  * @returns {string} A unidade.
  */
-export const unidadeGr = (g) => unidadeDe(g, unidade(), unidadeAng(), unidadeMassa());
+const unidadeGr = (g) => unidadeDe(g, unidade(), unidadeAng(), unidadeMassa());
 /**
  * Nome com a unidade entre parênteses, "E (J)", ou só o nome, se a grandeza não tiver unidade (uma definida pelo
  * usuário sem unidade).
@@ -107,7 +107,7 @@ export const unidadeGr = (g) => unidadeDe(g, unidade(), unidadeAng(), unidadeMas
  * @param {string} un A unidade (já pronta para onde vai: texto ou HTML).
  * @returns {string} O rótulo.
  */
-export const comUnidade = (nome, un) => un ? `${nome} (${un})` : nome;
+const comUnidade = (nome, un) => un ? `${nome} (${un})` : nome;
 /**
  * Tira das escolhas (gráfico, tabela, exportar e imagem do gráfico) as grandezas que deixaram de existir (uma
  * grandeza definida excluída): o gráfico volta a y e o eixo horizontal, a t.
@@ -670,7 +670,7 @@ function unidadesTxt(gs) {
  * Unidade dos ângulos escolhida (decisão do autor, 28/11/2026: graus por padrão, ou radianos).
  * @returns {"°"|"rad"} A unidade.
  */
-export const unidadeAng = () => S.angUnit === "rad" ? "rad" : "°";
+const unidadeAng = () => S.angUnit === "rad" ? "rad" : "°";
 /**
  * Casas decimais de cada grandeza exportada: os comprimentos com as da escala (mais 2), os pixels com 2; as outras com
  * 5 algarismos significativos do maior valor entre os objetos exportados; sempre no automático, sem os algarismos
@@ -780,7 +780,7 @@ function exportText(kind) {
  * Nome-base do arquivo exportado: o do vídeo sem extensão e com só letras, números, "_" e "-" (até 60).
  * @returns {string} O nome-base.
  */
-export function baseName() { return S.isSample ? "exemplo" : S.file.name.replace(/\.[^.]+$/, "").replace(/[^\w\-]+/g, "_").slice(0, 60) || "video"; }
+export function baseName() { return S.isSample ? "exemplo" : S.file.name.replace(/\.[^.]+$/, "").replace(/[^\w-]+/g, "_").slice(0, 60) || "video"; }
 /**
  * Diz se há dados para copiar ou exportar (usado também pela gaveta ≡).
  * @returns {boolean} Há dados.

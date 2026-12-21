@@ -157,6 +157,9 @@ export async function exportarImagem() {
       if (c === "ok" || c === "cancelou") { fecharVeu(); return; }
     } else if (S.dl && await salvar(pronto)) { fecharVeu(); toast("Imagem do quadro salva"); return; }
     veu("Imagem do quadro pronta", { fim: true, info: `${w} × ${h} px · ${tamanhoTxt(blob.size)}` });
+  } catch (e) {
+    // um erro fora da passada (gerar o PNG): o véu mostra, em vez de ficar parado em "Preparando"
+    veu("Não consegui gerar a imagem", { fim: true, info: String((e && e.message) || e) });
   } finally { terminar(); }
 }
 
@@ -240,6 +243,9 @@ export async function exportarVideo() {
     S.saidaUltima = { tipo: "video", w, h, quadros: amostras.length, bytes: blob.size, codec: cfg.codec, nome: pronto.arquivo.name, escala: ESCALA_MP4 };
     const dur = amostras.length * dtq;
     veu("Vídeo pronto", { fim: true, info: `${amostras.length} quadros · ${w} × ${h} px · ${durTxt(dur)} · ${tamanhoTxt(blob.size)}` });
+  } catch (e) {
+    // um erro fora da passada (o flush do codificador, montar o arquivo): o véu mostra, em vez de ficar parado
+    veu("Não consegui exportar o vídeo", { fim: true, info: String((e && e.message) || e) });
   } finally {
     try { if (enc && enc.state !== "closed") enc.close(); } catch {}
     terminar();
@@ -251,13 +257,17 @@ export async function exportarVideo() {
  * @param {number} b Bytes.
  * @returns {string} O texto.
  */
-const tamanhoTxt = (b) => b < 1e6 ? `${Math.max(1, Math.round(b / 1e3))} kB` : `${(b / 1e6).toFixed(1).replace(".", ",")} MB`;
+const tamanhoTxt = (b) => b < 999.5e3 ? `${Math.max(1, Math.round(b / 1e3))} kB` : `${(b / 1e6).toFixed(1).replace(".", ",")} MB`;
 /**
- * Duração em texto curto: "4,2 s", "1 min 05 s".
+ * Duração em texto curto: "4,2 s", "1 min 05 s" (119,6 s dá "2 min 00 s", não "1 min 60 s").
  * @param {number} s Segundos.
  * @returns {string} O texto.
  */
-const durTxt = (s) => s < 60 ? `${s.toFixed(1).replace(".", ",")} s` : `${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, "0")} s`;
+function durTxt(s) {
+  if (s < 59.95) return `${s.toFixed(1).replace(".", ",")} s`;
+  const t = Math.round(s);
+  return `${Math.floor(t / 60)} min ${String(t % 60).padStart(2, "0")} s`;
+}
 
 $("saidaFechar").addEventListener("click", () => { if (trabalho) trabalho.cancelar(); else fecharVeu(); });
 $("saidaComp").addEventListener("click", async () => { if (!pronto) return; const c = await compartilhar(pronto); if (c === "ok") fecharVeu(); else if (c === "falhou") toast("O celular não abriu o compartilhar. Use Salvar."); });

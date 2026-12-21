@@ -92,7 +92,7 @@ const depois = () => requestAnimationFrame(ajustarTeclado);
  * @param {string} s O texto do campo.
  * @returns {string} O texto com o sinal trocado.
  */
-export const trocarSinal = (s) => {
+const trocarSinal = (s) => {
   const t = s.trim();
   if (/^[-−]/.test(t)) return t.slice(1);
   return /^(0([.,]0*)?)?$/.test(t) ? "-" : "-" + t;

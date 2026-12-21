@@ -126,7 +126,7 @@ export const MAX_MEDIDAS = 5;
  * Medidas de um vídeo novo: nenhuma fita, nenhum transferidor.
  * @returns {{fitas: object[], transf: object[]}} As listas vazias.
  */
-export const medidasIniciais = () => ({ fitas: [], transf: [] });
+const medidasIniciais = () => ({ fitas: [], transf: [] });
 /**
  * Diz se é um ponto válido do vídeo (números finitos dentro da imagem).
  * @param {*} p O ponto.
@@ -283,7 +283,7 @@ export const tempo = (i) => S.tempo.t0 === null ? (i - S.start) * dtMedio() : S.
  * Quadros com ponto do objeto ativo, em ordem.
  * @returns {number[]} Índices dos quadros.
  */
-export const sortedMarks = () => [...S.marks.keys()].sort((a, b) => a - b);
+const sortedMarks = () => [...S.marks.keys()].sort((a, b) => a - b);
 /**
  * Prevê a posição da mira no quadro j a partir dos dois últimos pontos marcados antes dele (velocidade
  * constante, com o tempo de cada quadro); com um ponto só, repete a posição dele.

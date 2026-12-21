@@ -24,7 +24,7 @@ import { renderPanels } from "./paineis.js";
 import { editavel } from "./teclado.js";
 import { $, toast } from "./util.js";
 
-export const MAX_PASSOS = 50;
+const MAX_PASSOS = 50;
 // teto de memória das cópias guardadas (caracteres); só pesa com muitas massas e milhares de pontos
 const MAX_CHARS = 20e6;
 let desfazer = [], refazer = [], atual = null, aplicando = false;
@@ -62,7 +62,7 @@ export function iniciarHistorico() {
  * Registra um passo se os dados mudaram desde o último (chamada a cada persist(), na saída de um campo e no fim do
  * rastreamento): a cópia anterior vai para o desfazer, e o refazer se perde.
  */
-export function registrar() {
+function registrar() {
   if (aplicando || !S.frames.length || S.tracking || emEdicao()) return;
   const f = foto();
   if (atual === null) { atual = f; return; }
@@ -107,7 +107,7 @@ function aplicar(txt) {
  * @param {string} b A cópia de depois.
  * @returns {{txt: string, quadro: number|null}} A descrição e o quadro (ou null).
  */
-export function descrever(a, b) {
+function descrever(a, b) {
   const A = JSON.parse(a), B = JSON.parse(b), partes = [], igual = (x, y) => JSON.stringify(x) === JSON.stringify(y);
   let quadro = null, soPontos = 0;
   if (A.start !== B.start || A.end !== B.end) partes.push("intervalo");
@@ -164,11 +164,11 @@ function andar(voltar) {
 /**
  * Desfaz o último passo (botão ↶).
  */
-export const desfazerPasso = () => andar(true);
+const desfazerPasso = () => andar(true);
 /**
  * Refaz o último passo desfeito (botão ↷).
  */
-export const refazerPasso = () => andar(false);
+const refazerPasso = () => andar(false);
 
 aoPersistir(registrar);
 // a saída de um campo de texto fecha o passo do que foi digitado

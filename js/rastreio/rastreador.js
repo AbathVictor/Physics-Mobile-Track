@@ -31,7 +31,7 @@ import { pararPassada } from "../video/passada.js";
 // estado do rastreamento: em andamento, pedido de parar (e se foi o usuário), modelos fino (tf) e grosso (tc), raio do
 // alvo (R), escala do nível grosso (sx; a do fino, sf, vem em initTemplate), deslocamento entre a mira e o centro do
 // modelo (delta), taxa de evolução (alpha, 20% por quadro) e âncora no modelo original (5%)
-export const TR = { running: false, stop: false, userStop: false, tf: null, tc: null, R: 0, sx: 1, delta: null, alpha: 0.2, ancora: 0.05 };
+const TR = { running: false, stop: false, userStop: false, tf: null, tc: null, R: 0, sx: 1, delta: null, alpha: 0.2, ancora: 0.05 };
 /**
  * Espera um tempo.
  * @param {number} ms Milissegundos.

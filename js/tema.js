@@ -24,7 +24,7 @@ export function temaEscolhido() { const t = LS.get(CHAVE); return TEMAS.includes
  * Aplica o tema escolhido: atributo data-theme do <html> (nenhum no automático) e a cor das duas metas
  * theme-color (com um tema escolhido, as duas ficam com a cor dele).
  */
-export function aplicarTema() {
+function aplicarTema() {
   const t = temaEscolhido(), html = document.documentElement;
   if (t === "auto") html.removeAttribute("data-theme");
   else html.dataset.theme = t === "escuro" ? "dark" : "light";

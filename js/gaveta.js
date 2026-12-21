@@ -150,7 +150,7 @@ function sobreHtml() {
 /**
  * Abre a gaveta na lista (nível 1), com uma entrada no histórico para o Voltar do Android fechá-la.
  */
-export function abrirGaveta() {
+function abrirGaveta() {
   if (nivel) return;
   quemAbriu = document.activeElement;
   history.pushState({ va: "gaveta" }, "");
@@ -184,7 +184,7 @@ export function voltarHistorico(n = 1) {
 /**
  * Fecha a gaveta: volta no histórico tantas entradas quantas ela criou; o popstate atualiza a tela.
  */
-export function fecharGaveta() { if (nivel) voltarHistorico(nivel); }
+function fecharGaveta() { if (nivel) voltarHistorico(nivel); }
 /**
  * Diz se a gaveta ≡ está aberta.
  * @returns {boolean} Aberta.

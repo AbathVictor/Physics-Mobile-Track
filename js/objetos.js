@@ -27,14 +27,14 @@ export const CORES = ["#ff3030", "#00e5ff", "#ff40ff", "#9999ff", "#1791cf", "#c
  * @param {string} letra Letra de A a J.
  * @returns {string} A cor (#rrggbb).
  */
-export const corPadrao = (letra) => CORES[LETRAS.indexOf(letra)] || CORES[0];
+const corPadrao = (letra) => CORES[LETRAS.indexOf(letra)] || CORES[0];
 /**
  * Diz se a cor guardada é válida (#rrggbb).
  * @param {*} c Valor.
  * @returns {boolean} É uma cor válida.
  */
-export const corValida = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
-export const COR_CM = "#33cc33"; // a do centro de massa no Tracker (a mesma para todos; o nome os distingue)
+const corValida = (c) => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c);
+const COR_CM = "#33cc33"; // a do centro de massa no Tracker (a mesma para todos; o nome os distingue)
 
 /**
  * As massas de uma lista de objetos.

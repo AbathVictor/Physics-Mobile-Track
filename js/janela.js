@@ -23,7 +23,7 @@ const CHAVE = "va-grafico";
 const MIN_W = 220, MIN_H = 140;   // menor tamanho com os eixos e o cabeçalho legíveis
 const MARGEM = 4;                 // a janela nunca sai da tela
 const LIMIAR = 8;                 // px de movimento que transformam um toque em arrasto
-export const TOQUE_DUPLO_MS = 250; // tempo máximo entre o fim do primeiro toque e o começo do segundo
+const TOQUE_DUPLO_MS = 250; // tempo máximo entre o fim do primeiro toque e o começo do segundo
 const TOQUE_DUPLO_PX = 40;        // distância máxima entre os dois toques
 
 const jan = $("pMini");

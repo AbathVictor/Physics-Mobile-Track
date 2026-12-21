@@ -18,7 +18,7 @@ import { filtrada } from "./video/filtrogl.js";
 const TAM = 124;        // diâmetro da lupa, em px de tela
 const DIST = 70;        // distância entre o dedo e a borda da lupa
 const MARGEM = 6;       // folga até a borda da tela
-export const AUMENTO_VISTA = 2.5, MIN_PX = 3, MAX_PX = 12;
+const AUMENTO_VISTA = 2.5, MIN_PX = 3, MAX_PX = 12;
 const cv = $("lupa"), g = cv.getContext("2d");
 let dprL = 0;
 
@@ -39,7 +39,7 @@ export const aumentoLupa = (k) => Math.min(MAX_PX, Math.max(AUMENTO_VISTA * k, M
  * @param {number} [H=innerHeight] Altura da tela.
  * @returns {{x: number, y: number}} Canto de cima à esquerda da lupa (px da tela).
  */
-export function posicaoLupa(fx, fy, W = innerWidth, H = innerHeight) {
+function posicaoLupa(fx, fy, W = innerWidth, H = innerHeight) {
   const R = TAM / 2;
   let cx = fx, cy = fy - DIST - R;
   if (cy - R < MARGEM) cy = fy + DIST + R;                       // perto do topo: abaixo do dedo

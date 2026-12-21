@@ -28,20 +28,20 @@ export const fmt = (v, d) => Number.isFinite(v) ? nf(d).format(Math.abs(v) < 0.5
 
 // números longos (decisão do autor, 06/12/2026): com mais de MAX_DIGITOS algarismos, contando as casas decimais, o
 // número vai para a forma curta "4,12346·10⁶" (no máximo MAX_DIGITOS algarismos na mantissa)
-export const MAX_DIGITOS = 6;
+const MAX_DIGITOS = 6;
 const SOBRE = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
 /**
  * Potência de 10 escrita com expoente sobrescrito: "·10⁶", "·10⁻⁵".
  * @param {number} e O expoente (inteiro).
  * @returns {string} O texto.
  */
-export const vezes10 = (e) => "·10" + String(e).replace(/[-\d]/g, (c) => SOBRE[c]);
+const vezes10 = (e) => "·10" + String(e).replace(/[-\d]/g, (c) => SOBRE[c]);
 /**
  * Conta os algarismos de um número já formatado (a parte inteira e as casas decimais).
  * @param {string} s O número formatado.
  * @returns {number} Quantos algarismos.
  */
-export const digitos = (s) => (s.match(/\d/g) || []).length;
+const digitos = (s) => (s.match(/\d/g) || []).length;
 /**
  * Expoente de 10 de um valor diferente de zero: o n de "m·10ⁿ", com 1 ≤ |m| < 10 (sem o erro de log10(1000) dar
  * 2,999…).

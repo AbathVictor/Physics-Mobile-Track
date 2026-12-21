@@ -224,7 +224,7 @@ function selo(id) {
  * num centro de massa sem posição, um aviso curto (o texto inteiro fica no Parâmetros da etapa Definir e no gráfico
  * vazio). Chamada pelo evento va:paineis.
  */
-export function atualizarEtapas() {
+function atualizarEtapas() {
   const on = S.frames.length > 0;
   for (const b of document.querySelectorAll("#etapas [data-etapa]")) {
     b.disabled = !on;

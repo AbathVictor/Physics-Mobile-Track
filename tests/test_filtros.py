@@ -125,9 +125,11 @@ async def main():
         R.conferir(r == [False, False], f"a passada para quando o rastreamento pede, e não recomeça durante ele ({r})")
         await pg.evaluate("async () => { __va.tracking = false; (await import('./js/desenho.js')).render(); }")
         await pg.wait_for_function("__est.estroboPronto()", timeout=30000)
-        x33, y33 = verdade(360, 640, 33)
-        r = await pg.evaluate(PIX, [60, [(x33 + 12, y33)]])
-        R.conferir(r is not None and r[0][3] == 255, f"depois dele, a passada recomeça; com o passo 3, o quadro 33 entra no rastro ({r}, {await pg.evaluate('[__va.every, __va.cur, __va.passada]')})")
+        # o 39 está na grade do passo 3 e fora da do 5; longe da massa do quadro 60 (50 px), onde o rastro é transparente
+        # (o 33, usado antes, ficava a 20 px do centro dela, na borda: o teste falhava às vezes, 21/12/2026)
+        x39, y39 = verdade(360, 640, 39)
+        r = await pg.evaluate(PIX, [60, [(x39 + 12, y39)]])
+        R.conferir(r is not None and r[0][3] == 255, f"depois dele, a passada recomeça; com o passo 3, o quadro 39 entra no rastro ({r}, {await pg.evaluate('[__va.every, __va.cur, __va.passada]')})")
         await pg.evaluate("async (o) => { Object.assign(__va.filtros, o); (await import('./js/analise.js')).persist(); }", outros)
 
         print("salvar e reabrir")

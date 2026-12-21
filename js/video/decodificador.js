@@ -97,7 +97,7 @@ const LIMITE_PREVIAS = 32e6;
  * @param {number} i Quadro (ordem de apresentação).
  * @returns {number} Índice da amostra do quadro-chave.
  */
-export const gopOf = (i) => S.gopStart[S.frames[i].d];
+const gopOf = (i) => S.gopStart[S.frames[i].d];
 /**
  * Guarda a prévia do grupo (imagem pequena do quadro-chave); acima de 32 MB, saem as prévias mais longe do quadro
  * atual.
@@ -122,7 +122,7 @@ function guardarPrevia(g0, i, frame) {
 /**
  * Fecha e esquece todas as prévias (vídeo novo ou tamanho do quadro mudou).
  */
-export function limparPrevias() {
+function limparPrevias() {
   for (const v of S.previa.values()) { try { v.bmp.close(); } catch {} }
   S.previa.clear(); S.previaBytes = 0; S.fundo = null;
 }

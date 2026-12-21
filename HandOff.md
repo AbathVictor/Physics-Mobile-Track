@@ -290,7 +290,10 @@ do eixo x medido no sentido anti-horário.
    na versão anterior aos filtros), com a massa rastreada sob o número de outro quadro (a posição batia, a 0,3 px, com a
    de um quadro uns 6 antes). Não se repetiu em mais de 100 rastreamentos seguidos, nem com a máquina sobrecarregada;
    trocar a ordem pelo carimbo seria arriscado (o Chrome às vezes o altera). Se voltar, o contador diz se o
-   decodificador entregou os quadros fora da ordem.
+   decodificador entregou os quadros fora da ordem. Na revisão para a V1 (21/12/2026): mais 15 rodadas inteiras do
+   test_rastreamento sem falha, e a passada própria (`passada.js`, a mesma identificação pela ordem) conferida pelo
+   código binário de cada quadro em 72 leituras com interrupções aleatórias, em 6 vídeos (quadros B, grupos longos,
+   taxa variável, 1080p), sem nenhum quadro trocado.
 4. **Cada `VideoFrame` é copiado na hora e fechado** (`OffscreenCanvas` + `transferToImageBitmap`). Decodificadores
    por hardware do Android têm poucos quadros de saída; a versão que usava `createImageBitmap` assíncrono travou no
    celular do autor depois de arrastar a barra. Há também um vigia de 8 s que recria o decodificador e tenta de novo.
@@ -322,7 +325,10 @@ do eixo x medido no sentido anti-horário.
    aba inativa ou janela do gráfico recolhida, nada), com intervalo de no mínimo 150 ms que cresce com o custo de
    refazê-los (no máximo 1/10 do tempo). Refazer os dois sempre deixava o rastreamento de 5% a 11% mais lento no
    computador; deitado, com o gráfico recolhido, a velocidade não muda. Referência: `TemplateMatcher` (biblioteca osp) e
-   `AutoTracker` (repositório tracker), GPL: só ideias, nenhum código copiado.
+   `AutoTracker` (repositório tracker), GPL: só ideias, nenhum código copiado. Os dois recortes lidos a cada quadro
+   (`cropRGBA` em `modelo.js` e o do tamanho do alvo em `rastreador.js`) ficam **sem `willReadFrequently`**, apesar do
+   aviso do Chrome no console: com ele, o canvas sai da GPU e o rastreamento ficou mais lento (medido em 21/12/2026:
+   no vídeo 1080p, de 52 para 28 quadros/s).
 9. **Tamanho do alvo**: medido sozinho ao tocar na massa (`autoSizeAt`). Se o quadrado tiver mais fundo que objeto,
    o rastreador segue o fundo parado com semelhança alta **e termina como se tivesse dado certo**. Foi o que
    aconteceu no vídeo real do pêndulo (massa de 28 px, quadrado padrão de 109 px). Mexer no tamanho à mão desliga

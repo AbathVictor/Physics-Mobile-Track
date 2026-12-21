@@ -153,7 +153,7 @@ const sigDec = (v) => Math.max(0, Math.min(8, 2 - Math.floor(Math.log10(Math.abs
  * @param {number} v A taxa.
  * @returns {string} O texto.
  */
-export const fmtTaxa = (v) => String(+v.toFixed(3)).replace(".", ",");
+const fmtTaxa = (v) => String(+v.toFixed(3)).replace(".", ",");
 /**
  * Bloco do tempo no passo Vídeo: os campos da taxa de gravação e do tempo inicial (menos o que está em edição ou
  * com texto inválido), o aviso de câmera lenta e o botão de voltar ao tempo do arquivo.

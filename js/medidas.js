@@ -24,7 +24,7 @@ import { $, clampF, esc, fmt, toast } from "./util.js";
  * @param {{p1: object, p2: object}} f A fita.
  * @returns {{L: number, th: number}} Comprimento e ângulo com o eixo x (rad, de −π a π).
  */
-export function valoresFita(f) {
+function valoresFita(f) {
   const a = phys(f.p1), b = phys(f.p2);
   return { L: Math.hypot(b.x - a.x, b.y - a.y), th: Math.atan2(b.y - a.y, b.x - a.x) };
 }
@@ -46,13 +46,13 @@ export function valoresTransf(t) {
  * @param {number} L O comprimento.
  * @returns {string} O texto ("12,34 cm").
  */
-export const fmtComp = (L) => `${fmt(L, L > 0 ? Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(L)))) : 0)} ${unidade()}`;
+const fmtComp = (L) => `${fmt(L, L > 0 ? Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(L)))) : 0)} ${unidade()}`;
 /**
  * Um ângulo na unidade escolhida: graus com uma casa ou radianos com três.
  * @param {number} th O ângulo em radianos.
  * @returns {string} O texto ("−35,2°" ou "−0,614 rad").
  */
-export const fmtAng = (th) => S.angUnit === "rad" ? `${fmt(th, 3)} rad` : `${fmt(th * 180 / Math.PI, 1)}°`;
+const fmtAng = (th) => S.angUnit === "rad" ? `${fmt(th, 3)} rad` : `${fmt(th * 180 / Math.PI, 1)}°`;
 /**
  * O texto de uma medida: a fita com comprimento e ângulo; o transferidor com o ângulo (e, completo, os braços).
  * @param {"f"|"t"} tipo Fita ou transferidor.
