@@ -7,7 +7,7 @@
 O **Videoanálise Móvel** é um aplicativo de vídeo-análise quadro a quadro para o celular. Você grava um experimento
 com a câmera do celular, por exemplo um sistema massa-mola, um pêndulo ou um lançamento, e mede no vídeo a posição de
 cada objeto, quadro a quadro. O aplicativo calcula a velocidade, a aceleração e outras grandezas, faz o gráfico e a
-tabela, e exporta os dados para uma planilha ou para o Python.
+tabela, e exporta os dados em csv.
 
 Este manual tem duas partes. O **tutorial** faz uma análise completa com o vídeo de exemplo, que já vem dentro do
 aplicativo. A **referência** descreve cada etapa e cada ferramenta. No fim, há a lista das grandezas com as fórmulas,
@@ -39,8 +39,8 @@ a estrutura do arquivo CSV e as perguntas frequentes.
 ### O que é preciso
 
 - **Um celular Android com o Chrome atualizado.** O aplicativo lê o vídeo quadro a quadro com o WebCodecs, uma
-  interface do navegador que o Chrome do Android tem. No iPhone, o aplicativo ainda não funciona.
-- **O celular deitado.** O aplicativo foi feito para a tela na horizontal. Com o celular em pé, ele mostra o aviso
+  interface do navegador que o Chrome do Android tem (o aplicativo ainda não possui um versão dedicada ao iPhone, embora possa funcionar de forma adequada em alguns modelos).
+- **O celular deitado.** O aplicativo foi pensado para a tela na horizontal. Com o celular em pé, ele mostra o aviso
   *Gire o celular*.
 - **Internet só na primeira vez.** Depois da primeira visita, o aplicativo funciona sem internet, até no modo avião.
 
@@ -50,22 +50,21 @@ aplicativo.
 ### Instalar na tela inicial
 
 No Chrome, toque em **⋮** e depois em **Instalar app** (ou **Adicionar à tela inicial**). O aplicativo ganha um ícone
-próprio e abre deitado, em tela cheia, como os outros aplicativos do celular.
+próprio e abre em orientação paisagem, em tela cheia, como os outros aplicativos do celular.
 
 ### Privacidade
 
 O vídeo é processado no próprio celular e nunca sai dele: não há servidor, conta nem coleta de dados. As marcações
-ficam guardadas no navegador do celular.
+ficam guardadas no próprio navegador do celular.
 
 ### Como gravar um bom vídeo
 
 A qualidade da análise depende muito da gravação:
 
-- **Celular parado.** Apoie o celular num suporte, numa pilha de livros ou na bancada. A câmera não pode se mexer
+- **Celular parado.** Apoie o celular num suporte, numa pilha de livros ou mesmo uma bancada. O importante é a câmera não se mexer
   durante a gravação.
 - **De frente para o movimento.** A câmera deve olhar perpendicularmente ao plano em que o objeto se move.
-- **Uma régua no mesmo plano do objeto.** Ela serve para a escala: sem ela, o aplicativo mede em pixels. A régua
-  deve estar à mesma distância da câmera que o objeto.
+- **Uma régua ou objeto de tamanho conhecido no mesmo plano do objeto.** Serve para a escala: sem isso, o aplicativo mede em pixels. A referência métrica deve estar à mesma distância da câmera que o objeto.
 - **Boa iluminação e fundo liso.** Um objeto que contrasta com o fundo é mais fácil de marcar e de rastrear.
 - **H.264, se a câmera oferecer HEVC.** Muitos celulares têm uma opção de vídeo "HEVC" ou "alta eficiência". Desligue
   essa opção: nem todo celular decodifica HEVC no navegador.
@@ -105,8 +104,8 @@ mesma organização com os elementos lado a lado.
 
 ## 3. Tutorial: a primeira análise
 
-O vídeo de exemplo mostra uma massa oscilando presa a um fio, com uma régua de 30 cm ao lado. Ele é sintético: foi
-gerado por computador, com uma trajetória conhecida, e serve para aprender a usar o aplicativo. Ele abre sozinho na
+O vídeo de exemplo mostra uma massa oscilando presa a um fio, com uma régua de 30 cm ao lado. Ele foi
+gerado sinteticamente, por computador, com uma trajetória conhecida, e serve para aprender a usar o aplicativo. Ele abre sozinho na
 primeira vez; depois, fica no menu ≡ → **Vídeo de exemplo**.
 
 ### Passo 1: o vídeo e o intervalo
@@ -125,7 +124,7 @@ centímetro. No exemplo, ela já vem pronta, com as pontas nas marcas de 0 e 30 
 
 Num vídeo seu, arraste as duas pontas amarelas até duas marcas da régua filmada, o mais distantes possível. Enquanto
 o dedo arrasta, uma lupa mostra a região em volta da ponta (Figura 4). Depois, toque no número da fita e digite a
-distância real entre as pontas, por exemplo 30, com a unidade (cm).
+distância real entre as pontas, por exemplo 30, com a unidade (cm, por exemplo).
 
 ### Passo 3: os eixos
 
@@ -133,13 +132,13 @@ Toque em **Eixos**. As linhas azuis são os eixos x e y. No exemplo, a origem j�
 massa. Num vídeo seu, arraste o círculo da origem até o ponto de referência e, se a câmera estiver inclinada, gire o
 eixo x pelo círculo na ponta dele. O eixo y aponta sempre para cima.
 
-### Passo 4: a massa
+### Passo 4: a(s) massa(s)
 
 Toque em **Definir**. Em **Massas**, a massa A do exemplo vem com 250 g ± 1 g. Num vídeo seu, digite o valor medido
-na balança e a incerteza dela. A massa só é necessária para o momento, a força e a energia; sem ela, essas grandezas
-ficam em branco.
+na balança e a incerteza dela. A massa é necessária para momento, força e energia; sem ela, essas grandezas
+ficam em branco. Definas quantas forem necessárias.
 
-### Passo 5: marcar a massa
+### Passo 5: marcar/rastrear a massa
 
 Toque em **Marcar** e vá ao quadro de início com o botão **⏮**. Há duas formas de marcar.
 
@@ -542,7 +541,7 @@ gráfico saem sempre no tema claro.
 
 ## 12. As grandezas e como são calculadas
 
-As grandezas seguem as do Tracker, com o mesmo cálculo. Na tabela abaixo, Δt é o tempo de um passo (o intervalo
+Na tabela abaixo, Δt é o tempo de um passo (o intervalo
 entre quadros vezes **Marcar a cada**), e o índice n indica o ponto: n − 1 é o ponto anterior, n + 1 o seguinte.
 
 | Grupo | Grandeza | Nome no CSV | Como é calculada |
@@ -583,7 +582,7 @@ Observações:
 
 ## 13. O arquivo CSV
 
-O arquivo segue o formato do CSV exportado pelo Tracker. Antes dos dados, ele tem algumas linhas de cabeçalho.
+O arquivo CSV exportado possui algumas linhas de cabeçalho antes dos dados.
 
 **Um objeto só:**
 
@@ -601,7 +600,7 @@ t;x;y
 
 1. **A massa** do objeto, com a incerteza e a unidade.
 2. **As unidades** das colunas.
-3. **A calibração:** a origem e o ângulo dos eixos e a escala, como o Tracker guarda. Com ela, dá para voltar das
+3. **A calibração:** a origem e o ângulo dos eixos e a escala, são guardados. Com ela, dá para voltar das
    posições aos pixels da imagem.
 4. **O nome do objeto.**
 5. **Os nomes das colunas**, e depois os dados.
@@ -637,8 +636,8 @@ comando certo para os objetos escolhidos.
 ## 14. Perguntas frequentes
 
 **O aplicativo funciona no iPhone?**
-Ainda não. Ele depende do WebCodecs para ler o vídeo quadro a quadro, e o navegador do iPhone ainda não oferece o que
-é preciso. Use um celular Android com o Chrome.
+Sim, mas com limitações. Como depende do WebCodecs para ler o vídeo quadro a quadro, o navegador do iPhone ainda não oferece o que
+é preciso. Use um celular Android com o Chrome instalado.
 
 **Apareceu uma mensagem dizendo que o celular não decodifica HEVC.**
 O vídeo foi gravado em HEVC (H.265). Na câmera, desligue a opção de vídeo HEVC ou de alta eficiência e grave de novo:
@@ -648,7 +647,7 @@ o vídeo sai em H.264, que todo celular lê.
 Na etapa Vídeo, use o botão **Usar … quadros/s** do aviso de câmera lenta, ou digite a taxa real da gravação em
 **Taxa de gravação**. Veja a [seção 4](#taxa-de-gravação-e-tempo-inicial).
 
-**O rastreamento automático para toda hora.**
+**O rastreamento automático para o tempo inteiro.**
 Confira o tamanho do alvo: o círculo tracejado deve cobrir a massa com só um pouco de fundo em volta. Experimente a
 exigência *baixa*. Se a massa se parece com o fundo, aumente o contraste nos filtros. Movimento muito rápido, que
 borra a massa, também atrapalha: grave com mais luz ou com mais quadros por segundo.
