@@ -1,8 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 294" width="960" height="294" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 272" width="960" height="272" role="img" aria-labelledby="t d">
   <title id="t">Videoanálise Móvel: manual do usuário</title>
   <desc id="d">Capa do manual, nas cores azul, verde e amarelo, em homenagem à UFRRJ.</desc>
   <!-- identidade editorial do manual (decisão do autor, 21/12/2026): as cores da UFRRJ como homenagem, sem logotipo -->
-  <rect width="960" height="294" fill="#ffffff"/>
+  <rect width="960" height="272" fill="#ffffff"/>
   <rect x="0" y="0" width="960" height="10" fill="#284b8c"/>
   <rect x="0" y="10" width="960" height="4" fill="#008f4f"/>
   <rect x="0" y="14" width="960" height="3" fill="#ffcc29"/>
@@ -28,7 +28,5 @@
   <circle cx="902" cy="152" r="5" fill="#008f4f"/>
   <!-- autor, embaixo do eixo x, alinhado à ponta direita dele (pedido do autor, 21/12/2026) -->
   <text x="930" y="238" text-anchor="end" font-family="'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" letter-spacing="0.5" fill="#3d4652">Prof. MSc. Victor Abath da Silva</text>
-  <!-- assinatura da edição, como nas publicações: o ano (decisão do autor, 21/12/2026) -->
-  <text x="930" y="260" text-anchor="end" font-family="'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" letter-spacing="1" fill="#008f4f">2026</text>
-  <rect x="0" y="280" width="960" height="1.5" fill="#284b8c"/>
+  <rect x="0" y="258" width="960" height="1.5" fill="#284b8c"/>
 </svg>
