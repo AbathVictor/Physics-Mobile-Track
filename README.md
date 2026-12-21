@@ -132,4 +132,12 @@ always resolves to the latest one; to cite a specific version, use that version'
 [10.5281/zenodo.25492442](https://doi.org/10.5281/zenodo.25492442)). Changes are recorded in
 [CHANGELOG.md](CHANGELOG.md).
 
+GitHub's "Cite this repository" offers APA and BibTeX. In the Brazilian ABNT style (NBR 6023:2018), version 1.0.0:
+
+> SILVA, Victor Abath da. **Videoanálise Móvel**: mobile video analysis for physics labs. Versão 1.0.0. [*S. l.*]:
+> Zenodo, 2026. DOI: 10.5281/zenodo.25492442. Disponível em: https://doi.org/10.5281/zenodo.25492442. Acesso em:
+> dia mês ano.
+
+Replace the access date ("Acesso em") with the day you accessed it, for example "21 dez. 2026".
+
 Copyright © 2026 Victor Abath da Silva.
