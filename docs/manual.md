@@ -4,7 +4,8 @@
 
 # Manual do usuário
 
-O **Videoanálise Móvel** é um aplicativo de vídeo-análise quadro a quadro para o celular. Você grava um experimento
+O **Videoanálise Móvel** é um aplicativo de vídeo-análise quadro a quadro para o celular inspirado no [Tracker](https://physlets.org/tracker/), de Douglas Brown, Wolfgang Christian e Robert M. Hanson (Open Source
+Physics). Você grava um experimento
 com a câmera do celular, por exemplo um sistema massa-mola, um pêndulo ou um lançamento, e mede no vídeo a posição de
 cada objeto, quadro a quadro. O aplicativo calcula a velocidade, a aceleração e outras grandezas, faz o gráfico e a
 tabela, e exporta os dados em csv.
