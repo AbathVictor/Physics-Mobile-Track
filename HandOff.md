@@ -70,6 +70,10 @@ Decidido pelo autor em 22/11/2026, ao tornar o aplicativo público (antes, era s
   mudou um, mude o outro. v0.1.0 publicada em 09/12/2026: DOI da versão 10.5281/zenodo.25021218, DOI conceitual (todas
   as versões, no selo do README e no `doi` do `CITATION.cff`) 10.5281/zenodo.25021217. A cada release: `version`,
   `date-released` e o DOI da versão no `CITATION.cff`, e a seção nova no CHANGELOG.
+- **V1 (1.0.0)**: preparada em 21/12/2026 (CHANGELOG, `CITATION.cff` e `.zenodo.json` com a versão e a data; textos do
+  aplicativo mantidos como estão, decisão do autor). Falta, só com a confirmação explícita do autor: a tag `v1.0.0` e
+  a release no GitHub (o Zenodo gera o DOI da versão); depois, o DOI da 1.0.0 no `CITATION.cff`. O teste da câmera
+  lenta no celular (fase 1) continua pendente.
 - **Manual do usuário** (decisões do autor em 21/12/2026): `docs/manual.md`, em pt-BR, para qualquer usuário (sem
   supor que conheça o Tracker): tutorial com o vídeo de exemplo, referência de cada etapa e ferramenta, grandezas com
   as fórmulas, estrutura do CSV e perguntas frequentes. Licença CC BY-SA (LICENSE-docs.md). A página Sobre do

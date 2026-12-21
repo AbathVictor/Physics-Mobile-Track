@@ -6,6 +6,11 @@ All notable changes to Videoanálise Móvel are recorded here. The format follow
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-21
+
+First stable version (V1). It completes the analysis workflow of Tracker that a phone can offer: time settings,
+undo, measuring tools, video filters, user-defined quantities, image and video output, and a user manual.
+
 ### Added
 
 - User manual in Brazilian Portuguese (`docs/manual.md`): a tutorial with the sample video, a reference for each
@@ -198,5 +203,6 @@ classroom use.
 - Deleting the active mass now applies the same rules as choosing an object (*Marcar a massa* and the crosshair).
 - With no masses left, step 5 says "nenhuma massa" instead of "informada".
 
-[Unreleased]: https://github.com/AbathVictor/Physics-Mobile-Track/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/AbathVictor/Physics-Mobile-Track/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/AbathVictor/Physics-Mobile-Track/compare/v0.1.0...v1.0.0
 [0.1.0]: https://github.com/AbathVictor/Physics-Mobile-Track/releases/tag/v0.1.0

@@ -6,9 +6,11 @@ abstract: >-
   Videoanálise Móvel is a web application for frame-by-frame video analysis on
   Android phones, for introductory physics labs. Users record an experiment
   with the phone's camera, calibrate the scale and the axes, mark the position
-  of each object by hand or with automatic tracking, and export t, x, y as CSV
-  in the format of Tracker. Everything runs in the browser, and the video
-  never leaves the device.
+  of each object by hand or with automatic tracking, and get the graph, the
+  table and the CSV (in the format of Tracker) of position, velocity,
+  acceleration, angular quantities, momentum, force, energy and quantities
+  defined by the user. Everything runs in the browser, and the video never
+  leaves the device. A user manual in Portuguese is included.
 authors:
   - given-names: "Victor Abath"
     family-names: "Silva"
@@ -16,9 +18,9 @@ authors:
 repository-code: "https://github.com/AbathVictor/Physics-Mobile-Track"
 url: "https://abathvictor.github.io/Physics-Mobile-Track/"
 license: AGPL-3.0-or-later
-version: "0.1.0"
+version: "1.0.0"
 # At each release, update version and date-released (date of the GitHub release, YYYY-MM-DD) and the version DOI.
-date-released: "2026-12-09"
+date-released: "2026-12-21"
 # Concept DOI: covers all versions and resolves to the latest one.
 doi: "10.5281/zenodo.25021217"
 identifiers:
