@@ -9,7 +9,7 @@ distribute your contributions under the same license.
 
 This covers:
 
-- `README.md`, `CHANGELOG.md` and `HandOff.md`;
+- `README.md` and `CHANGELOG.md`;
 - the user manual, `docs/manual.md`, and its figures in `docs/img/manual/`.
 
 The source code, including the comments in it, is licensed separately under the GNU Affero General Public License

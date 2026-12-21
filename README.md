@@ -88,13 +88,12 @@ videos whose trajectories are known:
 ```bash
 pip install -r tests/requirements.txt   # Playwright and Pillow
 python tests/gerar_videos.py            # once; needs ffmpeg
-python tests/test_marcacao.py           # one of the suites; HandOff.md lists them all
+python tests/test_marcacao.py           # one of the suites; the others are in tests/
 node tests/test_calculo.mjs             # computation, in Node, no browser
 node tests/test_comentarios.mjs         # code comment standard and license lines
 ```
 
-On Windows, set `PYTHONIOENCODING=utf-8`. Every function is documented with JSDoc comments in Portuguese. The
-technical context, the decisions and their reasons are in [HandOff.md](HandOff.md) (in Portuguese).
+On Windows, set `PYTHONIOENCODING=utf-8`. Every function is documented with JSDoc comments in Portuguese.
 
 ## AI-assisted development
 
