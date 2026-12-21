@@ -28,7 +28,7 @@
   <circle cx="902" cy="152" r="5" fill="#008f4f"/>
   <!-- autor, embaixo do eixo x, alinhado à ponta direita dele (pedido do autor, 21/12/2026) -->
   <text x="930" y="238" text-anchor="end" font-family="'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif" font-size="16" letter-spacing="0.5" fill="#3d4652">Prof. MSc. Victor Abath da Silva</text>
-  <!-- assinatura da edição, como nas publicações: a versão do aplicativo que o manual descreve e o ano -->
-  <text x="930" y="260" text-anchor="end" font-family="'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" letter-spacing="1" fill="#008f4f">Versão 1.0 · 2026</text>
+  <!-- assinatura da edição, como nas publicações: o ano (decisão do autor, 21/12/2026) -->
+  <text x="930" y="260" text-anchor="end" font-family="'Source Sans 3', 'Segoe UI', Roboto, Arial, sans-serif" font-size="14" letter-spacing="1" fill="#008f4f">2026</text>
   <rect x="0" y="280" width="960" height="1.5" fill="#284b8c"/>
 </svg>
